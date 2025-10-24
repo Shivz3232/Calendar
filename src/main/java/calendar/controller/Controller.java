@@ -1,13 +1,13 @@
 package calendar.controller;
 
-import calendar.controller.parser.CreateEventParser;
+import calendar.controller.parser.CreateCommandParser;
 import calendar.model.IModel;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.Scanner;
 
 public class Controller implements IController{
-  private final IParser createCommandParser = new CreateEventParser();
+  private final IParser createCommandParser = new CreateCommandParser();
   private final Readable reader;
   private final Appendable writer;
 
