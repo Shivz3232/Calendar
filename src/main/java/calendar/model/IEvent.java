@@ -12,4 +12,6 @@ public interface IEvent {
   HashSet<Weekday> weekdays();
   int repetition();
   LocalDateTime repeatUntil();
+  IEvent copy();
+  boolean matches(String subject, LocalDateTime startsAt, LocalDateTime endsAt);
 }

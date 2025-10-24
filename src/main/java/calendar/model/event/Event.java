@@ -2,6 +2,7 @@ package calendar.model.event;
 
 import calendar.model.IEvent;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.Objects;
 
@@ -13,6 +14,7 @@ public class Event implements IEvent {
   private final HashSet<Weekday> weekdays;
   private final int repetition;
   private final LocalDateTime repeatUntil;
+  private final int hashCode;
 
   private Event(String subject, String description, LocalDateTime startsAt, LocalDateTime endsAt, HashSet<Weekday> weekdays, int repetition, LocalDateTime repeatUntil) {
     this.subject = Objects.requireNonNull(subject);
@@ -22,6 +24,7 @@ public class Event implements IEvent {
     this.weekdays = Objects.requireNonNull(weekdays);
     this.repetition = repetition;
     this.repeatUntil = repeatUntil;
+    this.hashCode = computeHashCode();
 
     validateParams();
   }
@@ -77,6 +80,50 @@ public class Event implements IEvent {
   @Override
   public LocalDateTime repeatUntil() {
     return this.repeatUntil;
+  }
+
+  @Override
+  public Event copy() {
+    return new Event(
+        this.subject,
+        this.description,
+        this.startsAt,
+        this.endsAt,
+        new HashSet<>(this.weekdays),
+        this.repetition,
+        this.repeatUntil
+    );
+  }
+
+  @Override
+  public boolean matches(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
+    return this.subject.equals(subject)
+        && this.startsAt.equals(startsAt)
+        && this.endsAt.equals(endsAt);
+  }
+
+  @Override
+  public int hashCode() {
+    return this.hashCode;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+
+    if (!(o instanceof IEvent)) {
+      return false;
+    }
+
+    return ((IEvent) o).matches(this.subject, this.startsAt, this.endsAt);
+  }
+
+  private int computeHashCode() {
+    return Objects.hash(
+        this.startsAt.toLocalDate().atStartOfDay(ZoneId.systemDefault())
+    );
   }
 
   public static class EventBuilder {

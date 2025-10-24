@@ -13,6 +13,6 @@ public class CreateCommand implements ICommand {
 
   @Override
   public void execute(IModel model) {
-    System.out.println("Successfully executed create event command");
+    model.createEvent(event);
   }
 }
