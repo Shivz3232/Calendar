@@ -4,19 +4,20 @@ import calendar.controller.ICommand;
 import calendar.model.event.Weekday;
 import calendar.model.IModel;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Objects;
 
 public class CreateEventCommand implements ICommand {
   private final String subject;
-  private final LocalDate startDate;
+  private final LocalDateTime startDate;
   private final boolean allDay;
-  private final LocalDate endDate;
+  private final LocalDateTime endDate;
   private final HashSet<Weekday> weekdays;
   private final int repetition;
-  private final LocalDate repeatUntil;
+  private final LocalDateTime repeatUntil;
 
-  private CreateEventCommand(String subject, LocalDate startDate, LocalDate endDate, boolean allDay, HashSet<Weekday> weekdays, int repetition, LocalDate repeatUntil) {
+  private CreateEventCommand(String subject, LocalDateTime startDate, LocalDateTime endDate, boolean allDay, HashSet<Weekday> weekdays, int repetition, LocalDateTime repeatUntil) {
     this.subject = Objects.requireNonNull(subject);
     this.startDate = Objects.requireNonNull(startDate);
     this.endDate = endDate;
@@ -68,12 +69,12 @@ public class CreateEventCommand implements ICommand {
 
   public static class CreateEventCommandBuilder {
     private String subject;
-    private LocalDate startDate;
-    private LocalDate endDate;
+    private LocalDateTime startDate;
+    private LocalDateTime endDate;
     private boolean allDay;
     private HashSet<Weekday> weekdays;
     private int repetition;
-    private LocalDate repeatUntil;
+    private LocalDateTime repeatUntil;
 
     public CreateEventCommandBuilder() {
       this.subject = null;
@@ -89,11 +90,11 @@ public class CreateEventCommand implements ICommand {
       this.subject = Objects.requireNonNull(subject);
     }
 
-    public void startDate(LocalDate startDate) {
+    public void startDate(LocalDateTime startDate) {
       this.startDate = Objects.requireNonNull(startDate);
     }
 
-    public void endDate(LocalDate endDate) {
+    public void endDate(LocalDateTime endDate) {
       this.endDate = endDate;
     }
 
@@ -109,7 +110,7 @@ public class CreateEventCommand implements ICommand {
       this.repetition = repetition;
     }
 
-    public void repeatUntil(LocalDate repeatUntil) {
+    public void repeatUntil(LocalDateTime repeatUntil) {
       this.repeatUntil = Objects.requireNonNull(repeatUntil);
     }
 

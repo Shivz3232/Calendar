@@ -5,6 +5,7 @@ import calendar.controller.ICommand;
 import calendar.controller.IParser;
 import calendar.model.event.Weekday;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.Scanner;
@@ -55,10 +56,13 @@ public class CreateEventParser implements IParser {
     CreateEventCommand.CreateEventCommandBuilder builder = getCreateEventCommandBuilder();
 
     builder.subject(matcher.group("subject"));
-    builder.startDate(LocalDate.parse(matcher.group("on"), dateFormat));
-    builder.allDay(true);
+
+    LocalDateTime date = LocalDateTime.parse(matcher.group("on"), dateFormat);
+    builder.startDate(date.withHour(8));
+    builder.endDate(date.withHour(17));
+
     builder.weekdays(buildWeekdaysArr(matcher.group("weekdays")));
-    builder.repeatUntil(LocalDate.parse(matcher.group("repeatUntil"), dateFormat));
+    builder.repeatUntil(LocalDateTime.parse(matcher.group("repeatUntil"), dateFormat));
 
     return builder.build();
   }
@@ -67,8 +71,11 @@ public class CreateEventParser implements IParser {
     CreateEventCommand.CreateEventCommandBuilder builder = getCreateEventCommandBuilder();
 
     builder.subject(matcher.group("subject"));
-    builder.startDate(LocalDate.parse(matcher.group("on"), dateFormat));
-    builder.allDay(true);
+
+    LocalDateTime date = LocalDateTime.parse(matcher.group("on"), dateFormat);
+    builder.startDate(date.withHour(8));
+    builder.endDate(date.withHour(17));
+
     builder.weekdays(buildWeekdaysArr(matcher.group("weekdays")));
     builder.repetition(Integer.parseInt(matcher.group("repetition")));
 
@@ -79,8 +86,11 @@ public class CreateEventParser implements IParser {
     CreateEventCommand.CreateEventCommandBuilder builder = getCreateEventCommandBuilder();
 
     builder.subject(matcher.group("subject"));
-    builder.startDate(LocalDate.parse(matcher.group("on"), dateFormat));
-    builder.allDay(true);
+
+    LocalDateTime date = LocalDateTime.parse(matcher.group("on"), dateFormat);
+
+    builder.startDate(date.withHour(8));
+    builder.endDate(date.withHour(17));
 
     return builder.build();
   }
@@ -89,10 +99,10 @@ public class CreateEventParser implements IParser {
     CreateEventCommand.CreateEventCommandBuilder builder = getCreateEventCommandBuilder();
 
     builder.subject(matcher.group("subject"));
-    builder.startDate(LocalDate.parse(matcher.group("from"), dateTimeFormat));
-    builder.endDate(LocalDate.parse(matcher.group("to"), dateTimeFormat));
+    builder.startDate(LocalDateTime.parse(matcher.group("from"), dateTimeFormat));
+    builder.endDate(LocalDateTime.parse(matcher.group("to"), dateTimeFormat));
     builder.weekdays(buildWeekdaysArr(matcher.group("weekdays")));
-    builder.repeatUntil(LocalDate.parse(matcher.group("repeatUntil"), dateTimeFormat));
+    builder.repeatUntil(LocalDateTime.parse(matcher.group("repeatUntil"), dateTimeFormat));
 
     return builder.build();
   }
@@ -101,10 +111,10 @@ public class CreateEventParser implements IParser {
     CreateEventCommand.CreateEventCommandBuilder builder = getCreateEventCommandBuilder();
 
     builder.subject(matcher.group("subject"));
-    builder.startDate(LocalDate.parse(matcher.group("from"), dateTimeFormat));
-    builder.endDate(LocalDate.parse(matcher.group("to"), dateTimeFormat));
+    builder.startDate(LocalDateTime.parse(matcher.group("from"), dateTimeFormat));
+    builder.endDate(LocalDateTime.parse(matcher.group("to"), dateTimeFormat));
     builder.weekdays(buildWeekdaysArr(matcher.group("weekdays")));
-    builder.repeatUntil(LocalDate.parse(matcher.group("repetition")));
+    builder.repeatUntil(LocalDateTime.parse(matcher.group("repetition")));
 
     return builder.build();
   }
@@ -113,8 +123,8 @@ public class CreateEventParser implements IParser {
     CreateEventCommand.CreateEventCommandBuilder builder = getCreateEventCommandBuilder();
 
     builder.subject(matcher.group("subject"));
-    builder.startDate(LocalDate.parse(matcher.group("from"), dateTimeFormat));
-    builder.endDate(LocalDate.parse(matcher.group("to"), dateTimeFormat));
+    builder.startDate(LocalDateTime.parse(matcher.group("from"), dateTimeFormat));
+    builder.endDate(LocalDateTime.parse(matcher.group("to"), dateTimeFormat));
 
     return builder.build();
   }
