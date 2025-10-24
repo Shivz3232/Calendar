@@ -28,7 +28,7 @@ dependencies {
 
 jar {
     manifest {
-        attributes 'Main-Class': 'CalendarRunner'
+        attributes 'Main-Class': 'calendar.main.Main'
     }
     // Uncomment below to create a fat JAR with all dependencies
     // from {
