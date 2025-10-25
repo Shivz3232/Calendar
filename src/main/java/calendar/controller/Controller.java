@@ -1,6 +1,7 @@
 package calendar.controller;
 
 import calendar.controller.parser.CreateCommandParser;
+import calendar.controller.parser.PrintCommandParser;
 import calendar.model.IModel;
 import java.io.IOException;
 import java.util.Objects;
@@ -8,6 +9,7 @@ import java.util.Scanner;
 
 public class Controller implements IController{
   private final IParser createCommandParser = new CreateCommandParser();
+  private final IParser printCommandParser = new PrintCommandParser();
   private final Readable reader;
   private final Appendable writer;
 
@@ -33,23 +35,24 @@ public class Controller implements IController{
             break;
           case "edit":
           case "print":
+            command = printCommandParser.parse(scanner);
+            break;
           case "export":
           case "show":
           default:
             command = null;
             break;
         }
+
+        if (command == null) {
+          writer.append("Unknown command\n");
+          continue;
+        }
+
+        command.execute(model);
       } catch (IllegalArgumentException e) {
-        writer.append(e.getMessage());
-        continue;
+        writer.append(e.getMessage()).append("\n");
       }
-
-      if (command == null) {
-        writer.append("Unknown command\n");
-        continue;
-      }
-
-      command.execute(model);
     }
   }
 }

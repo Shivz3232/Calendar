@@ -1,6 +1,8 @@
 package calendar.model;
 
+import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.Iterator;
 
 public class Model implements IModel {
   private final IRepository repository;
@@ -40,8 +42,8 @@ public class Model implements IModel {
   }
 
   @Override
-  public IEvent[] getEvents(Date startDate, Date endDate) {
-    return new IEvent[0];
+  public Iterator<IEvent> allEvents(LocalDateTime startDate, LocalDateTime endDate) {
+    return repository.iterator();
   }
 
   @Override

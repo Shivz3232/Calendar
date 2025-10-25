@@ -1,6 +1,7 @@
 package calendar.model;
 
 import java.util.HashSet;
+import java.util.Iterator;
 
 public class Repository implements IRepository {
   private final HashSet<IEvent> events;
@@ -31,5 +32,10 @@ public class Repository implements IRepository {
     }
 
     events.remove(event);
+  }
+
+  @Override
+  public Iterator<IEvent> iterator() {
+    return events.iterator();
   }
 }
