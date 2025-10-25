@@ -5,17 +5,14 @@ import calendar.controller.IParser;
 import calendar.controller.commands.CreateCommand;
 import calendar.model.event.Event;
 import calendar.model.event.Weekday;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class CreateCommandParser implements IParser {
-  private final DateTimeFormatter dateFormat =  DateTimeFormatter.ofPattern("yyyy-MM-dd");
-  private final DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
-
+public class CreateCommandParser extends AbstractParser {
   private final Pattern basePattern = Pattern.compile(
       "event (?<subject>.*) from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
   private final Pattern repetitionPattern = Pattern.compile(
@@ -57,7 +54,7 @@ public class CreateCommandParser implements IParser {
 
     builder.subject(matcher.group("subject"));
 
-    LocalDateTime date = LocalDateTime.parse(matcher.group("on"), dateFormat);
+    LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
     builder.startsAt(date.withHour(8));
     builder.endsAt(date.withHour(17));
 
@@ -72,7 +69,7 @@ public class CreateCommandParser implements IParser {
 
     builder.subject(matcher.group("subject"));
 
-    LocalDateTime date = LocalDateTime.parse(matcher.group("on"), dateFormat);
+    LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
     builder.startsAt(date.withHour(8));
     builder.endsAt(date.withHour(17));
 
@@ -87,7 +84,7 @@ public class CreateCommandParser implements IParser {
 
     builder.subject(matcher.group("subject"));
 
-    LocalDateTime date = LocalDateTime.parse(matcher.group("on"), dateFormat);
+    LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
 
     builder.startsAt(date.withHour(8));
     builder.endsAt(date.withHour(17));
