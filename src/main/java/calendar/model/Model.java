@@ -79,6 +79,8 @@ public class Model implements IModel {
 
       if (nextMarker < marker) {
         daysToAdvance = 7 - (sortedWeekDays.get(marker).getValue() - sortedWeekDays.get(nextMarker).getValue());
+      } else if (nextMarker == marker) {
+        daysToAdvance = 7;
       } else {
         daysToAdvance = sortedWeekDays.get(nextMarker).getValue() - sortedWeekDays.get(marker).getValue();
       }
@@ -95,8 +97,71 @@ public class Model implements IModel {
 
   @Override
   public void createEventSeries(IEvent event, HashSet<DayOfWeek> weekdays, LocalDate repeatUntil) {
-    if (event.startsAt().toLocalDate() != event.endsAt().toLocalDate()) {
+    if (!event.startsAt().toLocalDate().isEqual(event.endsAt().toLocalDate())) {
       throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
+    }
+
+    if (weekdays.isEmpty()) {
+      throw new IllegalArgumentException("Weekdays cannot be empty");
+    }
+
+    if (repeatUntil == null) {
+      throw new IllegalArgumentException("RepeatUntil cannot be null");
+    }
+
+    if (repeatUntil.isBefore(event.endsAt().toLocalDate())) {
+      throw new IllegalArgumentException("RepeatUntil cannot be before endsAt");
+    }
+
+    List<DayOfWeek> sortedWeekDays = new ArrayList<>(weekdays);
+    sortedWeekDays.sort(Comparator.comparingInt(DayOfWeek::getValue));
+
+    int daysToAdvance;
+    DayOfWeek closestFutureDayOfWeek = getClosestFutureDayOfWeek(event.startsAt().getDayOfWeek(), sortedWeekDays);
+    if (closestFutureDayOfWeek.getValue() < event.startsAt().getDayOfWeek().getValue()) {
+      daysToAdvance = 7 - (event.startsAt().getDayOfWeek().getValue() - closestFutureDayOfWeek.getValue());
+    } else if (closestFutureDayOfWeek == event.startsAt().getDayOfWeek()) {
+      daysToAdvance = 0;
+    } else {
+      daysToAdvance = closestFutureDayOfWeek.getValue() - event.startsAt().getDayOfWeek().getValue();
+    }
+
+    int marker = sortedWeekDays.indexOf(closestFutureDayOfWeek);
+    LocalDateTime startsAt = event.startsAt().plusDays(daysToAdvance);
+    LocalDateTime endsAt = event.endsAt().plusDays(daysToAdvance);
+
+    List<IEvent> eventsToBeInserted = new ArrayList<>();
+    Event.EventBuilder builder = new Event.EventBuilder();
+    builder.subject(event.subject());
+    builder.description(event.description());
+    while (repeatUntil.isEqual(endsAt.toLocalDate()) || repeatUntil.isAfter(endsAt.toLocalDate())) {
+      for (IEvent e: repository) {
+        if (Objects.equals(e.subject(), event.subject()) && e.startsAt().equals(startsAt) && e.endsAt().equals(endsAt)) {
+          throw new IllegalArgumentException("Event series clashes with another event");
+        }
+      }
+
+      builder.startsAt(startsAt);
+      builder.endsAt(endsAt);
+      eventsToBeInserted.add(builder.build());
+
+      int nextMarker = (marker + 1) % sortedWeekDays.size();
+
+      if (nextMarker < marker) {
+        daysToAdvance = 7 - (sortedWeekDays.get(marker).getValue() - sortedWeekDays.get(nextMarker).getValue());
+      } else if (nextMarker == marker) {
+        daysToAdvance = 7;
+      } else {
+        daysToAdvance = sortedWeekDays.get(nextMarker).getValue() - sortedWeekDays.get(marker).getValue();
+      }
+
+      marker = nextMarker;
+      startsAt = startsAt.plusDays(daysToAdvance);
+      endsAt = endsAt.plusDays(daysToAdvance);
+    }
+
+    for (IEvent e: eventsToBeInserted) {
+      repository.insert(e);
     }
   }
 
