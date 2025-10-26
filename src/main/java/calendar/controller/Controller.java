@@ -46,6 +46,7 @@ public class Controller implements IController{
 
         if (command == null) {
           writer.append("Unknown command\n");
+          scanner.nextLine();
           continue;
         }
 
