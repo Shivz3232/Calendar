@@ -1,6 +1,7 @@
 package calendar.model.event;
 
 import calendar.model.IEvent;
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.HashSet;
@@ -11,12 +12,12 @@ public class Event implements IEvent {
   private final String description;
   private final LocalDateTime startsAt;
   private final LocalDateTime endsAt;
-  private final HashSet<Weekday> weekdays;
+  private final HashSet<DayOfWeek> weekdays;
   private final int repetition;
   private final LocalDateTime repeatUntil;
   private final int hashCode;
 
-  private Event(String subject, String description, LocalDateTime startsAt, LocalDateTime endsAt, HashSet<Weekday> weekdays, int repetition, LocalDateTime repeatUntil) {
+  private Event(String subject, String description, LocalDateTime startsAt, LocalDateTime endsAt, HashSet<DayOfWeek> weekdays, int repetition, LocalDateTime repeatUntil) {
     this.subject = Objects.requireNonNull(subject);
     this.description = description;
     this.startsAt = Objects.requireNonNull(startsAt);
@@ -68,7 +69,7 @@ public class Event implements IEvent {
   }
 
   @Override
-  public HashSet<Weekday> weekdays() {
+  public HashSet<DayOfWeek> weekdays() {
     return this.weekdays;
   }
 
@@ -131,7 +132,7 @@ public class Event implements IEvent {
     private String description;
     private LocalDateTime startsAt;
     private LocalDateTime endsAt;
-    private HashSet<Weekday> weekdays;
+    private HashSet<DayOfWeek> weekdays;
     private int repetition;
     private LocalDateTime repeatUntil;
 
@@ -159,7 +160,7 @@ public class Event implements IEvent {
       this.endsAt = endsAt;
     }
 
-    public void weekdays(HashSet<Weekday> weekdays) {
+    public void weekdays(HashSet<DayOfWeek> weekdays) {
       this.weekdays = weekdays;
     }
 

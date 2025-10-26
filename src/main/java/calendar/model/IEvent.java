@@ -1,6 +1,6 @@
 package calendar.model;
 
-import calendar.model.event.Weekday;
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 
@@ -9,7 +9,7 @@ public interface IEvent {
   String description();
   LocalDateTime startsAt();
   LocalDateTime endsAt();
-  HashSet<Weekday> weekdays();
+  HashSet<DayOfWeek> weekdays();
   int repetition();
   LocalDateTime repeatUntil();
   IEvent copy();

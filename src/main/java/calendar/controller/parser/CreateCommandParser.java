@@ -1,10 +1,9 @@
 package calendar.controller.parser;
 
 import calendar.controller.ICommand;
-import calendar.controller.IParser;
 import calendar.controller.commands.CreateCommand;
 import calendar.model.event.Event;
-import calendar.model.event.Weekday;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -58,8 +57,8 @@ public class CreateCommandParser extends AbstractParser {
     builder.startsAt(date.withHour(8));
     builder.endsAt(date.withHour(17));
 
-    builder.weekdays(buildWeekdaysArr(matcher.group("weekdays")));
-    builder.repeatUntil(LocalDateTime.parse(matcher.group("repeatUntil"), dateFormat));
+    HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
+    LocalDate repeatUntil = LocalDate.parse(matcher.group("repeatUntil"), dateFormat);
 
     return new CreateCommand(builder.build());
   }
@@ -73,8 +72,8 @@ public class CreateCommandParser extends AbstractParser {
     builder.startsAt(date.withHour(8));
     builder.endsAt(date.withHour(17));
 
-    builder.weekdays(buildWeekdaysArr(matcher.group("weekdays")));
-    builder.repetition(Integer.parseInt(matcher.group("repetition")));
+    HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
+    LocalDate repeatUntil = LocalDate.parse(matcher.group("repeatUntil"), dateFormat);
 
     return new CreateCommand(builder.build());
   }
@@ -130,18 +129,37 @@ public class CreateCommandParser extends AbstractParser {
     return new Event.EventBuilder();
   }
 
-  private HashSet<Weekday> buildWeekdaysArr(String weekdaysStr) {
-    HashSet<Weekday> weekdays = new HashSet<>();
+  private HashSet<DayOfWeek> buildWeekdaysArr(String weekdaysStr) {
+    HashSet<DayOfWeek> weekdays = new HashSet<>();
     for (char c : weekdaysStr.toCharArray()) {
-      Weekday weekday = Weekday.fromChar(c);
+      DayOfWeek dayOfWeek = charToDayOfWeek(c);
 
-      if (weekdays.contains(weekday)) {
+      if (weekdays.contains(dayOfWeek)) {
         throw new IllegalArgumentException("Weekdays cannot be repeated");
       } else {
-        weekdays.add(weekday);
+        weekdays.add(dayOfWeek);
       }
     }
 
     return weekdays;
+  }
+
+  private DayOfWeek charToDayOfWeek(char c) {
+    switch (c) {
+      case 'U':
+        return DayOfWeek.SUNDAY;
+      case 'M':
+        return DayOfWeek.MONDAY;
+      case 'T':
+        return DayOfWeek.TUESDAY;
+      case 'W':
+        return DayOfWeek.WEDNESDAY;
+      case 'R':
+        return DayOfWeek.THURSDAY;
+      case 'F':
+        return DayOfWeek.FRIDAY;
+      default:
+        return DayOfWeek.SATURDAY;
+    }
   }
 }
