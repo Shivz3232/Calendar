@@ -4,11 +4,10 @@ import calendar.model.IEvent;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Objects;
+import java.util.UUID;
 
 public class Event implements IEvent {
-  private static int seriesCounter = 0;
-
-  private final int seriesId;
+  private final UUID seriesId;
   private final String subject;
   private final String description;
   private final LocalDateTime startsAt;
@@ -16,7 +15,7 @@ public class Event implements IEvent {
   private final int hashCode;
 
   private Event(String subject, String description, LocalDateTime startsAt, LocalDateTime endsAt,
-                int seriesId) {
+                UUID seriesId) {
     if (endsAt.isBefore(startsAt)) {
       throw new IllegalArgumentException("end date must be before start date");
     }
@@ -29,12 +28,8 @@ public class Event implements IEvent {
     this.hashCode = computeHashCode();
   }
 
-  public static int getNewSeriesId() {
-    return ++seriesCounter;
-  }
-
   @Override
-  public int seriesId() {
+  public UUID seriesId() {
     return this.seriesId;
   }
 
@@ -92,29 +87,28 @@ public class Event implements IEvent {
   }
 
   public static class Builder {
-    private int seriesId;
+    private UUID seriesId;
     private String subject;
     private String description;
     private LocalDateTime startsAt;
     private LocalDateTime endsAt;
 
     public Builder() {
-      this.seriesId = -1;
+      this.seriesId = null;
       this.subject = null;
       this.description = null;
       this.startsAt = null;
       this.endsAt = null;
     }
 
-    public Builder(Event event) {
-      this.seriesId = -1;
+    public Builder(IEvent event) {
       this.subject = event.subject();
       this.description = event.description();
       this.startsAt = event.startsAt();
       this.endsAt = event.endsAt();
     }
 
-    public Builder seriesId(int seriesId) {
+    public Builder seriesId(UUID seriesId) {
       this.seriesId = seriesId;
       return this;
     }
@@ -141,7 +135,7 @@ public class Event implements IEvent {
 
     public IEvent build() {
       return new Event(this.subject, this.description, this.startsAt, this.endsAt,
-          this.seriesId == -1 ? getNewSeriesId() : this.seriesId);
+          this.seriesId == null ? UUID.randomUUID() : this.seriesId);
     }
   }
 }

@@ -2,16 +2,16 @@ package calendar.model;
 
 import calendar.controller.commands.EditProperty;
 import calendar.model.event.Event;
+import calendar.model.util.SeriesDatesGenerator;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -24,7 +24,10 @@ public class Model implements IModel {
 
   @Override
   public void createEvent(Consumer<Event.Builder> consumer) {
-    IEvent event = buildAndValidateEvent(consumer);
+    Event.Builder builder = new Event.Builder();
+    consumer.accept(builder);
+    IEvent event = builder.build();
+    validateEvent(event);
 
     if (repository.exists(event)) {
       throw new IllegalArgumentException("Event already exists");
@@ -36,156 +39,66 @@ public class Model implements IModel {
   @Override
   public void createEventSeries(Consumer<Event.Builder> consumer, HashSet<DayOfWeek> weekdays,
                                 int repetition) {
-    IEvent event = buildAndValidateEvent(consumer);
-
-    if (!event.startsAt().toLocalDate().isEqual(event.endsAt().toLocalDate())) {
-      throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
-    }
-
     if (weekdays == null || weekdays.isEmpty()) {
-      throw new IllegalArgumentException("Weekdays cannot be empty");
+      throw new IllegalArgumentException("Weekdays cannot be null or empty");
     }
 
     if (repetition <= 0) {
       throw new IllegalArgumentException("Invalid repetition");
     }
 
-    List<DayOfWeek> sortedWeekDays = new ArrayList<>(weekdays);
-    sortedWeekDays.sort(Comparator.comparingInt(DayOfWeek::getValue));
+    Event.Builder eventBuilder = new Event.Builder();
+    consumer.accept(eventBuilder);
+    IEvent baseEvent = eventBuilder.build();
+    validateEvent(baseEvent);
 
-    int daysToAdvance;
-    DayOfWeek closestFutureDayOfWeek =
-        getClosestFutureDayOfWeek(event.startsAt().getDayOfWeek(), sortedWeekDays);
-    if (closestFutureDayOfWeek.getValue() < event.startsAt().getDayOfWeek().getValue()) {
-      daysToAdvance =
-          7 - (event.startsAt().getDayOfWeek().getValue() - closestFutureDayOfWeek.getValue());
-    } else if (closestFutureDayOfWeek == event.startsAt().getDayOfWeek()) {
-      daysToAdvance = 0;
-    } else {
-      daysToAdvance =
-          closestFutureDayOfWeek.getValue() - event.startsAt().getDayOfWeek().getValue();
+    if (!baseEvent.startsAt().toLocalDate().isEqual(baseEvent.endsAt().toLocalDate())) {
+      throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
     }
 
-    int count = 0;
-    int marker = sortedWeekDays.indexOf(closestFutureDayOfWeek);
-    LocalDateTime startsAt = event.startsAt().plusDays(daysToAdvance);
-    LocalDateTime endsAt = event.endsAt().plusDays(daysToAdvance);
+    List<List<LocalDateTime>> seriesDates =
+        SeriesDatesGenerator.generate(baseEvent.startsAt(), baseEvent.endsAt(), weekdays,
+            repetition);
 
-    List<IEvent> eventsToBeInserted = new ArrayList<>();
-    Event.Builder builder = new Event.Builder();
-    builder.subject(event.subject());
-    builder.description(event.description());
-    for (; count < repetition; count++) {
-      for (IEvent e : repository) {
-        if (Objects.equals(e.subject(), event.subject()) && e.startsAt().equals(startsAt) &&
-            e.endsAt().equals(endsAt)) {
-          throw new IllegalArgumentException("Event series clashes with another event");
-        }
-      }
+    List<IEvent> eventsToBeInserted =
+        generateEventsWithSeriesDates(UUID.randomUUID(), eventBuilder, seriesDates);
 
-      builder.startsAt(startsAt);
-      builder.endsAt(endsAt);
-      eventsToBeInserted.add(builder.build());
-
-      int nextMarker = (marker + 1) % sortedWeekDays.size();
-
-      if (nextMarker < marker) {
-        daysToAdvance =
-            7 - (sortedWeekDays.get(marker).getValue() - sortedWeekDays.get(nextMarker).getValue());
-      } else if (nextMarker == marker) {
-        daysToAdvance = 7;
-      } else {
-        daysToAdvance =
-            sortedWeekDays.get(nextMarker).getValue() - sortedWeekDays.get(marker).getValue();
-      }
-
-      marker = nextMarker;
-      startsAt = startsAt.plusDays(daysToAdvance);
-      endsAt = endsAt.plusDays(daysToAdvance);
-    }
-
-    for (IEvent e : eventsToBeInserted) {
-      repository.insert(e);
-    }
+    repository.insertAll(eventsToBeInserted);
   }
 
   @Override
   public void createEventSeries(Consumer<Event.Builder> consumer, HashSet<DayOfWeek> weekdays,
                                 LocalDate repeatUntil) {
-    IEvent event = buildAndValidateEvent(consumer);
-
-    if (!event.startsAt().toLocalDate().isEqual(event.endsAt().toLocalDate())) {
-      throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
-    }
-
-    if (weekdays.isEmpty()) {
-      throw new IllegalArgumentException("Weekdays cannot be empty");
+    if (weekdays == null || weekdays.isEmpty()) {
+      throw new IllegalArgumentException("Weekdays cannot be null or empty");
     }
 
     if (repeatUntil == null) {
       throw new IllegalArgumentException("RepeatUntil cannot be null");
     }
 
-    if (repeatUntil.isBefore(event.endsAt().toLocalDate())) {
-      throw new IllegalArgumentException("RepeatUntil cannot be before endsAt");
+    Event.Builder eventBuilder = new Event.Builder();
+    consumer.accept(eventBuilder);
+    IEvent baseEvent = eventBuilder.build();
+    validateEvent(baseEvent);
+
+    if (!baseEvent.startsAt().toLocalDate().isEqual(baseEvent.endsAt().toLocalDate())) {
+      throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
     }
 
-    List<DayOfWeek> sortedWeekDays = new ArrayList<>(weekdays);
-    sortedWeekDays.sort(Comparator.comparingInt(DayOfWeek::getValue));
-
-    int daysToAdvance;
-    DayOfWeek closestFutureDayOfWeek =
-        getClosestFutureDayOfWeek(event.startsAt().getDayOfWeek(), sortedWeekDays);
-    if (closestFutureDayOfWeek.getValue() < event.startsAt().getDayOfWeek().getValue()) {
-      daysToAdvance =
-          7 - (event.startsAt().getDayOfWeek().getValue() - closestFutureDayOfWeek.getValue());
-    } else if (closestFutureDayOfWeek == event.startsAt().getDayOfWeek()) {
-      daysToAdvance = 0;
-    } else {
-      daysToAdvance =
-          closestFutureDayOfWeek.getValue() - event.startsAt().getDayOfWeek().getValue();
+    if (repeatUntil.equals(baseEvent.endsAt().toLocalDate()) ||
+        repeatUntil.isBefore(baseEvent.endsAt().toLocalDate())) {
+      throw new IllegalArgumentException("RepeatUntil has to be after endsAt");
     }
 
-    int marker = sortedWeekDays.indexOf(closestFutureDayOfWeek);
-    LocalDateTime startsAt = event.startsAt().plusDays(daysToAdvance);
-    LocalDateTime endsAt = event.endsAt().plusDays(daysToAdvance);
+    List<List<LocalDateTime>> seriesDates =
+        SeriesDatesGenerator.generate(baseEvent.startsAt(), baseEvent.endsAt(), weekdays,
+            repeatUntil);
 
-    List<IEvent> eventsToBeInserted = new ArrayList<>();
-    Event.Builder builder = new Event.Builder();
-    builder.subject(event.subject());
-    builder.description(event.description());
-    while (repeatUntil.isEqual(endsAt.toLocalDate()) || repeatUntil.isAfter(endsAt.toLocalDate())) {
-      for (IEvent e : repository) {
-        if (Objects.equals(e.subject(), event.subject()) && e.startsAt().equals(startsAt) &&
-            e.endsAt().equals(endsAt)) {
-          throw new IllegalArgumentException("Event series clashes with another event");
-        }
-      }
+    List<IEvent> eventsToBeInserted =
+        generateEventsWithSeriesDates(UUID.randomUUID(), eventBuilder, seriesDates);
 
-      builder.startsAt(startsAt);
-      builder.endsAt(endsAt);
-      eventsToBeInserted.add(builder.build());
-
-      int nextMarker = (marker + 1) % sortedWeekDays.size();
-
-      if (nextMarker < marker) {
-        daysToAdvance =
-            7 - (sortedWeekDays.get(marker).getValue() - sortedWeekDays.get(nextMarker).getValue());
-      } else if (nextMarker == marker) {
-        daysToAdvance = 7;
-      } else {
-        daysToAdvance =
-            sortedWeekDays.get(nextMarker).getValue() - sortedWeekDays.get(marker).getValue();
-      }
-
-      marker = nextMarker;
-      startsAt = startsAt.plusDays(daysToAdvance);
-      endsAt = endsAt.plusDays(daysToAdvance);
-    }
-
-    for (IEvent e : eventsToBeInserted) {
-      repository.insert(e);
-    }
+    repository.insertAll(eventsToBeInserted);
   }
 
   @Override
@@ -222,33 +135,24 @@ public class Model implements IModel {
     return "";
   }
 
-  private IEvent buildAndValidateEvent(Consumer<Event.Builder> consumer) {
-    Event.Builder builder = new Event.Builder();
-    consumer.accept(builder);
-    IEvent event = builder.build();
-    validateEvent(event);
-    return event;
+  private List<IEvent> generateEventsWithSeriesDates(UUID seriesId, Event.Builder builder,
+                                                     List<List<LocalDateTime>> seriesDates) {
+    List<IEvent> events = new ArrayList<>();
+
+    for (List<LocalDateTime> dateList : seriesDates) {
+      IEvent newEvent =
+          builder.seriesId(seriesId).startsAt(dateList.get(0)).endsAt(dateList.get(1)).build();
+      if (repository.exists(newEvent)) {
+        throw new IllegalArgumentException(
+            "Series clashes with another event on " + dateList.get(0) + " - " + dateList.get(1));
+      }
+      events.add(newEvent);
+    }
+
+    return events;
   }
 
   private void validateEvent(IEvent event) {
-    return;
-  }
-
-
-  private DayOfWeek getClosestFutureDayOfWeek(DayOfWeek weekday, List<DayOfWeek> sortedWeekDays) {
-    DayOfWeek result = null;
-    for (DayOfWeek sortedWeekDay : sortedWeekDays) {
-      if (sortedWeekDay.getValue() >= weekday.getValue()) {
-        result = sortedWeekDay;
-        break;
-      }
-    }
-
-    if (result == null) {
-      result = sortedWeekDays.get(0);
-    }
-
-    return result;
   }
 
   @Override
@@ -337,7 +241,7 @@ public class Model implements IModel {
   }
 
   private IEvent applyPropertyChange(IEvent event, EditProperty property, String newValue) {
-    Event.EventBuilder builder = new Event.EventBuilder();
+    Event.Builder builder = new Event.Builder();
 
     // Copy all existing properties
     builder.subject(event.subject());
