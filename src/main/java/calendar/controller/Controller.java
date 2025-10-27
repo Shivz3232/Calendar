@@ -1,6 +1,7 @@
 package calendar.controller;
 
 import calendar.controller.parser.CreateCommandParser;
+import calendar.controller.parser.ExportCommandParser;
 import calendar.controller.parser.EditCommandParser;
 import calendar.controller.parser.PrintCommandParser;
 import calendar.model.IModel;
@@ -11,6 +12,7 @@ import java.util.Scanner;
 public class Controller implements IController{
   private final IParser createCommandParser = new CreateCommandParser();
   private final IParser printCommandParser = new PrintCommandParser();
+  private final IParser exportCommandParser = new ExportCommandParser();
   private final IParser editCommandParser = new EditCommandParser();
   private final Readable reader;
   private final Appendable writer;
@@ -42,6 +44,8 @@ public class Controller implements IController{
             command = printCommandParser.parse(scanner);
             break;
           case "export":
+            command = exportCommandParser.parse(scanner);
+            break;
           case "show":
           default:
             command = null;

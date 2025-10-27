@@ -7,9 +7,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -126,13 +124,8 @@ public class Model implements IModel {
   }
 
   @Override
-  public Iterator<IEvent> allEvents(LocalDateTime startDate, LocalDateTime endDate) {
-    return repository.iterator();
-  }
-
-  @Override
-  public String exportEvents(Date startDate, Date endDate) {
-    return "";
+  public Iterable<IEvent> allEvents() {
+    return repository;
   }
 
   private List<IEvent> generateEventsWithSeriesDates(UUID seriesId, Event.Builder builder,

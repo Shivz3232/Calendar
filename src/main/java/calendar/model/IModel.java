@@ -3,11 +3,9 @@ package calendar.model;
 import calendar.model.event.Event;
 import calendar.controller.commands.EditProperty;
 import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Date;
+import java.time.LocalDate;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -29,7 +27,7 @@ public interface IModel {
 
   IEvent getEvent(IEvent event);
 
-  Iterator<IEvent> allEvents(LocalDateTime startDate, LocalDateTime endDate);
+  Iterable<IEvent> allEvents();
 
   String exportEvents(Date startDate, Date endDate);
 
