@@ -29,6 +29,11 @@ public class Repository implements IRepository {
   }
 
   @Override
+  public void insertAll(List<IEvent> newEvents) {
+    events.addAll(newEvents);
+  }
+
+  @Override
   public void delete(IEvent event) {
     if (!events.contains(event)) {
       throw new IllegalArgumentException("Event not found");
