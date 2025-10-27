@@ -4,7 +4,6 @@ import calendar.controller.ICommand;
 import calendar.controller.commands.CreateCommand;
 import calendar.controller.commands.CreateSeriesUntilCommand;
 import calendar.controller.commands.CreateSeriesWithRepetitionCommand;
-import calendar.model.event.Event;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -27,7 +26,8 @@ public class CreateCommandParser extends AbstractParser {
   private final Pattern allDayRepeatUntilPattern = Pattern.compile(
       "event (?<subject>.*) on (?<on>\\d{4}-\\d{2}-\\d{2}) repeats (?<weekdays>[UMTWRFS]{1,7}) until (?<repeatUntil>\\d{4}-\\d{2}-\\d{2})");
 
-  public CreateCommandParser() {}
+  public CreateCommandParser() {
+  }
 
   @Override
   public ICommand parse(Scanner scanner) {
@@ -51,86 +51,51 @@ public class CreateCommandParser extends AbstractParser {
   }
 
   private ICommand buildAllDayRepeatUntilCommand(Matcher matcher) {
-    Event.EventBuilder builder = getEventBuilder();
-
-    builder.subject(matcher.group("subject"));
-
     LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
-    builder.startsAt(date.withHour(8));
-    builder.endsAt(date.withHour(17));
-
     HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
     LocalDate repeatUntil = LocalDate.parse(matcher.group("repeatUntil"), dateFormat);
 
-    return new CreateSeriesUntilCommand(builder.build(), weekdays, repeatUntil);
+    return new CreateSeriesUntilCommand(matcher.group("subject"), date.withHour(8),
+        date.withHour(17), weekdays, repeatUntil);
   }
 
   private ICommand buildAllDayRepetitionCommand(Matcher matcher) {
-    Event.EventBuilder builder = getEventBuilder();
-
-    builder.subject(matcher.group("subject"));
-
     LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
-    builder.startsAt(date.withHour(8));
-    builder.endsAt(date.withHour(17));
-
     HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
     int repetition = Integer.parseInt(matcher.group("repetition"));
 
-    return new CreateSeriesWithRepetitionCommand(builder.build(), weekdays, repetition);
+    return new CreateSeriesWithRepetitionCommand(matcher.group("subject"), date.withHour(8),
+        date.withHour(17), weekdays, repetition);
   }
 
   private ICommand buildBaseAllDayCommand(Matcher matcher) {
-    Event.EventBuilder builder = getEventBuilder();
-
-    builder.subject(matcher.group("subject"));
-
     LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
 
-    builder.startsAt(date.withHour(8));
-    builder.endsAt(date.withHour(17));
-
-    return new CreateCommand(builder.build());
+    return new CreateCommand(matcher.group("subject"), date.withHour(8), date.withHour(17));
   }
 
   private ICommand buildRepeatUntilCommand(Matcher matcher) {
-    Event.EventBuilder builder = getEventBuilder();
-
-    builder.subject(matcher.group("subject"));
-    builder.startsAt(LocalDateTime.parse(matcher.group("from"), dateTimeFormat));
-    builder.endsAt(LocalDateTime.parse(matcher.group("to"), dateTimeFormat));
-
     HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
     LocalDate repeatUntil = LocalDate.parse(matcher.group("repeatUntil"), dateFormat);
 
-    return new CreateSeriesUntilCommand(builder.build(), weekdays, repeatUntil);
+    return new CreateSeriesUntilCommand(matcher.group("subject"),
+        LocalDateTime.parse(matcher.group("from"), dateTimeFormat),
+        LocalDateTime.parse(matcher.group("to"), dateTimeFormat), weekdays, repeatUntil);
   }
 
   private ICommand buildRepetitionCommand(Matcher matcher) {
-    Event.EventBuilder builder = getEventBuilder();
-
-    builder.subject(matcher.group("subject"));
-    builder.startsAt(LocalDateTime.parse(matcher.group("from"), dateTimeFormat));
-    builder.endsAt(LocalDateTime.parse(matcher.group("to"), dateTimeFormat));
-
     HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
     int repetition = Integer.parseInt(matcher.group("repetition"));
 
-    return new CreateSeriesWithRepetitionCommand(builder.build(), weekdays, repetition);
+    return new CreateSeriesWithRepetitionCommand(matcher.group("subject"),
+        LocalDateTime.parse(matcher.group("from"), dateTimeFormat),
+        LocalDateTime.parse(matcher.group("to"), dateTimeFormat), weekdays, repetition);
   }
 
   private ICommand buildBaseCommand(Matcher matcher) {
-    Event.EventBuilder builder = getEventBuilder();
-
-    builder.subject(matcher.group("subject"));
-    builder.startsAt(LocalDateTime.parse(matcher.group("from"), dateTimeFormat));
-    builder.endsAt(LocalDateTime.parse(matcher.group("to"), dateTimeFormat));
-
-    return new CreateCommand(builder.build());
-  }
-
-  private Event.EventBuilder getEventBuilder() {
-    return new Event.EventBuilder();
+    return new CreateCommand(matcher.group("subject"),
+        LocalDateTime.parse(matcher.group("from"), dateTimeFormat),
+        LocalDateTime.parse(matcher.group("to"), dateTimeFormat));
   }
 
   private HashSet<DayOfWeek> buildWeekdaysArr(String weekdaysStr) {

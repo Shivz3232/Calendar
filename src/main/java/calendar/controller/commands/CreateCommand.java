@@ -1,18 +1,24 @@
 package calendar.controller.commands;
 
 import calendar.controller.ICommand;
-import calendar.model.IEvent;
 import calendar.model.IModel;
+import java.time.LocalDateTime;
 
 public class CreateCommand implements ICommand {
-  private final IEvent event;
+  private final String subject;
+  private final LocalDateTime startsAt;
+  private final LocalDateTime endsAt;
 
-  public CreateCommand(IEvent event) {
-    this.event = event;
+  public CreateCommand(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
+    this.subject = subject;
+    this.startsAt = startsAt;
+    this.endsAt = endsAt;
   }
 
   @Override
   public void execute(IModel model) {
-    model.createEvent(event);
+    model.createEvent(builder -> {
+      builder.subject(subject).startsAt(startsAt).endsAt(endsAt);
+    });
   }
 }

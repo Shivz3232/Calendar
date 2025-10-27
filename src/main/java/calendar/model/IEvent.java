@@ -1,14 +1,16 @@
 package calendar.model;
 
+import calendar.model.event.Event;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 
 public interface IEvent {
+  int seriesId();
   String subject();
   String description();
   LocalDateTime startsAt();
   LocalDateTime endsAt();
-  IEvent copy();
+  Event.Builder copy();
   boolean matches(String subject, LocalDateTime startsAt, LocalDateTime endsAt);
 }

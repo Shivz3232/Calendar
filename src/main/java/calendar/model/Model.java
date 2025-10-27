@@ -1,6 +1,5 @@
 package calendar.model;
 
-import calendar.controller.commands.EditCommand;
 import calendar.controller.commands.EditProperty;
 import calendar.model.event.Event;
 import java.time.DayOfWeek;
@@ -13,6 +12,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class Model implements IModel {
@@ -23,7 +23,9 @@ public class Model implements IModel {
   }
 
   @Override
-  public void createEvent(IEvent event) {
+  public void createEvent(Consumer<Event.Builder> consumer) {
+    IEvent event = buildAndValidateEvent(consumer);
+
     if (repository.exists(event)) {
       throw new IllegalArgumentException("Event already exists");
     }
@@ -32,12 +34,15 @@ public class Model implements IModel {
   }
 
   @Override
-  public void createEventSeries(IEvent event, HashSet<DayOfWeek> weekdays, int repetition) {
+  public void createEventSeries(Consumer<Event.Builder> consumer, HashSet<DayOfWeek> weekdays,
+                                int repetition) {
+    IEvent event = buildAndValidateEvent(consumer);
+
     if (!event.startsAt().toLocalDate().isEqual(event.endsAt().toLocalDate())) {
       throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
     }
 
-    if (weekdays.isEmpty()) {
+    if (weekdays == null || weekdays.isEmpty()) {
       throw new IllegalArgumentException("Weekdays cannot be empty");
     }
 
@@ -49,13 +54,16 @@ public class Model implements IModel {
     sortedWeekDays.sort(Comparator.comparingInt(DayOfWeek::getValue));
 
     int daysToAdvance;
-    DayOfWeek closestFutureDayOfWeek = getClosestFutureDayOfWeek(event.startsAt().getDayOfWeek(), sortedWeekDays);
+    DayOfWeek closestFutureDayOfWeek =
+        getClosestFutureDayOfWeek(event.startsAt().getDayOfWeek(), sortedWeekDays);
     if (closestFutureDayOfWeek.getValue() < event.startsAt().getDayOfWeek().getValue()) {
-      daysToAdvance = 7 - (event.startsAt().getDayOfWeek().getValue() - closestFutureDayOfWeek.getValue());
+      daysToAdvance =
+          7 - (event.startsAt().getDayOfWeek().getValue() - closestFutureDayOfWeek.getValue());
     } else if (closestFutureDayOfWeek == event.startsAt().getDayOfWeek()) {
       daysToAdvance = 0;
     } else {
-      daysToAdvance = closestFutureDayOfWeek.getValue() - event.startsAt().getDayOfWeek().getValue();
+      daysToAdvance =
+          closestFutureDayOfWeek.getValue() - event.startsAt().getDayOfWeek().getValue();
     }
 
     int count = 0;
@@ -64,12 +72,13 @@ public class Model implements IModel {
     LocalDateTime endsAt = event.endsAt().plusDays(daysToAdvance);
 
     List<IEvent> eventsToBeInserted = new ArrayList<>();
-    Event.EventBuilder builder = new Event.EventBuilder();
+    Event.Builder builder = new Event.Builder();
     builder.subject(event.subject());
     builder.description(event.description());
     for (; count < repetition; count++) {
-      for (IEvent e: repository) {
-        if (Objects.equals(e.subject(), event.subject()) && e.startsAt().equals(startsAt) && e.endsAt().equals(endsAt)) {
+      for (IEvent e : repository) {
+        if (Objects.equals(e.subject(), event.subject()) && e.startsAt().equals(startsAt) &&
+            e.endsAt().equals(endsAt)) {
           throw new IllegalArgumentException("Event series clashes with another event");
         }
       }
@@ -81,11 +90,13 @@ public class Model implements IModel {
       int nextMarker = (marker + 1) % sortedWeekDays.size();
 
       if (nextMarker < marker) {
-        daysToAdvance = 7 - (sortedWeekDays.get(marker).getValue() - sortedWeekDays.get(nextMarker).getValue());
+        daysToAdvance =
+            7 - (sortedWeekDays.get(marker).getValue() - sortedWeekDays.get(nextMarker).getValue());
       } else if (nextMarker == marker) {
         daysToAdvance = 7;
       } else {
-        daysToAdvance = sortedWeekDays.get(nextMarker).getValue() - sortedWeekDays.get(marker).getValue();
+        daysToAdvance =
+            sortedWeekDays.get(nextMarker).getValue() - sortedWeekDays.get(marker).getValue();
       }
 
       marker = nextMarker;
@@ -93,13 +104,16 @@ public class Model implements IModel {
       endsAt = endsAt.plusDays(daysToAdvance);
     }
 
-    for (IEvent e: eventsToBeInserted) {
+    for (IEvent e : eventsToBeInserted) {
       repository.insert(e);
     }
   }
 
   @Override
-  public void createEventSeries(IEvent event, HashSet<DayOfWeek> weekdays, LocalDate repeatUntil) {
+  public void createEventSeries(Consumer<Event.Builder> consumer, HashSet<DayOfWeek> weekdays,
+                                LocalDate repeatUntil) {
+    IEvent event = buildAndValidateEvent(consumer);
+
     if (!event.startsAt().toLocalDate().isEqual(event.endsAt().toLocalDate())) {
       throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
     }
@@ -120,13 +134,16 @@ public class Model implements IModel {
     sortedWeekDays.sort(Comparator.comparingInt(DayOfWeek::getValue));
 
     int daysToAdvance;
-    DayOfWeek closestFutureDayOfWeek = getClosestFutureDayOfWeek(event.startsAt().getDayOfWeek(), sortedWeekDays);
+    DayOfWeek closestFutureDayOfWeek =
+        getClosestFutureDayOfWeek(event.startsAt().getDayOfWeek(), sortedWeekDays);
     if (closestFutureDayOfWeek.getValue() < event.startsAt().getDayOfWeek().getValue()) {
-      daysToAdvance = 7 - (event.startsAt().getDayOfWeek().getValue() - closestFutureDayOfWeek.getValue());
+      daysToAdvance =
+          7 - (event.startsAt().getDayOfWeek().getValue() - closestFutureDayOfWeek.getValue());
     } else if (closestFutureDayOfWeek == event.startsAt().getDayOfWeek()) {
       daysToAdvance = 0;
     } else {
-      daysToAdvance = closestFutureDayOfWeek.getValue() - event.startsAt().getDayOfWeek().getValue();
+      daysToAdvance =
+          closestFutureDayOfWeek.getValue() - event.startsAt().getDayOfWeek().getValue();
     }
 
     int marker = sortedWeekDays.indexOf(closestFutureDayOfWeek);
@@ -134,12 +151,13 @@ public class Model implements IModel {
     LocalDateTime endsAt = event.endsAt().plusDays(daysToAdvance);
 
     List<IEvent> eventsToBeInserted = new ArrayList<>();
-    Event.EventBuilder builder = new Event.EventBuilder();
+    Event.Builder builder = new Event.Builder();
     builder.subject(event.subject());
     builder.description(event.description());
     while (repeatUntil.isEqual(endsAt.toLocalDate()) || repeatUntil.isAfter(endsAt.toLocalDate())) {
-      for (IEvent e: repository) {
-        if (Objects.equals(e.subject(), event.subject()) && e.startsAt().equals(startsAt) && e.endsAt().equals(endsAt)) {
+      for (IEvent e : repository) {
+        if (Objects.equals(e.subject(), event.subject()) && e.startsAt().equals(startsAt) &&
+            e.endsAt().equals(endsAt)) {
           throw new IllegalArgumentException("Event series clashes with another event");
         }
       }
@@ -151,11 +169,13 @@ public class Model implements IModel {
       int nextMarker = (marker + 1) % sortedWeekDays.size();
 
       if (nextMarker < marker) {
-        daysToAdvance = 7 - (sortedWeekDays.get(marker).getValue() - sortedWeekDays.get(nextMarker).getValue());
+        daysToAdvance =
+            7 - (sortedWeekDays.get(marker).getValue() - sortedWeekDays.get(nextMarker).getValue());
       } else if (nextMarker == marker) {
         daysToAdvance = 7;
       } else {
-        daysToAdvance = sortedWeekDays.get(nextMarker).getValue() - sortedWeekDays.get(marker).getValue();
+        daysToAdvance =
+            sortedWeekDays.get(nextMarker).getValue() - sortedWeekDays.get(marker).getValue();
       }
 
       marker = nextMarker;
@@ -163,7 +183,7 @@ public class Model implements IModel {
       endsAt = endsAt.plusDays(daysToAdvance);
     }
 
-    for (IEvent e: eventsToBeInserted) {
+    for (IEvent e : eventsToBeInserted) {
       repository.insert(e);
     }
   }
@@ -200,6 +220,18 @@ public class Model implements IModel {
   @Override
   public String exportEvents(Date startDate, Date endDate) {
     return "";
+  }
+
+  private IEvent buildAndValidateEvent(Consumer<Event.Builder> consumer) {
+    Event.Builder builder = new Event.Builder();
+    consumer.accept(builder);
+    IEvent event = builder.build();
+    validateEvent(event);
+    return event;
+  }
+
+  private void validateEvent(IEvent event) {
+    return;
   }
 
 
