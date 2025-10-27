@@ -1,7 +1,10 @@
 package calendar.model;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
+import java.util.function.Predicate;
 
 public class Repository implements IRepository {
   private final HashSet<IEvent> events;
@@ -32,6 +35,19 @@ public class Repository implements IRepository {
     }
 
     events.remove(event);
+  }
+
+  @Override
+  public List<IEvent> filter(Predicate<IEvent> predicate) {
+    List<IEvent> result = new ArrayList<>();
+
+    for (IEvent event : events) {
+      if (predicate.test(event)) {
+        result.add(event);
+      }
+    }
+
+    return result;
   }
 
   @Override
