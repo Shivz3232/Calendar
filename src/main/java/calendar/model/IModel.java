@@ -19,12 +19,6 @@ public interface IModel {
 
   List<IEvent> filterEvents(Predicate<IEvent> predicate);
 
-  IEvent updateEvent(IEvent event);
-
-  void deleteEvent(IEvent event);
-
-  IEvent getEvent(IEvent event);
-
   Iterable<IEvent> allEvents();
 
   void editEvent(EditProperty property, IEvent targetEvent, String newValue);

@@ -1,31 +1,35 @@
-package controller;
+package controller.commands;
 
 import static org.junit.Assert.assertEquals;
 
-import calendar.controller.CSVExporter;
-import calendar.controller.IExport;
-import calendar.model.Event;
-import calendar.model.IEvent;
+import calendar.controller.ICommand;
+import calendar.controller.commands.ExportCommand;
+import calendar.model.IModel;
+import calendar.model.Model;
+import calendar.view.IView;
+import calendar.view.View;
 import java.io.File;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.testng.reporters.Files;
 
-public class CSVExporterTest {
-  private IExport csvExporter;
+public class ExportCommandTest {
+  private IModel model;
+  private IView view;
 
   @Before
   public void setUp() {
-    csvExporter = new CSVExporter();
+    model = new Model();
+    view = new View(new StringBuilder());
   }
 
   @Test
   public void testInvalidPath() {
+    ICommand command = new ExportCommand("invalid/path\0name.csv");
+
     try {
-      csvExporter.export(new ArrayList<>(), "invalid/path\0name.csv");
+      command.execute(model, view);
     } catch (IllegalArgumentException e) {
       assert true;
     } catch (Exception e) {
@@ -35,18 +39,17 @@ public class CSVExporterTest {
 
   @Test
   public void testEscapeCharacters() {
-    List<IEvent> events = new ArrayList<>();
-    events.add(
-        new Event.Builder()
-          .subject("\",\n")
+    model.createEvent(builder -> {
+      builder.subject("\",\n")
           .startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
-          .endsAt(LocalDateTime.parse("2018-02-01T00:00:00"))
-          .build()
-    );
+          .endsAt(LocalDateTime.parse("2018-02-01T00:00:00"));
+    });
+
+    ICommand command = new ExportCommand("tmp/escapeChars.csv");
 
     try {
-      csvExporter.export(events, "tmp/escapeChars.csv");
-    } catch (Exception e) {
+      command.execute(model, view);
+    } catch (IllegalStateException e) {
       assert false;
     }
 

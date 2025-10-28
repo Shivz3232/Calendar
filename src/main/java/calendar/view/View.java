@@ -6,6 +6,10 @@ public class View implements IView {
   private final Appendable out;
 
   public View(Appendable out) {
+    if (out == null) {
+      throw new IllegalArgumentException("Appendable is null");
+    }
+
     this.out = out;
   }
 

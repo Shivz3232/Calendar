@@ -83,8 +83,7 @@ public class Model implements IModel {
       throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
     }
 
-    if (repeatUntil.equals(baseEvent.endsAt().toLocalDate()) ||
-        repeatUntil.isBefore(baseEvent.endsAt().toLocalDate())) {
+    if (repeatUntil.isBefore(baseEvent.endsAt().toLocalDate())) {
       throw new IllegalArgumentException("RepeatUntil has to be after endsAt");
     }
 
@@ -101,25 +100,6 @@ public class Model implements IModel {
   @Override
   public List<IEvent> filterEvents(Predicate<IEvent> predicate) {
     return repository.filter(predicate);
-  }
-
-  @Override
-  public IEvent updateEvent(IEvent event) {
-    return null;
-  }
-
-  @Override
-  public void deleteEvent(IEvent event) {
-    repository.delete(event);
-  }
-
-  @Override
-  public IEvent getEvent(IEvent event) {
-    if (repository.exists(event)) {
-      return event;
-    }
-
-    return null;
   }
 
   @Override
