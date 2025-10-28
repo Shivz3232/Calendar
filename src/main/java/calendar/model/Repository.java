@@ -14,11 +14,6 @@ public class Repository implements IRepository {
   }
 
   @Override
-  public int count() {
-    return events.size();
-  }
-
-  @Override
   public boolean exists(IEvent event) {
     return events.contains(event);
   }
