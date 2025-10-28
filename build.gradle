@@ -46,10 +46,38 @@ jacocoTestReport {
     }
 }
 
+tasks.register('prepareTestTmp') {
+    group = "verification"
+    description = "Prepares the tmp directory for test output."
+    doLast {
+        def tmpDir = file("${projectDir}/tmp")
+
+        if (tmpDir.exists()) {
+            println "Cleaning test tmp directory: ${tmpDir}"
+            tmpDir.deleteDir()
+        }
+        tmpDir.mkdirs()
+        println "Test tmp directory ready: ${tmpDir}"
+    }
+}
+
+tasks.register('cleanTestTmp') {
+    group = "verification"
+    description = "Deletes the tmp folder created during testing."
+    doLast {
+        def tmpDir = file("$projectDir/tmp")
+        if (tmpDir.exists()) {
+            println "Deleting test tmp folder: ${tmpDir}"
+            tmpDir.deleteDir()
+        }
+    }
+}
+
 test {
     useJUnit()
-    finalizedBy tasks.jacocoTestReport
+    finalizedBy tasks.jacocoTestReport, tasks.cleanTestTmp
     ignoreFailures = true
+    dependsOn tasks.prepareTestTmp
 }
 
 application {
