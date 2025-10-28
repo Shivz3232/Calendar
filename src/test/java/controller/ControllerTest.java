@@ -6,10 +6,12 @@ import calendar.controller.Controller;
 import calendar.controller.IController;
 import calendar.model.IModel;
 import calendar.model.Model;
+import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
 import org.junit.Before;
 import org.junit.Test;
+import org.testng.reporters.Files;
 
 public class ControllerTest {
   private IModel model;
@@ -147,6 +149,28 @@ public class ControllerTest {
         "Event in a series cannot span more than 24 hours\n",
         output.toString()
     );
+  }
+
+  @Test
+  public void testExportCommand() {
+    Readable input = new StringReader(
+        "create event A on 2025-10-01\n" +
+          "export cal tmp/test.csv\n" +
+          "exit\n"
+    );
+
+    run(input);
+
+    try {
+      String content = Files.readFile(new File("tmp/test.csv"));
+      assertEquals(
+          "Subject,Description,Start Date,Start Time,End Date,End Time\n" +
+              "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n",
+          content
+      );
+    } catch (Exception e) {
+      assert false;
+    }
   }
 
   private void run(Readable input) {
