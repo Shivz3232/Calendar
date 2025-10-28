@@ -1,9 +1,7 @@
 package calendar.model;
 
-import calendar.model.event.Event;
 import calendar.controller.commands.EditProperty;
 import java.time.DayOfWeek;
-import java.util.Date;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
@@ -28,8 +26,6 @@ public interface IModel {
   IEvent getEvent(IEvent event);
 
   Iterable<IEvent> allEvents();
-
-  String exportEvents(Date startDate, Date endDate);
 
   void editEvent(EditProperty property, IEvent targetEvent, String newValue);
 

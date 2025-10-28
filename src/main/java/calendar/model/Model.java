@@ -1,7 +1,6 @@
 package calendar.model;
 
 import calendar.controller.commands.EditProperty;
-import calendar.model.event.Event;
 import calendar.model.util.SeriesDatesGenerator;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
