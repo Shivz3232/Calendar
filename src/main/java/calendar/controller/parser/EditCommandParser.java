@@ -5,7 +5,7 @@ import calendar.controller.IParser;
 import calendar.controller.commands.EditCommand;
 import calendar.controller.commands.EditScope;
 import calendar.controller.commands.EditProperty;
-import calendar.model.event.Event;
+import calendar.model.Event;
 import calendar.model.IEvent;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -50,7 +50,7 @@ public class EditCommandParser implements IParser {
     LocalDateTime endsAt = LocalDateTime.parse(matcher.group("to"), dateTimeFormat);
     String newValue = matcher.group("newValue");
 
-    Event.EventBuilder builder = new Event.EventBuilder();
+    Event.Builder builder = new Event.Builder();
     builder.subject(subject);
     builder.startsAt(startsAt);
     builder.endsAt(endsAt);
@@ -65,7 +65,7 @@ public class EditCommandParser implements IParser {
     LocalDateTime startsAt = LocalDateTime.parse(matcher.group("from"), dateTimeFormat);
     String newValue = matcher.group("newValue");
 
-    Event.EventBuilder builder = new Event.EventBuilder();
+    Event.Builder builder = new Event.Builder();
     builder.subject(subject);
     builder.startsAt(startsAt);
     builder.endsAt(startsAt.plusHours(1));
