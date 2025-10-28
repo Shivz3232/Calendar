@@ -4,7 +4,6 @@ import static org.junit.Assert.assertNull;
 
 import calendar.controller.IParser;
 import calendar.controller.parser.ExportCommandParser;
-import calendar.controller.parser.PrintCommandParser;
 import java.io.StringReader;
 import java.util.Scanner;
 import org.junit.Before;
