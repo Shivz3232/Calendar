@@ -1,6 +1,5 @@
-package calendar.model.event;
+package calendar.model;
 
-import calendar.model.IEvent;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Objects;
@@ -51,11 +50,6 @@ public class Event implements IEvent {
   @Override
   public LocalDateTime endsAt() {
     return this.endsAt;
-  }
-
-  @Override
-  public Builder copy() {
-    return new Event.Builder(this);
   }
 
   @Override
