@@ -15,16 +15,16 @@ public class Event implements IEvent {
 
   private Event(String subject, String description, LocalDateTime startsAt, LocalDateTime endsAt,
                 UUID seriesId) {
-    if (endsAt.isBefore(startsAt)) {
-      throw new IllegalArgumentException("end date must be before start date");
-    }
-
-    this.seriesId = seriesId;
+    this.seriesId = Objects.requireNonNull(seriesId);
     this.subject = Objects.requireNonNull(subject);
     this.description = description;
     this.startsAt = Objects.requireNonNull(startsAt);
     this.endsAt = Objects.requireNonNull(endsAt);
     this.hashCode = computeHashCode();
+
+    if (endsAt.isBefore(startsAt)) {
+      throw new IllegalArgumentException("end date must be before start date");
+    }
   }
 
   @Override

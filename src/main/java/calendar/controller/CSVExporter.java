@@ -10,10 +10,9 @@ import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
 
 public class CSVExporter implements IExport {
-  public CSVExporter() {
-  }
+  public CSVExporter() {}
 
-  private static Path getPathObj(String path) {
+  private Path getPathObj(String path) {
     try {
       return Paths.get(path);
     } catch (InvalidPathException e) {
@@ -46,6 +45,8 @@ public class CSVExporter implements IExport {
         writer.newLine();
       }
     }
+
+    System.out.println("Wrote to: " + path.toAbsolutePath());
   }
 
   private String escape(String value) {
