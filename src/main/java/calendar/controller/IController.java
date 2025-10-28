@@ -1,8 +1,8 @@
 package calendar.controller;
 
 import calendar.model.IModel;
-import java.io.IOException;
+import calendar.view.IView;
 
 public interface IController {
-  void go(IModel model) throws IOException;
+  void go(IModel model, IView view);
 }

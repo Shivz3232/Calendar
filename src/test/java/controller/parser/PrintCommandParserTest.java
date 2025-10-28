@@ -14,7 +14,7 @@ public class PrintCommandParserTest {
 
   @Before
   public void setUp() {
-    parser = new PrintCommandParser(new StringBuilder());
+    parser = new PrintCommandParser();
   }
 
   @Test

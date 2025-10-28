@@ -1,8 +1,8 @@
 package calendar.controller;
 
 import calendar.model.IModel;
-import java.io.IOException;
+import calendar.view.IView;
 
 public interface ICommand {
-  void execute(IModel model);
+  void execute(IModel model, IView view);
 }

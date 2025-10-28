@@ -5,26 +5,22 @@ import calendar.controller.parser.ExportCommandParser;
 import calendar.controller.parser.EditCommandParser;
 import calendar.controller.parser.PrintCommandParser;
 import calendar.model.IModel;
-import java.io.IOException;
+import calendar.view.IView;
 import java.util.Objects;
 import java.util.Scanner;
 
-public class Controller implements IController{
+public class Controller implements IController {
   private final IParser createCommandParser = new CreateCommandParser();
-  private final IParser printCommandParser;
+  private final IParser printCommandParser = new PrintCommandParser();
   private final IParser exportCommandParser = new ExportCommandParser();
   private final IParser editCommandParser = new EditCommandParser();
   private final Readable reader;
-  private final Appendable writer;
 
-  public Controller(Readable reader, Appendable writer) {
+  public Controller(Readable reader) {
     this.reader = Objects.requireNonNull(reader);
-    this.writer = Objects.requireNonNull(writer);
-
-    printCommandParser = new PrintCommandParser(writer);
   }
 
-  public void go(IModel model) throws IOException {
+  public void go(IModel model, IView view) {
     Objects.requireNonNull(model);
 
     Scanner scanner = new Scanner(this.reader);
@@ -55,14 +51,15 @@ public class Controller implements IController{
         }
 
         if (command == null) {
-          writer.append("Unknown command\n");
+          view.render("Unknown command\n");
           scanner.nextLine();
           continue;
         }
 
-        command.execute(model);
+        command.execute(model, view);
       } catch (IllegalArgumentException e) {
-        writer.append(e.getMessage()).append("\n");
+        view.render(e.getMessage());
+        view.render("\n");
       }
     }
   }

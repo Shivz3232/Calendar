@@ -3,25 +3,22 @@ package calendar.controller.commands;
 import calendar.controller.ICommand;
 import calendar.model.IEvent;
 import calendar.model.IModel;
-import java.io.IOException;
+import calendar.view.IView;
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
 public class PrintCommand implements ICommand {
-  private final Appendable writer;
   private final LocalDateTime startsAt;
   private final LocalDateTime endsAt;
 
-  public PrintCommand(LocalDateTime startsAt, LocalDateTime endsAt, Appendable writer) {
+  public PrintCommand(LocalDateTime startsAt, LocalDateTime endsAt) {
     this.startsAt = Objects.requireNonNull(startsAt);
     this.endsAt = Objects.requireNonNull(endsAt);
-    this.writer = Objects.requireNonNull(writer);
   }
 
   @Override
-  public void execute(IModel model) {
+  public void execute(IModel model, IView view) {
     List<IEvent> events = model.filterEvents(
         event -> (event.endsAt().equals(startsAt) || event.endsAt().isAfter(startsAt)) &&
             (event.startsAt().equals(endsAt) || event.startsAt().isBefore(endsAt)));
@@ -29,7 +26,7 @@ public class PrintCommand implements ICommand {
     sortEvents(events);
 
     for (IEvent event : events) {
-      write(event.subject() + " - " + event.startsAt() + " - " + event.endsAt() + "\n");
+      view.render(event.subject() + " - " + event.startsAt() + " - " + event.endsAt() + "\n");
     }
   }
 
@@ -49,13 +46,5 @@ public class PrintCommand implements ICommand {
         return 1;
       }
     });
-  }
-
-  private void write(String input) {
-    try {
-      writer.append(input);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
-    }
   }
 }

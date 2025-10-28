@@ -3,11 +3,11 @@ package controller;
 import static org.junit.Assert.assertEquals;
 
 import calendar.controller.Controller;
-import calendar.controller.IController;
 import calendar.model.IModel;
 import calendar.model.Model;
+import calendar.view.IView;
+import calendar.view.View;
 import java.io.File;
-import java.io.IOException;
 import java.io.StringReader;
 import org.junit.Before;
 import org.junit.Test;
@@ -15,12 +15,14 @@ import org.testng.reporters.Files;
 
 public class ControllerTest {
   private IModel model;
+  private IView view;
   private Appendable output;
 
   @Before
   public void setUp() {
     model = new Model();
     output = new StringBuilder();
+    view = new View(output);
   }
 
   @Test
@@ -175,7 +177,7 @@ public class ControllerTest {
 
   private void run(Readable input) {
     try {
-      new Controller(input, output).go(model);
+      new Controller(input).go(model, view);
     } catch (Exception e) {
       assert false;
     }

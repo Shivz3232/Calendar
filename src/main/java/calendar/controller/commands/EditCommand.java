@@ -5,6 +5,7 @@ import calendar.model.IEvent;
 import calendar.model.IModel;
 import calendar.controller.commands.EditScope;
 import calendar.controller.commands.EditProperty;
+import calendar.view.IView;
 import java.time.LocalDateTime;
 
 public class EditCommand implements ICommand {
@@ -21,7 +22,7 @@ public class EditCommand implements ICommand {
   }
 
   @Override
-  public void execute(IModel model) {
+  public void execute(IModel model, IView view) {
     switch (scope) {
       case SINGLE:
         model.editEvent(property, targetEvent, newValue);

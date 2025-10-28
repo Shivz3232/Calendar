@@ -2,6 +2,7 @@ package calendar.controller.commands;
 
 import calendar.controller.ICommand;
 import calendar.model.IModel;
+import calendar.view.IView;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,7 +25,7 @@ public class CreateSeriesUntilCommand implements ICommand {
   }
 
   @Override
-  public void execute(IModel model) {
+  public void execute(IModel model, IView view) {
     model.createEventSeries(builder -> {
       builder.subject(subject).startsAt(startsAt).endsAt(endsAt);
     }, weekdays, repeatUntil);

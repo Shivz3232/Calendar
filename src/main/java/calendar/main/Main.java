@@ -4,18 +4,16 @@ import calendar.controller.Controller;
 import calendar.controller.IController;
 import calendar.model.IModel;
 import calendar.model.Model;
-import java.io.IOException;
+import calendar.view.IView;
+import calendar.view.View;
 import java.io.InputStreamReader;
 
 public class Main {
   public static void main(String[] args) {
-    IController controller = new Controller(new InputStreamReader(System.in), System.out);
     IModel model = new Model();
+    IView view = new View(System.out);
+    IController controller = new Controller(new InputStreamReader(System.in));
 
-    try {
-      controller.go(model);
-    } catch (IOException e) {
-      System.out.println("Error: " + e.getMessage());
-    }
+    controller.go(model, view);
   }
 }
