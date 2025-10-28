@@ -127,6 +127,7 @@ public class CreateCommandParser extends AbstractParser {
         return DayOfWeek.THURSDAY;
       case 'F':
         return DayOfWeek.FRIDAY;
+      case 'S':
       default:
         return DayOfWeek.SATURDAY;
     }
