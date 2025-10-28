@@ -11,7 +11,7 @@ import java.util.Scanner;
 
 public class Controller implements IController{
   private final IParser createCommandParser = new CreateCommandParser();
-  private final IParser printCommandParser = new PrintCommandParser();
+  private final IParser printCommandParser;
   private final IParser exportCommandParser = new ExportCommandParser();
   private final IParser editCommandParser = new EditCommandParser();
   private final Readable reader;
@@ -20,6 +20,8 @@ public class Controller implements IController{
   public Controller(Readable reader, Appendable writer) {
     this.reader = Objects.requireNonNull(reader);
     this.writer = Objects.requireNonNull(writer);
+
+    printCommandParser = new PrintCommandParser(writer);
   }
 
   public void go(IModel model) throws IOException {
