@@ -6,9 +6,18 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.Predicate;
 
+/**
+ * A repository to store the calendar events in memory.
+ * This classes uses an HashSet to store the events in memory.
+ * Using a HashSet allows for automatic merging of two similar events (determined by the equals
+ * method on the events).
+ */
 public class InMemRepository implements Repository {
   private final HashSet<Event> events;
 
+  /**
+   * Initialize an empty repository.
+   */
   public InMemRepository() {
     events = new HashSet<>();
   }

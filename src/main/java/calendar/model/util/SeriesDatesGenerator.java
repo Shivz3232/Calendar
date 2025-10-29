@@ -9,6 +9,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * This class helps to generate all the dates of an event series.
+ */
 public class SeriesDatesGenerator {
   private static DayOfWeek getClosestFutureDayOfWeek(DayOfWeek weekday,
                                                      List<DayOfWeek> sortedWeekDays) {
@@ -37,6 +40,18 @@ public class SeriesDatesGenerator {
     }
   }
 
+  /**
+   * A method to generate all dates for an event that repeats on certain weekdays for a certain
+   * number of times.
+   *
+   * <p>If the event spans more than a day, then throws an error.
+   *
+   * @param from The start timestamp of the event.
+   * @param to The end timestamp of the event.
+   * @param weekdays A non-empty set of weekdays the event could repeat on.
+   * @param repetition A positive integer count of the number of times the event must repeat.
+   * @return A List of tuples of all the timestamps the event could repeat on.
+   */
   public static List<List<LocalDateTime>> generate(LocalDateTime from, LocalDateTime to,
                                                    HashSet<DayOfWeek> weekdays, int repetition) {
     Objects.requireNonNull(from);
@@ -74,6 +89,20 @@ public class SeriesDatesGenerator {
     return result;
   }
 
+  /**
+   * A method to generate all dates for an event that repeats on certain weekdays until a certain
+   * timestamp.
+   *
+   * <p>If the event spans more than a day, then throws an error.
+   *
+   * <p>If the repeat until timestamp lies before the event ends, then throws an error.
+   *
+   * @param from The start timestamp of the event.
+   * @param to The end timestamp of the event.
+   * @param weekdays A non-empty set of weekdays the event could repeat on.
+   * @param repeatUntil A LocalDateTime timestamp until which the event could repeat.
+   * @return A List of tuples of all the timestamps the event could repeat on.
+   */
   public static List<List<LocalDateTime>> generate(LocalDateTime from, LocalDateTime to,
                                                    HashSet<DayOfWeek> weekdays,
                                                    LocalDate repeatUntil) {

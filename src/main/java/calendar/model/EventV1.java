@@ -5,6 +5,9 @@ import java.time.ZoneId;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * This class represents an event stored by the first version of the calendar.
+ */
 public class EventV1 implements Event {
   private final UUID seriesId;
   private final String subject;
@@ -13,6 +16,15 @@ public class EventV1 implements Event {
   private final LocalDateTime endsAt;
   private final int hashCode;
 
+  /**
+   * Initializes an event with the given parameters.
+   *
+   * @param subject String event subject.
+   * @param description String event description.
+   * @param startsAt LocalDateTime of the event start timestamp.
+   * @param endsAt LocalDateTime of the event end timestamp.
+   * @param seriesId ID of the series this event belongs to.
+   */
   private EventV1(String subject, String description, LocalDateTime startsAt, LocalDateTime endsAt,
                   UUID seriesId) {
     this.seriesId = Objects.requireNonNull(seriesId);
@@ -54,8 +66,8 @@ public class EventV1 implements Event {
 
   @Override
   public boolean matches(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
-    return this.subject.equals(subject) && this.startsAt.equals(startsAt) &&
-        this.endsAt.equals(endsAt);
+    return this.subject.equals(subject) && this.startsAt.equals(startsAt)
+        && this.endsAt.equals(endsAt);
   }
 
   @Override
@@ -84,6 +96,9 @@ public class EventV1 implements Event {
     return Objects.hash(this.startsAt.toLocalDate().atStartOfDay(ZoneId.systemDefault()));
   }
 
+  /**
+   * This class helps build a customized version of the event.
+   */
   public static class Builder {
     private UUID seriesId;
     private String subject;
@@ -91,6 +106,9 @@ public class EventV1 implements Event {
     private LocalDateTime startsAt;
     private LocalDateTime endsAt;
 
+    /**
+     * Initializes the builder with all null values.
+     */
     public Builder() {
       this.seriesId = null;
       this.subject = null;
@@ -99,6 +117,11 @@ public class EventV1 implements Event {
       this.endsAt = null;
     }
 
+    /**
+     * Initializes the builder with starting values that of another event.
+     *
+     * @param event Target event to copy the starting values from.
+     */
     public Builder(Event event) {
       this.subject = event.subject();
       this.description = event.description();
@@ -106,31 +129,66 @@ public class EventV1 implements Event {
       this.endsAt = event.endsAt();
     }
 
+    /**
+     * Set the series of the event to be built.
+     *
+     * @param seriesId UUID of the series the event could belong to.
+     * @return Self.
+     */
     public Builder seriesId(UUID seriesId) {
       this.seriesId = seriesId;
       return this;
     }
 
+    /**
+     * Set the subject of the event to be built.
+     *
+     * @param subject Subject with String type.
+     * @return Self.
+     */
     public Builder subject(String subject) {
       this.subject = subject;
       return this;
     }
 
+    /**
+     * Set the description of the event to be built.
+     *
+     * @param description Description with String type.
+     * @return Self.
+     */
     public Builder description(String description) {
       this.description = description;
       return this;
     }
 
+    /**
+     * Set the start timestamp of the event to be built.
+     *
+     * @param startsAt Start timestamp with LocalDateTime type.
+     * @return Self.
+     */
     public Builder startsAt(LocalDateTime startsAt) {
       this.startsAt = startsAt;
       return this;
     }
 
+    /**
+     * Set the end timestamp of the event to be built.
+     *
+     * @param endsAt End timestamp with LocalDateTime type.
+     * @return Self.
+     */
     public Builder endsAt(LocalDateTime endsAt) {
       this.endsAt = endsAt;
       return this;
     }
 
+    /**
+     * A method to construct an EventV1 object using the configured values.
+     *
+     * @return The EventV1 object.
+     */
     public Event build() {
       return new EventV1(this.subject, this.description, this.startsAt, this.endsAt,
           this.seriesId == null ? UUID.randomUUID() : this.seriesId);

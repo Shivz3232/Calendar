@@ -32,7 +32,12 @@ public class ControllerV1 implements Controller {
     parsers.put("edit", new EditCommandParser());
   }
 
-
+  /**
+   * A method to start the controller.
+   *
+   * @param model The model controller will use for the Model layer.
+   * @param view  The view controller will use for the View layer.
+   */
   public void go(Model model, View view) {
     Objects.requireNonNull(model);
 

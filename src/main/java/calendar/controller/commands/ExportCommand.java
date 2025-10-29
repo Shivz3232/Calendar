@@ -9,12 +9,21 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.format.DateTimeFormatter;
+import java.util.Objects;
 
+/**
+ * This class represents the command used to export all events to csv file.
+ */
 public class ExportCommand implements Command {
   private final String filePath;
 
+  /**
+   * This constructor initializes the command with the target file location.
+   *
+   * @param filePath The path to a file that should contain the exported events in String format.
+   */
   public ExportCommand(String filePath) {
-    this.filePath = filePath;
+    this.filePath = Objects.requireNonNull(filePath);
   }
 
   @Override
@@ -42,6 +51,16 @@ public class ExportCommand implements Command {
     }
   }
 
+  /**
+   * This method creates and returns a buffer writer that writes to a file at the given path.
+   *
+   * <p>This helper method's access has been relaxed to protected in order to help mock a buffered
+   * writer during testing.
+   *
+   * @param filePath String path to the target file.
+   * @return A buffered writer that writes to the target file.
+   * @throws IOException If it wasn't possible to create a writer to the requested file location.
+   */
   protected BufferedWriter newWriter(String filePath) throws IOException {
     return Files.newBufferedWriter(PathObj.getPathObj(filePath));
   }

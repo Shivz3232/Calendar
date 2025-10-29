@@ -12,9 +12,21 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+/**
+ * This class implements the first version of a Calendar model.
+ * This version of the model uses the in-memory repository to store the events.
+ *
+ *<p>This model allows for creating a single event or an event series.
+ * It allows for editing an event.
+ * It allows for filtering events.
+ * It also allows for iterating over all events.
+ */
 public class ModelV1 implements Model {
   private final Repository repository;
 
+  /**
+   * Initializes the model with an empty in-memory repository.
+   */
   public ModelV1() {
     repository = new InMemRepository();
   }
@@ -107,6 +119,29 @@ public class ModelV1 implements Model {
     return repository;
   }
 
+  @Override
+  public void editEvent(EditProperty property, Event targetEvent, String newValue) {
+    // Find the actual event in the repository using matches()
+    Event foundEvent =
+        findEvent(targetEvent.subject(), targetEvent.startsAt(), targetEvent.endsAt());
+
+    if (foundEvent == null) {
+      throw new IllegalArgumentException("Event not found");
+    }
+
+    repository.delete(foundEvent);
+    Event modifiedEvent = applyPropertyChange(foundEvent, property, newValue);
+    repository.insert(modifiedEvent);
+  }
+
+  public void editEventsForward(EditProperty property, Event targetEvent, String newValue) {
+  }
+
+  public void editEventSeries(EditProperty property, Event targetEvent, String newValue) {
+  }
+
+  // Helper methods
+
   private List<Event> generateEventsWithSeriesDates(UUID seriesId, EventV1.Builder builder,
                                                     List<List<LocalDateTime>> seriesDates) {
     List<Event> events = new ArrayList<>();
@@ -126,68 +161,6 @@ public class ModelV1 implements Model {
 
   private void validateEvent(Event event) {
   }
-
-  @Override
-  public void editEvent(EditProperty property, Event targetEvent, String newValue) {
-    // Find the actual event in the repository using matches()
-    Event foundEvent =
-        findEvent(targetEvent.subject(), targetEvent.startsAt(), targetEvent.endsAt());
-
-    if (foundEvent == null) {
-      throw new IllegalArgumentException("Event not found");
-    }
-
-    repository.delete(foundEvent);
-    Event modifiedEvent = applyPropertyChange(foundEvent, property, newValue);
-    repository.insert(modifiedEvent);
-  }
-
-  /**
-   * @Override public void editEventsForward(EditProperty property, IEvent targetEvent, String newValue) {
-   * // Find by subject and start time only
-   * IEvent foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
-   * <p>
-   * if (foundEvent == null) {
-   * throw new IllegalArgumentException("Event not found");
-   * }
-   * <p>
-   * // Rest of the implementation stays the same...
-   * if (foundEvent.weekdays().isEmpty()) {
-   * editEvent(property, foundEvent, newValue);
-   * return;
-   * }
-   * <p>
-   * repository.delete(foundEvent);
-   * <p>
-   * if (foundEvent.startsAt().isBefore(targetEvent.startsAt())) {
-   * IEvent earlierSeries = createSeriesEndingBefore(foundEvent, targetEvent.startsAt());
-   * repository.insert(earlierSeries);
-   * }
-   * <p>
-   * IEvent modifiedSeries = createSeriesStartingFrom(foundEvent, targetEvent.startsAt());
-   * modifiedSeries = applyPropertyChange(modifiedSeries, property, newValue);
-   * repository.insert(modifiedSeries);
-   * }
-   * @Override public void editEventSeries(EditProperty property, IEvent targetEvent, String newValue) {
-   * IEvent foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
-   * <p>
-   * if (foundEvent == null) {
-   * throw new IllegalArgumentException("Event not found");
-   * }
-   * <p>
-   * repository.delete(foundEvent);
-   * IEvent modifiedEvent = applyPropertyChange(foundEvent, property, newValue);
-   * repository.insert(modifiedEvent);
-   * }
-   **/
-
-  public void editEventsForward(EditProperty property, Event targetEvent, String newValue) {
-  }
-
-  public void editEventSeries(EditProperty property, Event targetEvent, String newValue) {
-  }
-
-  // Helper methods
 
   private Event findEvent(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
     for (Event event : repository) {
@@ -245,7 +218,7 @@ public class ModelV1 implements Model {
     return builder.build();
   }
 
-  /**
+  /*
    private IEvent createSeriesEndingBefore(IEvent originalSeries, LocalDateTime endBefore) {
    Event.EventBuilder builder = new Event.EventBuilder();
 
@@ -289,5 +262,5 @@ public class ModelV1 implements Model {
 
    return builder.build();
    }
-   **/
+   */
 }

@@ -7,6 +7,9 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 
+/**
+ * This class represents the command used to create event series that repeats given number of times.
+ */
 public class CreateSeriesWithRepetitionCommand implements Command {
   private final String subject;
   private final LocalDateTime startsAt;
@@ -14,6 +17,16 @@ public class CreateSeriesWithRepetitionCommand implements Command {
   private final HashSet<DayOfWeek> weekdays;
   private final int repetition;
 
+  /**
+   * This constructor initialize the class with all the required parameters for creating
+   * a series of events.
+   *
+   * @param subject The subject of the event to be created.
+   * @param startsAt The start timestamp of the event to be created.
+   * @param endsAt The end timestamp of the event to be created.
+   * @param weekdays The weekdays the event should repeat.
+   * @param repetition The number of times the event should repeat.
+   */
   public CreateSeriesWithRepetitionCommand(String subject, LocalDateTime startsAt,
                                            LocalDateTime endsAt, HashSet<DayOfWeek> weekdays,
                                            int repetition) {

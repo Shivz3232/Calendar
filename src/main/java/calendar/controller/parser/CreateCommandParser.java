@@ -12,22 +12,29 @@ import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * This class is responsible to parse the various create commands using regular expressions.
+ */
 public class CreateCommandParser extends AbstractParser {
   private final Pattern basePattern = Pattern.compile(
-      "event (?<subject>.*) from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
+      "event (?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
+          + " to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
   private final Pattern repetitionPattern = Pattern.compile(
-      "event (?<subject>.*) from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) repeats (?<weekdays>[UMTWRFS]{1,7}) for (?<repetition>\\d+) times");
+      "event (?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
+          + " to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})" + " repeats (?<weekdays>[UMTWRFS]{1,7})"
+          + " for (?<repetition>\\d+) times");
   private final Pattern repeatUntilPattern = Pattern.compile(
-      "event (?<subject>.*) from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) repeats (?<weekdays>[UMTWRFS]{1,7}) until (?<repeatUntil>\\d{4}-\\d{2}-\\d{2})");
+      "event (?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
+          + " to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})" + " repeats (?<weekdays>[UMTWRFS]{1,7})"
+          + " until (?<repeatUntil>\\d{4}-\\d{2}-\\d{2})");
   private final Pattern baseAllDayPattern =
-      Pattern.compile("event (?<subject>.*) on (?<on>\\d{4}-\\d{2}-\\d{2})");
+      Pattern.compile("event (?<subject>.*)" + " on (?<on>\\d{4}-\\d{2}-\\d{2})");
   private final Pattern allDayRepetitionPattern = Pattern.compile(
-      "event (?<subject>.*) on (?<on>\\d{4}-\\d{2}-\\d{2}) repeats (?<weekdays>[UMTWRFS]{1,7}) for (?<repetition>\\d+) times");
+      "event (?<subject>.*)" + " on (?<on>\\d{4}-\\d{2}-\\d{2})"
+          + " repeats (?<weekdays>[UMTWRFS]{1,7})" + " for (?<repetition>\\d+) times");
   private final Pattern allDayRepeatUntilPattern = Pattern.compile(
-      "event (?<subject>.*) on (?<on>\\d{4}-\\d{2}-\\d{2}) repeats (?<weekdays>[UMTWRFS]{1,7}) until (?<repeatUntil>\\d{4}-\\d{2}-\\d{2})");
-
-  public CreateCommandParser() {
-  }
+      "event (?<subject>.*)" + " on (?<on>\\d{4}-\\d{2}-\\d{2})"
+          + " repeats (?<weekdays>[UMTWRFS]{1,7})" + " until (?<repeatUntil>\\d{4}-\\d{2}-\\d{2})");
 
   @Override
   public Command parse(Scanner scanner) {
