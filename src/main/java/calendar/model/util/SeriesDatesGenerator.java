@@ -31,7 +31,7 @@ public class SeriesDatesGenerator {
     if (to.getValue() < from.getValue()) {
       return 7 - (from.getValue() - to.getValue());
     } else if (to.getValue() == from.getValue()) {
-      return 0;
+      return 7;
     } else {
       return to.getValue() - from.getValue();
     }

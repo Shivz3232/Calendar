@@ -6,11 +6,11 @@ import java.nio.file.Files;
 
 public class PickReadable {
   public static Readable load(String[] args) {
-    if (args.length == 3 && args[1].equals("--mode") && args[2].equals("interactive")) {
+    if (args.length == 2 && args[0].equals("--mode") && args[1].equals("interactive")) {
       return new InputStreamReader(System.in);
-    } else if (args.length == 4 && args[1].equals("--mode") && args[2].equals("headless")) {
+    } else if (args.length == 3 && args[0].equals("--mode") && args[1].equals("headless")) {
       try {
-        return newWriter(args[3]);
+        return newWriter(args[2]);
       }  catch (IOException | IllegalArgumentException e) {
         System.err.println(e.getMessage());
         return null;
