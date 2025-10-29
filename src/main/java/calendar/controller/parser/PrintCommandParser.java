@@ -10,7 +10,8 @@ import java.util.regex.Pattern;
 
 public class PrintCommandParser extends AbstractParser {
   private final Pattern singleDayPattern = Pattern.compile("events on (?<on>\\d{4}-\\d{2}-\\d{2})");
-  private final Pattern rangePattern = Pattern.compile("events from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
+  private final Pattern rangePattern = Pattern.compile(
+      "events from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
 
   @Override
   public Command parse(Scanner scanner) {

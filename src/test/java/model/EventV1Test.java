@@ -5,8 +5,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
-import calendar.model.EventV1;
 import calendar.model.Event;
+import calendar.model.EventV1;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import org.junit.Test;

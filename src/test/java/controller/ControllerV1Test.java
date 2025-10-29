@@ -5,8 +5,8 @@ import static org.junit.Assert.assertEquals;
 import calendar.controller.ControllerV1;
 import calendar.model.Model;
 import calendar.model.ModelV1;
-import calendar.view.View;
 import calendar.view.AppendableView;
+import calendar.view.View;
 import java.io.File;
 import java.io.StringReader;
 import org.junit.Before;
@@ -29,8 +29,8 @@ public class ControllerV1Test {
   public void testCreateEvent() {
     Readable input = new StringReader(
         "create event A from 2025-10-25T10:00 to 2025-10-25T14:00\n" +
-          "print events on 2025-10-25\n" +
-          "exit\n"
+            "print events on 2025-10-25\n" +
+            "exit\n"
     );
 
     run(input);
@@ -45,8 +45,8 @@ public class ControllerV1Test {
   public void testCreateEventWithRepetition() {
     Readable input = new StringReader(
         "create event A from 2025-10-15T10:00 to 2025-10-15T14:00 repeats WS for 3 times\n" +
-          "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n" +
-          "exit\n"
+            "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n" +
+            "exit\n"
     );
 
     run(input);
@@ -63,8 +63,8 @@ public class ControllerV1Test {
   public void testCreateEventWithRepeatUntil() {
     Readable input = new StringReader(
         "create event A from 2025-10-15T10:00 to 2025-10-15T14:00 repeats WS until 2025-10-25\n" +
-          "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n" +
-          "exit\n"
+            "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n" +
+            "exit\n"
     );
 
     run(input);
@@ -98,8 +98,8 @@ public class ControllerV1Test {
   public void testCreateAllDayEventWithRepetition() {
     Readable input = new StringReader(
         "create event A on 2025-10-15 repeats WS for 3 times\n" +
-        "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n" +
-        "exit\n"
+            "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n" +
+            "exit\n"
     );
 
     run(input);
@@ -142,7 +142,7 @@ public class ControllerV1Test {
   public void testInvalidCreateCommand() {
     Readable input = new StringReader(
         "create event A from 2025-01-01T00:00 to 2025-01-02T00:00 repeats W for 2 times\n" +
-          "exit\n"
+            "exit\n"
     );
 
     run(input);
@@ -157,8 +157,8 @@ public class ControllerV1Test {
   public void testExportCommand() {
     Readable input = new StringReader(
         "create event A on 2025-10-01\n" +
-          "export cal tmp/test.csv\n" +
-          "exit\n"
+            "export cal tmp/test.csv\n" +
+            "exit\n"
     );
 
     run(input);

@@ -11,7 +11,7 @@ public class PickReadable {
     } else if (args.length == 3 && args[0].equals("--mode") && args[1].equals("headless")) {
       try {
         return newWriter(args[2]);
-      }  catch (IOException | IllegalArgumentException e) {
+      } catch (IOException | IllegalArgumentException e) {
         System.err.println(e.getMessage());
         return null;
       }

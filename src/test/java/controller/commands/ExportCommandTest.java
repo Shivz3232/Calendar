@@ -6,8 +6,8 @@ import calendar.controller.Command;
 import calendar.controller.commands.ExportCommand;
 import calendar.model.Model;
 import calendar.model.ModelV1;
-import calendar.view.View;
 import calendar.view.AppendableView;
+import calendar.view.View;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
@@ -84,7 +84,7 @@ public class ExportCommandTest {
 
   @Test
   public void testIOException() {
-    class TestExportCommand extends ExportCommand{
+    class TestExportCommand extends ExportCommand {
       public TestExportCommand(String filePath) {
         super(filePath);
       }

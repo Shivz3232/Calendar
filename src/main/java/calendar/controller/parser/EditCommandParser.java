@@ -3,10 +3,10 @@ package calendar.controller.parser;
 import calendar.controller.Command;
 import calendar.controller.Parser;
 import calendar.controller.commands.EditCommand;
-import calendar.controller.commands.EditScope;
 import calendar.controller.commands.EditProperty;
-import calendar.model.EventV1;
+import calendar.controller.commands.EditScope;
 import calendar.model.Event;
+import calendar.model.EventV1;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
@@ -14,7 +14,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class EditCommandParser implements Parser {
-  private final DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+  private final DateTimeFormatter dateTimeFormat =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
   private final Pattern editEventPattern = Pattern.compile(
       "event (?<property>\\w+) (?<subject>.*) from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) with (?<newValue>.+)");
@@ -25,7 +26,8 @@ public class EditCommandParser implements Parser {
   private final Pattern editSeriesPattern = Pattern.compile(
       "series (?<property>\\w+) (?<subject>.*) from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) with (?<newValue>.+)");
 
-  public EditCommandParser() {}
+  public EditCommandParser() {
+  }
 
   @Override
   public Command parse(Scanner scanner) {

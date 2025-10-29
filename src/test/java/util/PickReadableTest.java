@@ -16,13 +16,13 @@ public class PickReadableTest {
     String[] args = {"", "--moe", "interactive"};
     assertNull(PickReadable.load(args));
 
-    args = new String[]{"", "--mode", "inturactive"};
+    args = new String[] {"", "--mode", "inturactive"};
     assertNull(PickReadable.load(args));
 
-    args = new String[]{"", "--mode", "hedless", "commands.txt"};
+    args = new String[] {"", "--mode", "hedless", "commands.txt"};
     assertNull(PickReadable.load(args));
 
-    args = new String[]{"", "--moe", "headless", "commands.txt"};
+    args = new String[] {"", "--moe", "headless", "commands.txt"};
     assertNull(PickReadable.load(args));
   }
 

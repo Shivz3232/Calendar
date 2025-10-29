@@ -110,7 +110,7 @@ public class ModelV1Test {
   }
 
   @Test(expected = IllegalArgumentException.class)
-  public  void testCreateEventSeriesWithRepeatUntilBeforeEndsAt() {
+  public void testCreateEventSeriesWithRepeatUntilBeforeEndsAt() {
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
 

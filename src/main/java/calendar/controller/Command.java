@@ -11,7 +11,7 @@ public interface Command {
    * A method to run the command.
    *
    * @param model The model the command should use.
-   * @param view The view to which the command must render, if any.
+   * @param view  The view to which the command must render, if any.
    */
   void execute(Model model, View view);
 }

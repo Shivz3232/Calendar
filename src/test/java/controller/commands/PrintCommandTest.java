@@ -6,8 +6,8 @@ import calendar.controller.Command;
 import calendar.controller.commands.PrintCommand;
 import calendar.model.Model;
 import calendar.model.ModelV1;
-import calendar.view.View;
 import calendar.view.AppendableView;
+import calendar.view.View;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -124,7 +124,7 @@ public class PrintCommandTest {
   }
 
   static class TestAppendable implements Appendable {
-    private ArrayList<String> items;
+    private final ArrayList<String> items;
 
     public TestAppendable() {
       this.items = new ArrayList<>();

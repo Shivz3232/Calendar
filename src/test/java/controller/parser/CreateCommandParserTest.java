@@ -30,9 +30,9 @@ public class CreateCommandParserTest {
     try {
       parser.parse(new Scanner(input));
       assert false;
-    } catch(IllegalArgumentException e) {
+    } catch (IllegalArgumentException e) {
       assert true;
-    } catch(Exception e) {
+    } catch (Exception e) {
       assert false;
     }
   }

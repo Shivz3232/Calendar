@@ -130,7 +130,8 @@ public class ModelV1 implements Model {
   @Override
   public void editEvent(EditProperty property, Event targetEvent, String newValue) {
     // Find the actual event in the repository using matches()
-    Event foundEvent = findEvent(targetEvent.subject(), targetEvent.startsAt(), targetEvent.endsAt());
+    Event foundEvent =
+        findEvent(targetEvent.subject(), targetEvent.startsAt(), targetEvent.endsAt());
 
     if (foundEvent == null) {
       throw new IllegalArgumentException("Event not found");
@@ -142,54 +143,48 @@ public class ModelV1 implements Model {
   }
 
   /**
-   @Override
-   public void editEventsForward(EditProperty property, IEvent targetEvent, String newValue) {
-   // Find by subject and start time only
-   IEvent foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
+   * @Override public void editEventsForward(EditProperty property, IEvent targetEvent, String newValue) {
+   * // Find by subject and start time only
+   * IEvent foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
+   * <p>
+   * if (foundEvent == null) {
+   * throw new IllegalArgumentException("Event not found");
+   * }
+   * <p>
+   * // Rest of the implementation stays the same...
+   * if (foundEvent.weekdays().isEmpty()) {
+   * editEvent(property, foundEvent, newValue);
+   * return;
+   * }
+   * <p>
+   * repository.delete(foundEvent);
+   * <p>
+   * if (foundEvent.startsAt().isBefore(targetEvent.startsAt())) {
+   * IEvent earlierSeries = createSeriesEndingBefore(foundEvent, targetEvent.startsAt());
+   * repository.insert(earlierSeries);
+   * }
+   * <p>
+   * IEvent modifiedSeries = createSeriesStartingFrom(foundEvent, targetEvent.startsAt());
+   * modifiedSeries = applyPropertyChange(modifiedSeries, property, newValue);
+   * repository.insert(modifiedSeries);
+   * }
+   * @Override public void editEventSeries(EditProperty property, IEvent targetEvent, String newValue) {
+   * IEvent foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
+   * <p>
+   * if (foundEvent == null) {
+   * throw new IllegalArgumentException("Event not found");
+   * }
+   * <p>
+   * repository.delete(foundEvent);
+   * IEvent modifiedEvent = applyPropertyChange(foundEvent, property, newValue);
+   * repository.insert(modifiedEvent);
+   * }
+   **/
 
-   if (foundEvent == null) {
-   throw new IllegalArgumentException("Event not found");
-   }
-
-   // Rest of the implementation stays the same...
-   if (foundEvent.weekdays().isEmpty()) {
-   editEvent(property, foundEvent, newValue);
-   return;
-   }
-
-   repository.delete(foundEvent);
-
-   if (foundEvent.startsAt().isBefore(targetEvent.startsAt())) {
-   IEvent earlierSeries = createSeriesEndingBefore(foundEvent, targetEvent.startsAt());
-   repository.insert(earlierSeries);
-   }
-
-   IEvent modifiedSeries = createSeriesStartingFrom(foundEvent, targetEvent.startsAt());
-   modifiedSeries = applyPropertyChange(modifiedSeries, property, newValue);
-   repository.insert(modifiedSeries);
-   }
-
-   @Override
-   public void editEventSeries(EditProperty property, IEvent targetEvent, String newValue) {
-   IEvent foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
-
-   if (foundEvent == null) {
-   throw new IllegalArgumentException("Event not found");
-   }
-
-   repository.delete(foundEvent);
-   IEvent modifiedEvent = applyPropertyChange(foundEvent, property, newValue);
-   repository.insert(modifiedEvent);
-   }
-
-  **/
-
-  public void editEventsForward(EditProperty property, Event targetEvent, String newValue){
-    return;
+  public void editEventsForward(EditProperty property, Event targetEvent, String newValue) {
   }
 
-  public void editEventSeries(EditProperty property, Event targetEvent, String newValue){
-    return;
+  public void editEventSeries(EditProperty property, Event targetEvent, String newValue) {
   }
 
   // Helper methods
@@ -251,48 +246,48 @@ public class ModelV1 implements Model {
   }
 
   /**
-  private IEvent createSeriesEndingBefore(IEvent originalSeries, LocalDateTime endBefore) {
-    Event.EventBuilder builder = new Event.EventBuilder();
+   private IEvent createSeriesEndingBefore(IEvent originalSeries, LocalDateTime endBefore) {
+   Event.EventBuilder builder = new Event.EventBuilder();
 
-    builder.subject(originalSeries.subject());
-    builder.description(originalSeries.description());
-    builder.startsAt(originalSeries.startsAt());
-    builder.endsAt(originalSeries.endsAt());
-    builder.weekdays(new HashSet<>(originalSeries.weekdays()));
+   builder.subject(originalSeries.subject());
+   builder.description(originalSeries.description());
+   builder.startsAt(originalSeries.startsAt());
+   builder.endsAt(originalSeries.endsAt());
+   builder.weekdays(new HashSet<>(originalSeries.weekdays()));
 
-    // Calculate when to end this series (day before the split point)
-    LocalDateTime splitPoint = endBefore.minusDays(1);
-    builder.repeatUntil(splitPoint);
+   // Calculate when to end this series (day before the split point)
+   LocalDateTime splitPoint = endBefore.minusDays(1);
+   builder.repeatUntil(splitPoint);
 
-    return builder.build();
-  }
+   return builder.build();
+   }
 
-  private IEvent createSeriesStartingFrom(IEvent originalSeries, LocalDateTime startFrom) {
-    Event.EventBuilder builder = new Event.EventBuilder();
+   private IEvent createSeriesStartingFrom(IEvent originalSeries, LocalDateTime startFrom) {
+   Event.EventBuilder builder = new Event.EventBuilder();
 
-    builder.subject(originalSeries.subject());
-    builder.description(originalSeries.description());
+   builder.subject(originalSeries.subject());
+   builder.description(originalSeries.description());
 
-    // Adjust start and end times to the new starting date
-    long daysDiff = java.time.temporal.ChronoUnit.DAYS.between(
-        originalSeries.startsAt().toLocalDate(),
-        startFrom.toLocalDate()
-    );
+   // Adjust start and end times to the new starting date
+   long daysDiff = java.time.temporal.ChronoUnit.DAYS.between(
+   originalSeries.startsAt().toLocalDate(),
+   startFrom.toLocalDate()
+   );
 
-    builder.startsAt(startFrom);
-    builder.endsAt(originalSeries.endsAt().plusDays(daysDiff));
-    builder.weekdays(new HashSet<>(originalSeries.weekdays()));
+   builder.startsAt(startFrom);
+   builder.endsAt(originalSeries.endsAt().plusDays(daysDiff));
+   builder.weekdays(new HashSet<>(originalSeries.weekdays()));
 
-    // Keep the same end condition
-    if (originalSeries.repeatUntil() != null) {
-      builder.repeatUntil(originalSeries.repeatUntil());
-    } else if (originalSeries.repetition() > 0) {
-      // Adjust repetition count based on how many occurrences already passed
-      // This is complex - for now, keep original repetition
-      builder.repetition(originalSeries.repetition());
-    }
+   // Keep the same end condition
+   if (originalSeries.repeatUntil() != null) {
+   builder.repeatUntil(originalSeries.repeatUntil());
+   } else if (originalSeries.repetition() > 0) {
+   // Adjust repetition count based on how many occurrences already passed
+   // This is complex - for now, keep original repetition
+   builder.repetition(originalSeries.repetition());
+   }
 
-    return builder.build();
-  }
+   return builder.build();
+   }
    **/
 }

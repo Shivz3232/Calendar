@@ -1,13 +1,12 @@
 package model;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import calendar.model.EventV1;
 import calendar.model.Event;
-import calendar.model.Repository;
+import calendar.model.EventV1;
 import calendar.model.InMemRepository;
+import calendar.model.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
