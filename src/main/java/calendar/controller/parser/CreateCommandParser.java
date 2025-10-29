@@ -1,6 +1,6 @@
 package calendar.controller.parser;
 
-import calendar.controller.ICommand;
+import calendar.controller.Command;
 import calendar.controller.commands.CreateCommand;
 import calendar.controller.commands.CreateSeriesUntilCommand;
 import calendar.controller.commands.CreateSeriesWithRepetitionCommand;
@@ -30,7 +30,7 @@ public class CreateCommandParser extends AbstractParser {
   }
 
   @Override
-  public ICommand parse(Scanner scanner) {
+  public Command parse(Scanner scanner) {
     String input = scanner.nextLine();
     Matcher matcher;
     if ((matcher = allDayRepeatUntilPattern.matcher(input)).find()) {
@@ -50,7 +50,7 @@ public class CreateCommandParser extends AbstractParser {
     return null;
   }
 
-  private ICommand buildAllDayRepeatUntilCommand(Matcher matcher) {
+  private Command buildAllDayRepeatUntilCommand(Matcher matcher) {
     LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
     HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
     LocalDate repeatUntil = LocalDate.parse(matcher.group("repeatUntil"), dateFormat);
@@ -59,7 +59,7 @@ public class CreateCommandParser extends AbstractParser {
         date.withHour(17), weekdays, repeatUntil);
   }
 
-  private ICommand buildAllDayRepetitionCommand(Matcher matcher) {
+  private Command buildAllDayRepetitionCommand(Matcher matcher) {
     LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
     HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
     int repetition = Integer.parseInt(matcher.group("repetition"));
@@ -68,13 +68,13 @@ public class CreateCommandParser extends AbstractParser {
         date.withHour(17), weekdays, repetition);
   }
 
-  private ICommand buildBaseAllDayCommand(Matcher matcher) {
+  private Command buildBaseAllDayCommand(Matcher matcher) {
     LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
 
     return new CreateCommand(matcher.group("subject"), date.withHour(8), date.withHour(17));
   }
 
-  private ICommand buildRepeatUntilCommand(Matcher matcher) {
+  private Command buildRepeatUntilCommand(Matcher matcher) {
     HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
     LocalDate repeatUntil = LocalDate.parse(matcher.group("repeatUntil"), dateFormat);
 
@@ -83,7 +83,7 @@ public class CreateCommandParser extends AbstractParser {
         LocalDateTime.parse(matcher.group("to"), dateTimeFormat), weekdays, repeatUntil);
   }
 
-  private ICommand buildRepetitionCommand(Matcher matcher) {
+  private Command buildRepetitionCommand(Matcher matcher) {
     HashSet<DayOfWeek> weekdays = buildWeekdaysArr(matcher.group("weekdays"));
     int repetition = Integer.parseInt(matcher.group("repetition"));
 
@@ -92,7 +92,7 @@ public class CreateCommandParser extends AbstractParser {
         LocalDateTime.parse(matcher.group("to"), dateTimeFormat), weekdays, repetition);
   }
 
-  private ICommand buildBaseCommand(Matcher matcher) {
+  private Command buildBaseCommand(Matcher matcher) {
     return new CreateCommand(matcher.group("subject"),
         LocalDateTime.parse(matcher.group("from"), dateTimeFormat),
         LocalDateTime.parse(matcher.group("to"), dateTimeFormat));

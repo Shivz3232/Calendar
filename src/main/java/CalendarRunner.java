@@ -1,11 +1,14 @@
+import calendar.controller.ControllerV1;
 import calendar.controller.Controller;
-import calendar.controller.IController;
-import calendar.model.IModel;
 import calendar.model.Model;
+import calendar.model.ModelV1;
 import calendar.util.PickReadable;
-import calendar.view.IView;
 import calendar.view.View;
+import calendar.view.AppendableView;
 
+/**
+ * Calendar application entry point.
+ */
 public class CalendarRunner {
   public static void main(String[] args) {
     Readable readable = PickReadable.load(args);
@@ -14,9 +17,9 @@ public class CalendarRunner {
       return;
     }
 
-    IModel model = new Model();
-    IView view = new View(System.out);
-    IController controller = new Controller(readable);
+    Model model = new ModelV1();
+    View view = new AppendableView(System.out);
+    Controller controller = new ControllerV1(readable);
     controller.go(model, view);
   }
 }

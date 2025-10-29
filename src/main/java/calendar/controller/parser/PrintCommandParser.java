@@ -1,6 +1,6 @@
 package calendar.controller.parser;
 
-import calendar.controller.ICommand;
+import calendar.controller.Command;
 import calendar.controller.commands.PrintCommand;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,7 +13,7 @@ public class PrintCommandParser extends AbstractParser {
   private final Pattern rangePattern = Pattern.compile("events from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
 
   @Override
-  public ICommand parse(Scanner scanner) {
+  public Command parse(Scanner scanner) {
     String input = scanner.nextLine();
 
     LocalDateTime from;

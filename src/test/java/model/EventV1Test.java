@@ -5,17 +5,17 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+import calendar.model.EventV1;
 import calendar.model.Event;
-import calendar.model.IEvent;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import org.junit.Test;
 
-public class EventTest {
+public class EventV1Test {
   @Test
   public void testEndsAtBeforeStartsAt() {
     try {
-      new Event.Builder().subject("subject")
+      new EventV1.Builder().subject("subject")
           .startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
           .endsAt(LocalDateTime.parse("2017-02-01T00:00:00"))
           .build();
@@ -28,7 +28,7 @@ public class EventTest {
 
   @Test
   public void testEqualsSelf() {
-    IEvent event = new Event.Builder().subject("subject")
+    Event event = new EventV1.Builder().subject("subject")
         .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
         .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
         .build();
@@ -38,7 +38,7 @@ public class EventTest {
 
   @Test
   public void testEqualsNull() {
-    IEvent event = new Event.Builder().subject("subject")
+    Event event = new EventV1.Builder().subject("subject")
         .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
         .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
         .build();
@@ -48,7 +48,7 @@ public class EventTest {
 
   @Test
   public void testEqualsWithOtherType() {
-    IEvent event = new Event.Builder().subject("subject")
+    Event event = new EventV1.Builder().subject("subject")
         .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
         .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
         .build();
@@ -61,7 +61,7 @@ public class EventTest {
     LocalDateTime start = LocalDateTime.parse("2018-01-01T00:00");
     LocalDateTime end = LocalDateTime.parse("2018-01-01T01:00");
 
-    IEvent event = new Event.Builder().subject("Meeting")
+    Event event = new EventV1.Builder().subject("Meeting")
         .startsAt(start)
         .endsAt(end)
         .build();
@@ -74,7 +74,7 @@ public class EventTest {
     LocalDateTime start = LocalDateTime.parse("2018-01-01T00:00");
     LocalDateTime end = LocalDateTime.parse("2018-01-01T01:00");
 
-    IEvent event = new Event.Builder().subject("Meeting")
+    Event event = new EventV1.Builder().subject("Meeting")
         .startsAt(start)
         .endsAt(end)
         .build();
@@ -87,7 +87,7 @@ public class EventTest {
     LocalDateTime start = LocalDateTime.parse("2018-01-01T00:00");
     LocalDateTime end = LocalDateTime.parse("2018-01-01T01:00");
 
-    IEvent event = new Event.Builder().subject("Meeting")
+    Event event = new EventV1.Builder().subject("Meeting")
         .startsAt(start)
         .endsAt(end)
         .build();
@@ -101,7 +101,7 @@ public class EventTest {
     LocalDateTime start = LocalDateTime.parse("2018-01-01T00:00");
     LocalDateTime end = LocalDateTime.parse("2018-01-01T01:00");
 
-    IEvent event = new Event.Builder().subject("Meeting")
+    Event event = new EventV1.Builder().subject("Meeting")
         .startsAt(start)
         .endsAt(end)
         .build();
@@ -112,20 +112,20 @@ public class EventTest {
 
   @Test
   public void testCopyEvent() {
-    IEvent event = new Event.Builder().subject("subject")
+    Event event = new EventV1.Builder().subject("subject")
         .description("description")
         .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
         .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
         .build();
 
-    Event.Builder builder = new Event.Builder(event);
+    EventV1.Builder builder = new EventV1.Builder(event);
 
     builder.subject("subject2");
     builder.description("description2");
     UUID seriesId = UUID.randomUUID();
     builder.seriesId(seriesId);
 
-    IEvent copy = builder.build();
+    Event copy = builder.build();
 
     assertNotEquals(copy, event);
     assertEquals("subject2", copy.subject());

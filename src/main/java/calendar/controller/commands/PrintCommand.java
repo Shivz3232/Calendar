@@ -1,14 +1,14 @@
 package calendar.controller.commands;
 
-import calendar.controller.ICommand;
-import calendar.model.IEvent;
-import calendar.model.IModel;
-import calendar.view.IView;
+import calendar.controller.Command;
+import calendar.model.Event;
+import calendar.model.Model;
+import calendar.view.View;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
-public class PrintCommand implements ICommand {
+public class PrintCommand implements Command {
   private final LocalDateTime startsAt;
   private final LocalDateTime endsAt;
 
@@ -18,19 +18,19 @@ public class PrintCommand implements ICommand {
   }
 
   @Override
-  public void execute(IModel model, IView view) {
-    List<IEvent> events = model.filterEvents(
+  public void execute(Model model, View view) {
+    List<Event> events = model.filterEvents(
         event -> (event.endsAt().equals(startsAt) || event.endsAt().isAfter(startsAt)) &&
             (event.startsAt().equals(endsAt) || event.startsAt().isBefore(endsAt)));
 
     sortEvents(events);
 
-    for (IEvent event : events) {
+    for (Event event : events) {
       view.render(event.subject() + " - " + event.startsAt() + " - " + event.endsAt() + "\n");
     }
   }
 
-  private void sortEvents(List<IEvent> events) {
+  private void sortEvents(List<Event> events) {
     events.sort((o1, o2) -> {
       if (o1.startsAt().isBefore(o2.startsAt())) {
         return -1;

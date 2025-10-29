@@ -2,12 +2,12 @@ package controller.commands;
 
 import static org.junit.Assert.assertEquals;
 
-import calendar.controller.ICommand;
+import calendar.controller.Command;
 import calendar.controller.commands.PrintCommand;
-import calendar.model.IModel;
 import calendar.model.Model;
-import calendar.view.IView;
+import calendar.model.ModelV1;
 import calendar.view.View;
+import calendar.view.AppendableView;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -16,13 +16,13 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class PrintCommandTest {
-  private IModel model;
-  private IView view;
+  private Model model;
+  private View view;
   private TestAppendable output;
 
   @Before
   public void setUp() {
-    model = new Model();
+    model = new ModelV1();
 
     model.createEvent(builder -> {
       builder.subject("subject1")
@@ -49,12 +49,12 @@ public class PrintCommandTest {
     });
 
     output = new TestAppendable();
-    view = new View(output);
+    view = new AppendableView(output);
   }
 
   @Test
   public void testPrintingSameTimeEvents() {
-    ICommand command = new PrintCommand(
+    Command command = new PrintCommand(
         LocalDateTime.parse("2018-02-01T00:00"),
         LocalDateTime.parse("2018-02-02T00:00")
     );
@@ -72,7 +72,7 @@ public class PrintCommandTest {
 
   @Test
   public void testTailOverlap() {
-    ICommand command = new PrintCommand(
+    Command command = new PrintCommand(
         LocalDateTime.parse("2018-02-01T05:00"),
         LocalDateTime.parse("2018-02-01T06:00")
     );
@@ -89,7 +89,7 @@ public class PrintCommandTest {
 
   @Test
   public void testHeadOverlap() {
-    model = new Model();
+    model = new ModelV1();
 
     model.createEvent(builder -> {
       builder.subject("subject1")
@@ -109,7 +109,7 @@ public class PrintCommandTest {
           .endsAt(LocalDateTime.parse("2018-01-01T14:00"));
     });
 
-    ICommand command = new PrintCommand(
+    Command command = new PrintCommand(
         LocalDateTime.parse("2018-01-01T10:00"),
         LocalDateTime.parse("2018-01-01T12:00")
     );

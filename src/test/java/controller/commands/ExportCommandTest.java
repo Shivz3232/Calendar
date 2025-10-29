@@ -2,29 +2,28 @@ package controller.commands;
 
 import static org.junit.Assert.assertEquals;
 
-import calendar.controller.ICommand;
+import calendar.controller.Command;
 import calendar.controller.commands.ExportCommand;
-import calendar.model.IModel;
 import calendar.model.Model;
-import calendar.view.IView;
+import calendar.model.ModelV1;
 import calendar.view.View;
+import calendar.view.AppendableView;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
 import org.testng.reporters.Files;
 
 public class ExportCommandTest {
-  private IModel model;
-  private IView view;
+  private Model model;
+  private View view;
 
   @Before
   public void setUp() {
-    model = new Model();
+    model = new ModelV1();
     model.createEvent(builder -> {
       builder.subject("\"")
           .startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
@@ -43,12 +42,12 @@ public class ExportCommandTest {
           .endsAt(LocalDateTime.parse("2018-02-01T00:00:00"));
     });
 
-    view = new View(new StringBuilder());
+    view = new AppendableView(new StringBuilder());
   }
 
   @Test
   public void testInvalidPath() {
-    ICommand command = new ExportCommand("invalid/path\0name.csv");
+    Command command = new ExportCommand("invalid/path\0name.csv");
 
     try {
       command.execute(model, view);
@@ -61,7 +60,7 @@ public class ExportCommandTest {
 
   @Test
   public void testEscapeCharacters() {
-    ICommand command = new ExportCommand("tmp/escapeChars.csv");
+    Command command = new ExportCommand("tmp/escapeChars.csv");
 
     try {
       command.execute(model, view);
@@ -110,7 +109,7 @@ public class ExportCommandTest {
         });
       }
     }
-    ICommand command = new TestExportCommand("tmp/escapeChars.csv");
+    Command command = new TestExportCommand("tmp/escapeChars.csv");
 
     try {
       command.execute(model, view);

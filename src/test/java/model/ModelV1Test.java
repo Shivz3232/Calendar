@@ -1,6 +1,6 @@
 package model;
 
-import calendar.model.Model;
+import calendar.model.ModelV1;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -8,12 +8,12 @@ import java.util.HashSet;
 import org.junit.Before;
 import org.junit.Test;
 
-public class ModelTest {
-  private Model model;
+public class ModelV1Test {
+  private ModelV1 model;
 
   @Before
   public void setUp() {
-    model = new Model();
+    model = new ModelV1();
   }
 
   @Test

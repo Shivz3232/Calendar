@@ -1,19 +1,19 @@
 package calendar.controller.parser;
 
-import calendar.controller.ICommand;
-import calendar.controller.IParser;
+import calendar.controller.Command;
+import calendar.controller.Parser;
 import calendar.controller.commands.EditCommand;
 import calendar.controller.commands.EditScope;
 import calendar.controller.commands.EditProperty;
+import calendar.model.EventV1;
 import calendar.model.Event;
-import calendar.model.IEvent;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class EditCommandParser implements IParser {
+public class EditCommandParser implements Parser {
   private final DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
   private final Pattern editEventPattern = Pattern.compile(
@@ -28,7 +28,7 @@ public class EditCommandParser implements IParser {
   public EditCommandParser() {}
 
   @Override
-  public ICommand parse(Scanner scanner) {
+  public Command parse(Scanner scanner) {
     String input = scanner.nextLine();
     Matcher matcher;
 
@@ -43,33 +43,33 @@ public class EditCommandParser implements IParser {
     return null;
   }
 
-  private ICommand buildEditCommandWithEndTime(Matcher matcher, EditScope scope) {
+  private Command buildEditCommandWithEndTime(Matcher matcher, EditScope scope) {
     EditProperty property = parseProperty(matcher.group("property"));
     String subject = matcher.group("subject");
     LocalDateTime startsAt = LocalDateTime.parse(matcher.group("from"), dateTimeFormat);
     LocalDateTime endsAt = LocalDateTime.parse(matcher.group("to"), dateTimeFormat);
     String newValue = matcher.group("newValue");
 
-    Event.Builder builder = new Event.Builder();
+    EventV1.Builder builder = new EventV1.Builder();
     builder.subject(subject);
     builder.startsAt(startsAt);
     builder.endsAt(endsAt);
-    IEvent targetEvent = builder.build();
+    Event targetEvent = builder.build();
 
     return new EditCommand(scope, property, targetEvent, newValue);
   }
 
-  private ICommand buildEditCommandWithoutEndTime(Matcher matcher, EditScope scope) {
+  private Command buildEditCommandWithoutEndTime(Matcher matcher, EditScope scope) {
     EditProperty property = parseProperty(matcher.group("property"));
     String subject = matcher.group("subject");
     LocalDateTime startsAt = LocalDateTime.parse(matcher.group("from"), dateTimeFormat);
     String newValue = matcher.group("newValue");
 
-    Event.Builder builder = new Event.Builder();
+    EventV1.Builder builder = new EventV1.Builder();
     builder.subject(subject);
     builder.startsAt(startsAt);
     builder.endsAt(startsAt.plusHours(1));
-    IEvent targetEvent = builder.build();
+    Event targetEvent = builder.build();
 
     return new EditCommand(scope, property, targetEvent, newValue);
   }

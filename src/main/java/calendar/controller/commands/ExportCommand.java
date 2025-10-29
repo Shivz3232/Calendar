@@ -1,19 +1,16 @@
 package calendar.controller.commands;
 
-import calendar.controller.ICommand;
-import calendar.model.IEvent;
-import calendar.model.IModel;
+import calendar.controller.Command;
+import calendar.model.Event;
+import calendar.model.Model;
 import calendar.util.PathObj;
-import calendar.view.IView;
+import calendar.view.View;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
 
-public class ExportCommand implements ICommand {
+public class ExportCommand implements Command {
   private final String filePath;
 
   public ExportCommand(String filePath) {
@@ -21,7 +18,7 @@ public class ExportCommand implements ICommand {
   }
 
   @Override
-  public void execute(IModel model, IView view) {
+  public void execute(Model model, View view) {
     try (BufferedWriter writer = newWriter(filePath)) {
       writer.write("Subject,Description,Start Date,Start Time,End Date,End Time");
       writer.newLine();
@@ -29,7 +26,7 @@ public class ExportCommand implements ICommand {
       DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
       DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("hh:mm a");
 
-      for (IEvent e : model.allEvents()) {
+      for (Event e : model.allEvents()) {
         writer.write(String.format("%s,%s,%s,%s,%s,%s",
             escape(e.subject()),
             escape(e.description()),

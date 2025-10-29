@@ -2,27 +2,27 @@ package controller;
 
 import static org.junit.Assert.assertEquals;
 
-import calendar.controller.Controller;
-import calendar.model.IModel;
+import calendar.controller.ControllerV1;
 import calendar.model.Model;
-import calendar.view.IView;
+import calendar.model.ModelV1;
 import calendar.view.View;
+import calendar.view.AppendableView;
 import java.io.File;
 import java.io.StringReader;
 import org.junit.Before;
 import org.junit.Test;
 import org.testng.reporters.Files;
 
-public class ControllerTest {
-  private IModel model;
-  private IView view;
+public class ControllerV1Test {
+  private Model model;
+  private View view;
   private Appendable output;
 
   @Before
   public void setUp() {
-    model = new Model();
+    model = new ModelV1();
     output = new StringBuilder();
-    view = new View(output);
+    view = new AppendableView(output);
   }
 
   @Test
@@ -177,7 +177,7 @@ public class ControllerTest {
 
   private void run(Readable input) {
     try {
-      new Controller(input).go(model, view);
+      new ControllerV1(input).go(model, view);
     } catch (Exception e) {
       assert false;
     }

@@ -4,59 +4,57 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import calendar.model.EventV1;
 import calendar.model.Event;
-import calendar.model.IEvent;
-import calendar.model.IRepository;
 import calendar.model.Repository;
+import calendar.model.InMemRepository;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Predicate;
 import org.junit.Before;
 import org.junit.Test;
 
-public class RepositoryTest {
-  private IRepository repository;
-  private IEvent event1;
+public class InMemRepositoryTest {
+  private Repository repository;
+  private Event event1;
   private UUID series1Id;
-  private IEvent event2;
-  private IEvent event3;
-  private IEvent event4;
+  private Event event2;
+  private Event event3;
+  private Event event4;
 
   @Before
   public void setUp() {
-    this.event1 = new Event.Builder().subject("subject")
+    this.event1 = new EventV1.Builder().subject("subject")
         .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
         .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
         .build();
 
     this.series1Id = UUID.randomUUID();
-    this.event2 = new Event.Builder().subject("subject2")
+    this.event2 = new EventV1.Builder().subject("subject2")
         .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
         .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
         .seriesId(this.series1Id)
         .build();
 
-    this.event3 = new Event.Builder().subject("subject")
+    this.event3 = new EventV1.Builder().subject("subject")
         .startsAt(LocalDateTime.parse("2018-01-02T00:00"))
         .endsAt(LocalDateTime.parse("2018-01-02T01:00"))
         .seriesId(this.series1Id)
         .build();
 
-    this.event4 = new Event.Builder().subject("subject")
+    this.event4 = new EventV1.Builder().subject("subject")
         .startsAt(LocalDateTime.parse("2018-02-01T00:00"))
         .endsAt(LocalDateTime.parse("2018-02-01T01:00"))
         .build();
 
-    this.repository = new Repository();
+    this.repository = new InMemRepository();
     repository.insertAll(List.of(event1, event2, event3, event4));
   }
 
 
   @Test
   public void testFilterSeries() {
-    List<IEvent> results = repository.filter(event -> event.seriesId().equals(this.series1Id));
+    List<Event> results = repository.filter(event -> event.seriesId().equals(this.series1Id));
     assertFalse(results.contains(event1));
     assertTrue(results.contains(this.event2));
     assertTrue(results.contains(this.event3));
