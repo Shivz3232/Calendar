@@ -3,6 +3,7 @@ package calendar.controller.commands;
 import calendar.controller.ICommand;
 import calendar.model.IEvent;
 import calendar.model.IModel;
+import calendar.util.PathObj;
 import calendar.view.IView;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -21,7 +22,7 @@ public class ExportCommand implements ICommand {
 
   @Override
   public void execute(IModel model, IView view) {
-    try (BufferedWriter writer = Files.newBufferedWriter(getPathObj(filePath))) {
+    try (BufferedWriter writer = newWriter(filePath)) {
       writer.write("Subject,Description,Start Date,Start Time,End Date,End Time");
       writer.newLine();
 
@@ -44,12 +45,8 @@ public class ExportCommand implements ICommand {
     }
   }
 
-  private Path getPathObj(String path) {
-    try {
-      return Paths.get(path);
-    } catch (InvalidPathException e) {
-      throw new IllegalArgumentException("Invalid path");
-    }
+  protected BufferedWriter newWriter(String filePath) throws IOException {
+    return Files.newBufferedWriter(PathObj.getPathObj(filePath));
   }
 
   private String escape(String value) {

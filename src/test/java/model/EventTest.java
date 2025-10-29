@@ -1,11 +1,14 @@
 package model;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import calendar.model.Event;
 import calendar.model.IEvent;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import org.junit.Test;
 
 public class EventTest {
@@ -105,5 +108,28 @@ public class EventTest {
 
     LocalDateTime differentEnd = end.plusHours(1);
     assertFalse(event.matches("Meeting", start, differentEnd));
+  }
+
+  @Test
+  public void testCopyEvent() {
+    IEvent event = new Event.Builder().subject("subject")
+        .description("description")
+        .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
+        .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
+        .build();
+
+    Event.Builder builder = new Event.Builder(event);
+
+    builder.subject("subject2");
+    builder.description("description2");
+    UUID seriesId = UUID.randomUUID();
+    builder.seriesId(seriesId);
+
+    IEvent copy = builder.build();
+
+    assertNotEquals(copy, event);
+    assertEquals("subject2", copy.subject());
+    assertEquals("description2", copy.description());
+    assertEquals(seriesId, copy.seriesId());
   }
 }
