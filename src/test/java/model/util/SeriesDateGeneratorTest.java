@@ -42,6 +42,27 @@ public class SeriesDateGeneratorTest {
   }
 
   @Test
+  public void testStartingOnSingleWeekRepeatUntil() {
+    from = LocalDateTime.parse("2025-10-15T10:00");
+    to = LocalDateTime.parse("2025-10-15T12:00");
+    weekdays = new HashSet<>();
+    weekdays.add(DayOfWeek.WEDNESDAY);
+    repeatUntil = LocalDate.parse("2025-10-30");
+
+    List<List<LocalDateTime>> result =
+        SeriesDatesGenerator.generate(from, to, weekdays, repeatUntil);
+
+    assertEquals(3, result.size());
+    for (List<LocalDateTime> list : result) {
+      assertEquals(2, list.size());
+    }
+
+    assertEquals(LocalDateTime.parse("2025-10-15T10:00"), result.get(0).get(0));
+    assertEquals(LocalDateTime.parse("2025-10-22T10:00"), result.get(1).get(0));
+    assertEquals(LocalDateTime.parse("2025-10-29T10:00"), result.get(2).get(0));
+  }
+
+  @Test
   public void testStartingWeekDayGreaterThanSelectedWeekdays() {
     from = LocalDateTime.parse("2025-10-15T10:00");
     to = LocalDateTime.parse("2025-10-15T12:00");
@@ -56,7 +77,22 @@ public class SeriesDateGeneratorTest {
   }
 
   @Test
+  public void testStartingWeekDayGreaterThanSelectedWeekdaysRepeatUntil() {
+    from = LocalDateTime.parse("2025-10-15T10:00");
+    to = LocalDateTime.parse("2025-10-15T12:00");
+    weekdays = new HashSet<>();
+    weekdays.add(DayOfWeek.TUESDAY);
+    repeatUntil = LocalDate.parse("2025-10-22");
+
+    List<List<LocalDateTime>> result =
+        SeriesDatesGenerator.generate(from, to, weekdays, repeatUntil);
+
+    assertEquals(LocalDateTime.parse("2025-10-21T10:00"), result.get(0).get(0));
+  }
+
+  @Test
   public void testMutation1() {
+
     from = LocalDateTime.parse("2025-10-15T10:00");
     to = LocalDateTime.parse("2025-10-15T12:00");
     weekdays = new HashSet<>();
@@ -65,7 +101,7 @@ public class SeriesDateGeneratorTest {
     repetition = 1;
 
     List<List<LocalDateTime>> result =
-        SeriesDatesGenerator.generate(from, to, weekdays, repetition);
+        new SeriesDatesGenerator().generate(from, to, weekdays, repetition);
 
     assertEquals(LocalDateTime.parse("2025-10-16T10:00"), result.get(0).get(0));
   }
@@ -89,11 +125,46 @@ public class SeriesDateGeneratorTest {
   }
 
   @Test
+  public void testNegativeRepetition() {
+    from = LocalDateTime.parse("2025-10-15T10:00");
+    to = LocalDateTime.parse("2025-10-15T12:00");
+    weekdays = new HashSet<>();
+    repetition = -1;
+
+    try {
+      SeriesDatesGenerator.generate(from, to, weekdays, repetition);
+      assert false;
+    } catch (IllegalArgumentException e) {
+      assert true;
+    } catch (Exception e) {
+      assert false;
+    }
+  }
+
+  @Test
   public void testEmptyWeekdaysRepeatUntil() {
     from = LocalDateTime.parse("2025-10-15T10:00");
     to = LocalDateTime.parse("2025-10-15T12:00");
     weekdays = new HashSet<>();
     repeatUntil = LocalDate.parse("2025-10-23");
+
+    try {
+      SeriesDatesGenerator.generate(from, to, weekdays, repeatUntil);
+      assert false;
+    } catch (IllegalArgumentException e) {
+      assert true;
+    } catch (Exception e) {
+      assert false;
+    }
+  }
+
+  @Test
+  public void testRepeatUntilBeforeEndsAt() {
+    from = LocalDateTime.parse("2025-10-15T10:00");
+    to = LocalDateTime.parse("2025-10-15T12:00");
+    weekdays = new HashSet<>();
+    weekdays.add(DayOfWeek.TUESDAY);
+    repeatUntil = LocalDate.parse("2025-10-02");
 
     try {
       SeriesDatesGenerator.generate(from, to, weekdays, repeatUntil);
