@@ -8,6 +8,8 @@ import static org.junit.Assert.assertTrue;
 import calendar.model.Event;
 import calendar.model.EventV1;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Objects;
 import java.util.UUID;
 import org.junit.Test;
 
@@ -131,5 +133,18 @@ public class EventV1Test {
     assertEquals("subject2", copy.subject());
     assertEquals("description2", copy.description());
     assertEquals(seriesId, copy.seriesId());
+  }
+
+  @Test
+  public void testHashCode() {
+    LocalDateTime date = LocalDateTime.parse("2018-01-01T00:00");
+
+    Event event = new EventV1.Builder().subject("subject")
+        .description("description")
+        .startsAt(date)
+        .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
+        .build();
+
+    assertEquals(event.hashCode(), Objects.hash(date.toLocalDate().atStartOfDay(ZoneId.systemDefault())));
   }
 }

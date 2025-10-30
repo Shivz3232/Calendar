@@ -51,10 +51,6 @@ public class ModelV1 implements Model {
       throw new IllegalArgumentException("Weekdays cannot be null or empty");
     }
 
-    if (repetition <= 0) {
-      throw new IllegalArgumentException("Invalid repetition");
-    }
-
     EventV1.Builder eventBuilder = new EventV1.Builder();
     consumer.accept(eventBuilder);
     Event baseEvent = eventBuilder.build();

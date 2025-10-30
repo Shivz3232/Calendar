@@ -1,6 +1,7 @@
 package model;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import calendar.model.Event;
@@ -8,6 +9,7 @@ import calendar.model.EventV1;
 import calendar.model.InMemRepository;
 import calendar.model.Repository;
 import java.time.LocalDateTime;
+import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import org.junit.Before;
@@ -80,5 +82,12 @@ public class InMemRepositoryTest {
     } catch (Exception e) {
       assert false;
     }
+  }
+
+  @Test
+  public void testIterator() {
+    repository.insert(event1);
+
+    assertNotNull(repository.iterator());
   }
 }

@@ -31,10 +31,8 @@ public class SeriesDatesGenerator {
   }
 
   private static int getDaysToAdvance(DayOfWeek from, DayOfWeek to) {
-    if (to.getValue() < from.getValue()) {
+    if (to.getValue() <= from.getValue()) {
       return 7 - (from.getValue() - to.getValue());
-    } else if (to.getValue() == from.getValue()) {
-      return 7;
     } else {
       return to.getValue() - from.getValue();
     }

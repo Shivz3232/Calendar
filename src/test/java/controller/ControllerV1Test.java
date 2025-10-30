@@ -97,7 +97,7 @@ public class ControllerV1Test {
   @Test
   public void testCreateAllDayEventWithRepetition() {
     Readable input = new StringReader(
-        "create event A on 2025-10-15 repeats WS for 3 times\n" +
+        "create event A on 2025-10-19 repeats UMTWRFS for 7 times\n" +
             "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n" +
             "exit\n"
     );
@@ -105,9 +105,13 @@ public class ControllerV1Test {
     run(input);
 
     assertEquals(
-        "A - 2025-10-15T08:00 - 2025-10-15T17:00\n" +
-            "A - 2025-10-18T08:00 - 2025-10-18T17:00\n" +
-            "A - 2025-10-22T08:00 - 2025-10-22T17:00\n",
+"A - 2025-10-19T08:00 - 2025-10-19T17:00\n" +
+        "A - 2025-10-20T08:00 - 2025-10-20T17:00\n" +
+        "A - 2025-10-21T08:00 - 2025-10-21T17:00\n" +
+        "A - 2025-10-22T08:00 - 2025-10-22T17:00\n" +
+        "A - 2025-10-23T08:00 - 2025-10-23T17:00\n" +
+        "A - 2025-10-24T08:00 - 2025-10-24T17:00\n" +
+        "A - 2025-10-25T08:00 - 2025-10-25T17:00\n",
         output.toString()
     );
   }
@@ -115,7 +119,7 @@ public class ControllerV1Test {
   @Test
   public void testCreateAllDayEventWithRepeatUntil() {
     Readable input = new StringReader(
-        "create event A on 2025-10-15 repeats WS until 2025-10-25\n" +
+        "create event \"A\" on 2025-10-15 repeats WS until 2025-10-25\n" +
             "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n" +
             "exit\n"
     );

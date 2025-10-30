@@ -33,7 +33,7 @@ public class CreateCommandParser extends AbstractParser {
       "event (?<subject>.*)" + " on (?<on>\\d{4}-\\d{2}-\\d{2})"
           + " repeats (?<weekdays>[UMTWRFS]{1,7})" + " for (?<repetition>\\d+) times");
   private final Pattern allDayRepeatUntilPattern = Pattern.compile(
-      "event (?<subject>.*)" + " on (?<on>\\d{4}-\\d{2}-\\d{2})"
+      "event \"(?<subject>.*)\"" + " on (?<on>\\d{4}-\\d{2}-\\d{2})"
           + " repeats (?<weekdays>[UMTWRFS]{1,7})" + " until (?<repeatUntil>\\d{4}-\\d{2}-\\d{2})");
 
   @Override

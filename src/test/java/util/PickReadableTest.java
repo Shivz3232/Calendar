@@ -4,6 +4,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 import calendar.util.PickReadable;
+import java.io.PrintStream;
 import org.junit.Test;
 
 public class PickReadableTest {
