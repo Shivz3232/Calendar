@@ -11,9 +11,15 @@ import java.util.Scanner;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class to test CreateCommandParser.
+ */
 public class CreateCommandParserTest {
   private Parser parser;
 
+  /**
+   * Initializes given fields before every test.
+   */
   @Before
   public void setUp() {
     parser = new CreateCommandParser();

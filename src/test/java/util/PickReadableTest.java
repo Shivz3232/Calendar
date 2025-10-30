@@ -7,6 +7,9 @@ import calendar.util.PickReadable;
 import java.io.PrintStream;
 import org.junit.Test;
 
+/**
+ * Test class to test PickReadableTest.
+ */
 public class PickReadableTest {
   @Test
   public void testInvalidArgs() {

@@ -31,12 +31,18 @@ import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class to test EditCommand.
+ */
 public class EditCommandTest {
   private Model model;
   private View view;
   private TestAppendable output;
   private Parser parser;
 
+  /**
+   * Initializes these fields before every test.
+   */
   @Before
   public void setUp() {
     model = new ModelV1();
@@ -844,7 +850,6 @@ public class EditCommandTest {
     // Get the seriesId of the first event
     List<Event> eventsBefore = model.filterEvents(event ->
         event.subject().equals("Meeting"));
-    UUID originalSeriesId = eventsBefore.get(0).seriesId();
 
     // Edit location (not START, so should keep same seriesId)
     EventV1.Builder targetBuilder = new EventV1.Builder();
@@ -860,6 +865,8 @@ public class EditCommandTest {
     // Verify all events still have the same seriesId
     List<Event> eventsAfter = model.filterEvents(event ->
         event.subject().equals("Meeting"));
+
+    UUID originalSeriesId = eventsBefore.get(0).seriesId();
 
     assertEquals(3, eventsAfter.size());
     for (Event event : eventsAfter) {

@@ -11,9 +11,15 @@ import java.util.Scanner;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class to test ShowStatusCommandParser.
+ */
 public class ShowStatusCommandParserTest {
   private Parser parser;
 
+  /**
+   * Initializes these fields before every test.
+   */
   @Before
   public void setUp() {
     parser = new ShowStatusCommandParser();

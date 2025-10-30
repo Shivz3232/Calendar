@@ -21,11 +21,13 @@ public class PickReadable {
   public static Readable load(String[] args) {
     PrintStream defaultWriter = getDefaultWriter();
 
-    if (args.length == 2 && args[0].equalsIgnoreCase("--mode") &&
-        args[1].equalsIgnoreCase("interactive")) {
+    if (args.length == 2
+        && args[0].equalsIgnoreCase("--mode")
+        && args[1].equalsIgnoreCase("interactive")) {
       return new InputStreamReader(System.in);
-    } else if (args.length == 3 && args[0].equalsIgnoreCase("--mode") &&
-        args[1].equalsIgnoreCase("headless")) {
+    } else if (args.length == 3
+        && args[0].equalsIgnoreCase("--mode")
+        && args[1].equalsIgnoreCase("headless")) {
       try {
         return newFileReader(args[2]);
       } catch (IOException | IllegalArgumentException e) {

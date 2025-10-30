@@ -71,10 +71,14 @@ public class EventV1 implements Event {
   }
 
   @Override
-  public Location location() { return this.location; }
+  public Location location() {
+    return this.location;
+  }
 
   @Override
-  public Status status() { return this.status; }
+  public Status status() {
+    return this.status;
+  }
 
   @Override
   public boolean matches(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {

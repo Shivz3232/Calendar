@@ -6,6 +6,9 @@ import java.io.IOException;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class to test AppendableView.
+ */
 public class AppendableViewTest {
   private View view;
 
@@ -22,7 +25,7 @@ public class AppendableViewTest {
   }
 
   @Test
-  public void testIOExceptionAppendable() {
+  public void testIoExceptionAppendable() {
     class TestAppendable implements Appendable {
       @Override
       public Appendable append(CharSequence csq) throws IOException {

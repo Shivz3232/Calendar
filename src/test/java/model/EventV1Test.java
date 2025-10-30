@@ -13,6 +13,9 @@ import java.util.Objects;
 import java.util.UUID;
 import org.junit.Test;
 
+/**
+ * Test class to test EventV1.
+ */
 public class EventV1Test {
   @Test
   public void testEndsAtBeforeStartsAt() {
@@ -145,6 +148,7 @@ public class EventV1Test {
         .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
         .build();
 
-    assertEquals(event.hashCode(), Objects.hash(date.toLocalDate().atStartOfDay(ZoneId.systemDefault())));
+    assertEquals(event.hashCode(), Objects.hash(date.toLocalDate()
+                                          .atStartOfDay(ZoneId.systemDefault())));
   }
 }

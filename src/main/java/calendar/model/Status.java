@@ -7,8 +7,14 @@ public enum Status {
   PUBLIC,
   PRIVATE;
 
-  public static Status stringToStatus (String value){
-    switch (value){
+  /**
+   * Method to convert string literal to status enum.
+   *
+   * @param value the string value passed
+   * @return Status enum
+   */
+  public static Status stringToStatus(String value) {
+    switch (value) {
       case "public":
         return PUBLIC;
       case "private":

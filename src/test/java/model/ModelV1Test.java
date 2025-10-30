@@ -13,9 +13,15 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class to test ModelV1.
+ */
 public class ModelV1Test {
   private ModelV1 model;
 
+  /**
+   * Initializes these fields before every test.
+   */
   @Before
   public void setUp() {
     model = new ModelV1();

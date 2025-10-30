@@ -5,8 +5,8 @@ import calendar.controller.Parser;
 import calendar.controller.commands.EditCommand;
 import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.EditScope;
-import calendar.model.EventV1;
 import calendar.model.Event;
+import calendar.model.EventV1;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
@@ -22,19 +22,19 @@ public class EditCommandParser implements Parser {
 
   // edit event <property> <subject> from <start> to <end> with <newValue>
   private final Pattern editEventPattern = Pattern.compile(
-      "^event\\s+(?<property>\\w+)\\s+(?<subject>.+?)\\s+from\\s+" +
-          "(?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+to\\s+" +
-          "(?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+with\\s+(?<newValue>.+)$");
+      "^event\\s+(?<property>\\w+)\\s+(?<subject>.+?)\\s+from\\s+"
+          + "(?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+to\\s+"
+          + "(?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+with\\s+(?<newValue>.+)$");
 
   // edit events <property> <subject> from <start> with <newValue>
   private final Pattern editEventsPattern = Pattern.compile(
-      "^events\\s+(?<property>\\w+)\\s+(?<subject>.+?)\\s+from\\s+" +
-          "(?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+with\\s+(?<newValue>.+)$");
+      "^events\\s+(?<property>\\w+)\\s+(?<subject>.+?)\\s+from\\s+"
+          + "(?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+with\\s+(?<newValue>.+)$");
 
   // edit series <property> <subject> from <start> with <newValue>
   private final Pattern editSeriesPattern = Pattern.compile(
-      "^series\\s+(?<property>\\w+)\\s+(?<subject>.+?)\\s+from\\s+" +
-          "(?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+with\\s+(?<newValue>.+)$");
+      "^series\\s+(?<property>\\w+)\\s+(?<subject>.+?)\\s+from\\s+"
+          + "(?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+with\\s+(?<newValue>.+)$");
 
   @Override
   public Command parse(Scanner scanner) {
@@ -55,10 +55,10 @@ public class EditCommandParser implements Parser {
   }
 
   private Command buildEditCommandWithEndTime(Matcher matcher, EditScope scope) {
-    EditProperty property = parseProperty(matcher.group("property"));
     String subject = parseSubject(matcher.group("subject"));
     LocalDateTime startsAt = LocalDateTime.parse(matcher.group("from"), dateTimeFormat);
     LocalDateTime endsAt = LocalDateTime.parse(matcher.group("to"), dateTimeFormat);
+    EditProperty property = parseProperty(matcher.group("property"));
     String newValue = matcher.group("newValue").trim();
 
     // Create target event for identification
@@ -72,10 +72,10 @@ public class EditCommandParser implements Parser {
   }
 
   private Command buildEditCommandWithoutEndTime(Matcher matcher, EditScope scope) {
-    EditProperty property = parseProperty(matcher.group("property"));
     String subject = parseSubject(matcher.group("subject"));
     LocalDateTime startsAt = LocalDateTime.parse(matcher.group("from"), dateTimeFormat);
     String newValue = matcher.group("newValue").trim();
+    EditProperty property = parseProperty(matcher.group("property"));
 
     // For FORWARD and SERIES, we only have subject and start time
     // The model will find the actual event and get its end time

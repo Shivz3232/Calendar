@@ -17,10 +17,16 @@ import org.junit.Before;
 import org.junit.Test;
 import org.testng.reporters.Files;
 
+/**
+ * Test class to test ExportCommand.
+ */
 public class ExportCommandTest {
   private Model model;
   private View view;
 
+  /**
+   * Initializes these fields before every test.
+   */
   @Before
   public void setUp() {
     model = new ModelV1();
@@ -71,10 +77,10 @@ public class ExportCommandTest {
     try {
       String content = Files.readFile(new File("tmp/escapeChars.csv"));
       assertEquals(
-          "Subject,Description,Start Date,Start Time,End Date,End Time\n" +
-              "\"\"\"\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n" +
-              "\",\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n" +
-              "\"\n\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n",
+          "Subject,Description,Start Date,Start Time,End Date,End Time\n"
+              + "\"\"\"\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
+              + "\",\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
+              + "\"\n\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n",
           content
       );
     } catch (Exception e) {
@@ -83,7 +89,7 @@ public class ExportCommandTest {
   }
 
   @Test
-  public void testIOException() {
+  public void testIoException() {
     class TestExportCommand extends ExportCommand {
       public TestExportCommand(String filePath) {
         super(filePath);
@@ -109,6 +115,7 @@ public class ExportCommandTest {
         });
       }
     }
+
     Command command = new TestExportCommand("tmp/escapeChars.csv");
 
     try {

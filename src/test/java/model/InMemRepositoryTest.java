@@ -15,6 +15,9 @@ import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class to test InMemRepository.
+ */
 public class InMemRepositoryTest {
   private Repository repository;
   private Event event1;
@@ -23,6 +26,9 @@ public class InMemRepositoryTest {
   private Event event3;
   private Event event4;
 
+  /**
+   * Initializes these fields before every test.
+   */
   @Before
   public void setUp() {
     this.event1 = new EventV1.Builder().subject("subject")

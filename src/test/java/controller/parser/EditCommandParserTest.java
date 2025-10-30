@@ -12,9 +12,15 @@ import java.util.Scanner;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class to test EditCommandParser.
+ */
 public class EditCommandParserTest {
   private Parser parser;
 
+  /**
+   * Initializes given fields before every test.
+   */
   @Before
   public void setUp() {
     parser = new EditCommandParser();
@@ -63,7 +69,8 @@ public class EditCommandParserTest {
   @Test
   public void testParseEditDescription() {
     Readable input = new StringReader(
-        "event description Meeting from 2025-05-05T10:00 to 2025-05-05T11:00 with New description\n");
+        "event description Meeting from 2025-05-05T10:00 "
+            + "to 2025-05-05T11:00 with New description\n");
     Command command = parser.parse(new Scanner(input));
     assertNotNull(command);
   }
@@ -71,7 +78,8 @@ public class EditCommandParserTest {
   @Test
   public void testParseEditWithQuotedSubject() {
     Readable input = new StringReader(
-        "event subject \"Team Meeting\" from 2025-05-05T10:00 to 2025-05-05T11:00 with \"Sprint Planning\"\n");
+        "event subject \"Team Meeting\" from 2025-05-05T10:00 "
+            + "to 2025-05-05T11:00 with \"Sprint Planning\"\n");
     Command command = parser.parse(new Scanner(input));
     assertNotNull(command);
   }

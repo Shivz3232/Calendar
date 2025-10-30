@@ -17,11 +17,17 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * A test class to test ShowStatusCommand test.
+ */
 public class ShowStatusCommandTest {
   private Model model;
   private View view;
   private TestAppendable output;
 
+  /**
+   * Initializes the fields before every test.
+   */
   @Before
   public void setUp() {
     model = new ModelV1();

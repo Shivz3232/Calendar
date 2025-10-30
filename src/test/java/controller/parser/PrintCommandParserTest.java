@@ -9,9 +9,15 @@ import java.util.Scanner;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class to test PrintCommandParser.
+ */
 public class PrintCommandParserTest {
   private Parser parser;
 
+  /**
+   * Initializes these fields before every test.
+   */
   @Before
   public void setUp() {
     parser = new PrintCommandParser();

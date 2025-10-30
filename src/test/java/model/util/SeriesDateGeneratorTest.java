@@ -10,6 +10,9 @@ import java.util.HashSet;
 import java.util.List;
 import org.junit.Test;
 
+/**
+ * Test class to test SeriesDateGenerator.
+ */
 public class SeriesDateGeneratorTest {
   private LocalDateTime from;
   private LocalDateTime to;

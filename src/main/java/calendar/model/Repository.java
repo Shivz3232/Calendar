@@ -29,6 +29,11 @@ public interface Repository extends Iterable<Event> {
    */
   void insertAll(List<Event> events);
 
+  /**
+   * A method to delete an event.
+   *
+   * @param event the event to be deleted.
+   */
   void delete(Event event);
 
   /**

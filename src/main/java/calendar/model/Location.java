@@ -7,6 +7,12 @@ public enum Location {
   PHYSICAL,
   ONLINE;
 
+  /**
+   * Method to convert string literal to Location enum.
+   *
+   * @param value the string value passed
+   * @return Location enum
+   */
   public static Location stringToLocation(String value) {
     switch (value) {
       case "physical":
@@ -14,7 +20,7 @@ public enum Location {
       case "online":
         return ONLINE;
       default:
-        throw new IllegalArgumentException("Unknown location" );
+        throw new IllegalArgumentException("Unknown location");
     }
   }
 }

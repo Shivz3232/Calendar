@@ -15,11 +15,17 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class to test PrintCommand.
+ */
 public class PrintCommandTest {
   private Model model;
   private View view;
   private TestAppendable output;
 
+  /**
+   * Initializes these fields before every test.
+   */
   @Before
   public void setUp() {
     model = new ModelV1();
