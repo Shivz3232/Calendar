@@ -143,6 +143,13 @@ public class ControllerV1Test {
   }
 
   @Test
+  public void testInvalidCommand2() {
+    Readable input = new StringReader("print lol\nexit\n");
+    run(input);
+    assertEquals("Unknown command" + System.lineSeparator(), output.toString());
+  }
+
+  @Test
   public void testInvalidCreateCommand() {
     Readable input = new StringReader(
         "create event A from 2025-01-01T00:00 to 2025-01-02T00:00 repeats W for 2 times\n" +
@@ -180,10 +187,6 @@ public class ControllerV1Test {
   }
 
   private void run(Readable input) {
-    try {
-      new ControllerV1(input).go(model, view);
-    } catch (Exception e) {
-      assert false;
-    }
+    new ControllerV1(input).go(model, view);
   }
 }
