@@ -43,6 +43,21 @@ public interface Event {
   LocalDateTime endsAt();
 
   /**
+   * This method returns the location of the event.
+   *
+   * @return A Location.
+   */
+  Location location();
+
+  /**
+   * This method returns the status of the event.
+   *
+   * @return A Status.
+   */
+  Status status();
+
+
+  /**
    * This method help to quickly compare if a set of subject, start and end timestamps match
    * the event.
    *

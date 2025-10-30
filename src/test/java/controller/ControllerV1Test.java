@@ -135,7 +135,7 @@ public class ControllerV1Test {
   public void testInvalidCommand() {
     Readable input = new StringReader("go frick yourself\nexit\n");
     run(input);
-    assertEquals("Unknown command\n", output.toString());
+    assertEquals("Unknown command" + System.lineSeparator(), output.toString());
   }
 
   @Test
@@ -148,7 +148,7 @@ public class ControllerV1Test {
     run(input);
 
     assertEquals(
-        "Event in a series cannot span more than 24 hours\n",
+        "Event in a series cannot span more than 24 hours" + System.lineSeparator(),
         output.toString()
     );
   }

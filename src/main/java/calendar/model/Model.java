@@ -1,8 +1,10 @@
 package calendar.model;
 
 import calendar.controller.commands.EditProperty;
+import calendar.controller.commands.ShowStatus;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.function.Consumer;
@@ -54,9 +56,38 @@ public interface Model {
    */
   Iterable<Event> allEvents();
 
+  /**
+   * Edit a single event instance.
+   *
+   * @param property The property to edit
+   * @param targetEvent The event to find and edit
+   * @param newValue The new value for the property
+   */
   void editEvent(EditProperty property, Event targetEvent, String newValue);
 
+  /**
+   * Edit this event and all future events in the series.
+   *
+   * @param property The property to edit
+   * @param targetEvent The event to find (identifies the series and starting point)
+   * @param newValue The new value for the property
+   */
   void editEventsForward(EditProperty property, Event targetEvent, String newValue);
 
+  /**
+   * Edit all events in the series.
+   *
+   * @param property The property to edit
+   * @param targetEvent The event to find (identifies the series)
+   * @param newValue The new value for the property
+   */
   void editEventSeries(EditProperty property, Event targetEvent, String newValue);
+
+  /**
+   * Get the user's status (busy or available) at a given date and time.
+   *
+   * @param dateTime The date and time to check
+   * @return Status enum indicating BUSY or AVAILABLE
+   */
+  ShowStatus showStatus(LocalDateTime dateTime);
 }

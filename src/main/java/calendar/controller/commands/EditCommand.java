@@ -5,12 +5,23 @@ import calendar.model.Event;
 import calendar.model.Model;
 import calendar.view.View;
 
+/**
+ * Command to edit calendar events.
+ */
 public class EditCommand implements Command {
   private final EditScope scope;
   private final EditProperty property;
   private final Event targetEvent;
   private final String newValue;
 
+  /**
+   * Creates an edit command.
+   *
+   * @param scope Scope of the edit (SINGLE, FORWARD, or SERIES)
+   * @param property Property to edit
+   * @param targetEvent Event to find and edit
+   * @param newValue New value for the property
+   */
   public EditCommand(EditScope scope, EditProperty property, Event targetEvent, String newValue) {
     this.scope = scope;
     this.property = property;
@@ -28,8 +39,8 @@ public class EditCommand implements Command {
         model.editEventsForward(property, targetEvent, newValue);
         break;
       case SERIES:
+      default:
         model.editEventSeries(property, targetEvent, newValue);
-        break;
     }
   }
 }

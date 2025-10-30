@@ -5,6 +5,7 @@ import calendar.model.ModelV1;
 import calendar.util.PickReadable;
 import calendar.view.View;
 import calendar.view.AppendableView;
+import java.util.Arrays;
 
 /**
  * Calendar application entry point.

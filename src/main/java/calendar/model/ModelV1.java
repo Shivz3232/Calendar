@@ -1,6 +1,7 @@
 package calendar.model;
 
 import calendar.controller.commands.EditProperty;
+import calendar.controller.commands.ShowStatus;
 import calendar.model.util.SeriesDatesGenerator;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -16,7 +17,7 @@ import java.util.function.Predicate;
  * This class implements the first version of a Calendar model.
  * This version of the model uses the in-memory repository to store the events.
  *
- *<p>This model allows for creating a single event or an event series.
+ * <p>This model allows for creating a single event or an event series.
  * It allows for editing an event.
  * It allows for filtering events.
  * It also allows for iterating over all events.
@@ -121,23 +122,109 @@ public class ModelV1 implements Model {
 
   @Override
   public void editEvent(EditProperty property, Event targetEvent, String newValue) {
-    // Find the actual event in the repository using matches()
-    Event foundEvent =
-        findEvent(targetEvent.subject(), targetEvent.startsAt(), targetEvent.endsAt());
+    Event foundEvent = findEvent(targetEvent.subject(), targetEvent.startsAt(),
+        targetEvent.endsAt());
 
     if (foundEvent == null) {
       throw new IllegalArgumentException("Event not found");
     }
 
     repository.delete(foundEvent);
-    Event modifiedEvent = applyPropertyChange(foundEvent, property, newValue);
+
+    // Keep same seriesId UNLESS start time changes
+    UUID newSeriesId = (property == EditProperty.START) ? UUID.randomUUID()
+        : foundEvent.seriesId();
+    Event modifiedEvent = applyPropertyChangeWithSeriesId(foundEvent, property, newValue,
+        newSeriesId);
+
+    if (repository.exists(modifiedEvent)) {
+      repository.insert(foundEvent); // Rollback
+      throw new IllegalArgumentException(
+          "Event with same subject, start, and end already exists");
+    }
+
     repository.insert(modifiedEvent);
   }
 
+  @Override
   public void editEventsForward(EditProperty property, Event targetEvent, String newValue) {
+    Event foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
+
+    if (foundEvent == null) {
+      throw new IllegalArgumentException("Event not found");
+    }
+
+    UUID seriesId = foundEvent.seriesId();
+    List<Event> seriesEvents = repository.filter(event -> event.seriesId().equals(seriesId));
+
+    List<Event> eventsBefore = new ArrayList<>();
+    List<Event> eventsFromTarget = new ArrayList<>();
+
+    for (Event event : seriesEvents) {
+      if (event.startsAt().isBefore(targetEvent.startsAt())) {
+        eventsBefore.add(event);
+      } else {
+        eventsFromTarget.add(event);
+      }
+    }
+
+    // Delete events that will be modified
+    for (Event event : eventsFromTarget) {
+      repository.delete(event);
+    }
+
+    // Only create NEW seriesId if START time is changing
+    UUID newSeriesId = (property == EditProperty.START) ? UUID.randomUUID() : seriesId;
+    List<Event> modifiedEvents = new ArrayList<>();
+
+    for (Event event : eventsFromTarget) {
+      Event modified = applyPropertyChangeWithSeriesId(event, property, newValue, newSeriesId);
+
+      if (repository.exists(modified)) {
+        repository.insertAll(eventsFromTarget); // Rollback
+        throw new IllegalArgumentException(
+            "Edit would create event with same subject, start, and end as existing event");
+      }
+
+      modifiedEvents.add(modified);
+    }
+
+    repository.insertAll(modifiedEvents);
   }
 
+  @Override
   public void editEventSeries(EditProperty property, Event targetEvent, String newValue) {
+    Event foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
+
+    if (foundEvent == null) {
+      throw new IllegalArgumentException("Event not found");
+    }
+
+    UUID seriesId = foundEvent.seriesId();
+    List<Event> seriesEvents = repository.filter(event -> event.seriesId().equals(seriesId));
+
+    // Delete all events in series
+    for (Event event : seriesEvents) {
+      repository.delete(event);
+    }
+
+    // Only create NEW seriesId if START time is changing
+    UUID newSeriesId = (property == EditProperty.START) ? UUID.randomUUID() : seriesId;
+    List<Event> modifiedEvents = new ArrayList<>();
+
+    for (Event event : seriesEvents) {
+      Event modified = applyPropertyChangeWithSeriesId(event, property, newValue, newSeriesId);
+
+      if (repository.exists(modified)) {
+        repository.insertAll(seriesEvents); // Rollback
+        throw new IllegalArgumentException(
+            "Edit would create event with same subject, start, and end as existing event");
+      }
+
+      modifiedEvents.add(modified);
+    }
+
+    repository.insertAll(modifiedEvents);
   }
 
   // Helper methods
@@ -180,87 +267,70 @@ public class ModelV1 implements Model {
     return null;
   }
 
-  private Event applyPropertyChange(Event event, EditProperty property, String newValue) {
+  private Event applyPropertyChangeWithSeriesId(Event event, EditProperty property,
+                                                String newValue, UUID seriesId) {
     EventV1.Builder builder = new EventV1.Builder();
 
-    // Copy all existing properties
+    builder.seriesId(seriesId);
     builder.subject(event.subject());
     builder.description(event.description());
     builder.startsAt(event.startsAt());
     builder.endsAt(event.endsAt());
+    builder.location(event.location());
+    builder.status(event.status());
 
-    // Apply the change based on property type
     switch (property) {
       case SUBJECT:
         builder.subject(newValue);
         break;
       case START:
-        LocalDateTime newStart = LocalDateTime.parse(newValue,
+        // Parse the new value to get the time
+        LocalDateTime newStartDateTime = LocalDateTime.parse(newValue,
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
-        builder.startsAt(newStart);
+
+        // Keep the original DATE, only update the TIME
+        LocalDateTime updatedStart = event.startsAt()
+            .withHour(newStartDateTime.getHour())
+            .withMinute(newStartDateTime.getMinute());
+
+        builder.startsAt(updatedStart);
         break;
       case END:
-        LocalDateTime newEnd = LocalDateTime.parse(newValue,
+        // Parse the new value to get the time
+        LocalDateTime newEndDateTime = LocalDateTime.parse(newValue,
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
-        builder.endsAt(newEnd);
+
+        // Keep the original DATE, only update the TIME
+        LocalDateTime updatedEnd = event.endsAt()
+            .withHour(newEndDateTime.getHour())
+            .withMinute(newEndDateTime.getMinute());
+
+        builder.endsAt(updatedEnd);
         break;
       case DESCRIPTION:
         builder.description(newValue);
         break;
       case LOCATION:
-        // Location needs to be added to Event class
-        throw new UnsupportedOperationException("Location property not yet implemented in Event");
+        builder.location(Location.stringToLocation(newValue.toLowerCase()));
+        break;
       case STATUS:
-        // Status needs to be added to Event class
-        throw new UnsupportedOperationException("Status property not yet implemented in Event");
+      default:
+        builder.status(Status.stringToStatus(newValue.toLowerCase()));
     }
 
     return builder.build();
   }
 
-  /*
-   private IEvent createSeriesEndingBefore(IEvent originalSeries, LocalDateTime endBefore) {
-   Event.EventBuilder builder = new Event.EventBuilder();
-
-   builder.subject(originalSeries.subject());
-   builder.description(originalSeries.description());
-   builder.startsAt(originalSeries.startsAt());
-   builder.endsAt(originalSeries.endsAt());
-   builder.weekdays(new HashSet<>(originalSeries.weekdays()));
-
-   // Calculate when to end this series (day before the split point)
-   LocalDateTime splitPoint = endBefore.minusDays(1);
-   builder.repeatUntil(splitPoint);
-
-   return builder.build();
-   }
-
-   private IEvent createSeriesStartingFrom(IEvent originalSeries, LocalDateTime startFrom) {
-   Event.EventBuilder builder = new Event.EventBuilder();
-
-   builder.subject(originalSeries.subject());
-   builder.description(originalSeries.description());
-
-   // Adjust start and end times to the new starting date
-   long daysDiff = java.time.temporal.ChronoUnit.DAYS.between(
-   originalSeries.startsAt().toLocalDate(),
-   startFrom.toLocalDate()
-   );
-
-   builder.startsAt(startFrom);
-   builder.endsAt(originalSeries.endsAt().plusDays(daysDiff));
-   builder.weekdays(new HashSet<>(originalSeries.weekdays()));
-
-   // Keep the same end condition
-   if (originalSeries.repeatUntil() != null) {
-   builder.repeatUntil(originalSeries.repeatUntil());
-   } else if (originalSeries.repetition() > 0) {
-   // Adjust repetition count based on how many occurrences already passed
-   // This is complex - for now, keep original repetition
-   builder.repetition(originalSeries.repetition());
-   }
-
-   return builder.build();
-   }
-   */
+  @Override
+  public ShowStatus showStatus(LocalDateTime dateTime) {
+    // Check if any event overlaps with the given time
+    for (Event event : repository) {
+      // User is busy if dateTime is within [startsAt, endsAt)
+      if (dateTime.isEqual(event.startsAt()) || dateTime.isAfter(event.startsAt())
+          && dateTime.isBefore(event.endsAt())) {
+        return ShowStatus.BUSY;
+      }
+    }
+    return ShowStatus.AVAILABLE;
+  }
 }

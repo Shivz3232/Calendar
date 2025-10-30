@@ -4,9 +4,11 @@ import calendar.controller.parser.CreateCommandParser;
 import calendar.controller.parser.EditCommandParser;
 import calendar.controller.parser.ExportCommandParser;
 import calendar.controller.parser.PrintCommandParser;
+import calendar.controller.parser.ShowStatusCommandParser;
 import calendar.model.Model;
 import calendar.view.View;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Scanner;
 
@@ -15,7 +17,7 @@ import java.util.Scanner;
  */
 public class ControllerV1 implements Controller {
   private final Readable reader;
-  private final HashMap<String, Parser> parsers;
+  private final Map<String, Parser> parsers;
 
   /**
    * Initialize the controller using a specific input source.
@@ -30,6 +32,7 @@ public class ControllerV1 implements Controller {
     parsers.put("print", new PrintCommandParser());
     parsers.put("export", new ExportCommandParser());
     parsers.put("edit", new EditCommandParser());
+    parsers.put("show", new ShowStatusCommandParser());
   }
 
   /**

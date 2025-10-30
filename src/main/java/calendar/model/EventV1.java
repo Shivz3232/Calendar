@@ -14,6 +14,8 @@ public class EventV1 implements Event {
   private final String description;
   private final LocalDateTime startsAt;
   private final LocalDateTime endsAt;
+  private final Location location;
+  private final Status status;
   private final int hashCode;
 
   /**
@@ -23,15 +25,19 @@ public class EventV1 implements Event {
    * @param description String event description.
    * @param startsAt LocalDateTime of the event start timestamp.
    * @param endsAt LocalDateTime of the event end timestamp.
+   * @param location location of event.
+   * @param status status of event.
    * @param seriesId ID of the series this event belongs to.
    */
   private EventV1(String subject, String description, LocalDateTime startsAt, LocalDateTime endsAt,
-                  UUID seriesId) {
+                  Location location, Status status, UUID seriesId) {
     this.seriesId = Objects.requireNonNull(seriesId);
     this.subject = Objects.requireNonNull(subject);
     this.description = description;
     this.startsAt = Objects.requireNonNull(startsAt);
     this.endsAt = Objects.requireNonNull(endsAt);
+    this.location = location;
+    this.status = status;
     this.hashCode = computeHashCode();
 
     if (endsAt.isBefore(startsAt)) {
@@ -63,6 +69,12 @@ public class EventV1 implements Event {
   public LocalDateTime endsAt() {
     return this.endsAt;
   }
+
+  @Override
+  public Location location() { return this.location; }
+
+  @Override
+  public Status status() { return this.status; }
 
   @Override
   public boolean matches(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
@@ -105,6 +117,8 @@ public class EventV1 implements Event {
     private String description;
     private LocalDateTime startsAt;
     private LocalDateTime endsAt;
+    private Location location;
+    private Status status;
 
     /**
      * Initializes the builder with all null values.
@@ -115,6 +129,8 @@ public class EventV1 implements Event {
       this.description = null;
       this.startsAt = null;
       this.endsAt = null;
+      this.location = null;
+      this.status = null;
     }
 
     /**
@@ -127,6 +143,8 @@ public class EventV1 implements Event {
       this.description = event.description();
       this.startsAt = event.startsAt();
       this.endsAt = event.endsAt();
+      this.location = event.location();
+      this.status = event.status();
     }
 
     /**
@@ -185,13 +203,36 @@ public class EventV1 implements Event {
     }
 
     /**
+     * Set the location of the event to be built.
+     *
+     * @param location location with Location type.
+     * @return Self.
+     */
+    public Builder location(Location location) {
+      this.location = location;
+      return this;
+    }
+
+    /**
+     * Set the status of the event to be built.
+     *
+     * @param status status with ShowStatus type.
+     * @return Self.
+     */
+    public Builder status(Status status) {
+      this.status = status;
+      return this;
+    }
+
+
+    /**
      * A method to construct an EventV1 object using the configured values.
      *
      * @return The EventV1 object.
      */
     public Event build() {
-      return new EventV1(this.subject, this.description, this.startsAt, this.endsAt,
-          this.seriesId == null ? UUID.randomUUID() : this.seriesId);
+      return new EventV1(this.subject, this.description, this.startsAt, this.endsAt, this.location,
+          this.status, this.seriesId == null ? UUID.randomUUID() : this.seriesId);
     }
   }
 }
