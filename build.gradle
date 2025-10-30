@@ -119,4 +119,5 @@ pitest {
     exportLineCoverage = true
     // Fail build if mutation score is below threshold
     failWhenNoMutations = false
+    excludedTestClasses = ['controller.ExportIntegrationTest']
 }

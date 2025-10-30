@@ -124,7 +124,6 @@ public class ModelV1 implements Model {
 
     repository.delete(foundEvent);
 
-    // Keep same seriesId UNLESS start time changes
     UUID newSeriesId = (property == EditProperty.START) ? UUID.randomUUID()
         : foundEvent.seriesId();
     Event modifiedEvent = applyPropertyChangeWithSeriesId(foundEvent, property, newValue,
@@ -161,12 +160,10 @@ public class ModelV1 implements Model {
       }
     }
 
-    // Delete events that will be modified
     for (Event event : eventsFromTarget) {
       repository.delete(event);
     }
 
-    // Only create NEW seriesId if START time is changing
     UUID newSeriesId = (property == EditProperty.START) ? UUID.randomUUID() : seriesId;
     List<Event> modifiedEvents = new ArrayList<>();
 
@@ -196,12 +193,10 @@ public class ModelV1 implements Model {
     UUID seriesId = foundEvent.seriesId();
     List<Event> seriesEvents = repository.filter(event -> event.seriesId().equals(seriesId));
 
-    // Delete all events in series
     for (Event event : seriesEvents) {
       repository.delete(event);
     }
 
-    // Only create NEW seriesId if START time is changing
     UUID newSeriesId = (property == EditProperty.START) ? UUID.randomUUID() : seriesId;
     List<Event> modifiedEvents = new ArrayList<>();
 
@@ -220,7 +215,6 @@ public class ModelV1 implements Model {
     repository.insertAll(modifiedEvents);
   }
 
-  // Helper methods
 
   private List<Event> generateEventsWithSeriesDates(UUID seriesId, EventV1.Builder builder,
                                                     List<List<LocalDateTime>> seriesDates) {
@@ -274,11 +268,9 @@ public class ModelV1 implements Model {
         builder.subject(newValue);
         break;
       case START:
-        // Parse the new value to get the time
         LocalDateTime newStartDateTime = LocalDateTime.parse(newValue,
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
 
-        // Keep the original DATE, only update the TIME
         LocalDateTime updatedStart = event.startsAt()
             .withHour(newStartDateTime.getHour())
             .withMinute(newStartDateTime.getMinute());
@@ -286,11 +278,9 @@ public class ModelV1 implements Model {
         builder.startsAt(updatedStart);
         break;
       case END:
-        // Parse the new value to get the time
         LocalDateTime newEndDateTime = LocalDateTime.parse(newValue,
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
 
-        // Keep the original DATE, only update the TIME
         LocalDateTime updatedEnd = event.endsAt()
             .withHour(newEndDateTime.getHour())
             .withMinute(newEndDateTime.getMinute());
@@ -313,9 +303,7 @@ public class ModelV1 implements Model {
 
   @Override
   public ShowStatus showStatus(LocalDateTime dateTime) {
-    // Check if any event overlaps with the given time
     for (Event event : repository) {
-      // User is busy if dateTime is within [startsAt, endsAt)
       if (dateTime.isEqual(event.startsAt()) || dateTime.isAfter(event.startsAt())
           && dateTime.isBefore(event.endsAt())) {
         return ShowStatus.BUSY;

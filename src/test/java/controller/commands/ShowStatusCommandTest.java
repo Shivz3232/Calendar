@@ -34,7 +34,6 @@ public class ShowStatusCommandTest {
     output = new TestAppendable();
     view = new AppendableView(output);
 
-    // Create a test event from 10:00 to 11:00
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -94,7 +93,6 @@ public class ShowStatusCommandTest {
 
   @Test
   public void testBusyWithMultipleEvents() {
-    // Add another event
     model.createEvent(builder -> {
       builder.subject("Lunch")
           .startsAt(LocalDateTime.parse("2025-05-05T12:00"))
@@ -121,7 +119,6 @@ public class ShowStatusCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T09:15"));
     }, weekdays, 4);
 
-    // Check status on May 7 (Wednesday) at 9:10
     Command command = new ShowStatusCommand(LocalDateTime.parse("2025-05-07T09:10"));
     command.execute(model, view);
 

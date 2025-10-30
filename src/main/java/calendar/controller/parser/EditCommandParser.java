@@ -20,18 +20,15 @@ public class EditCommandParser implements Parser {
   private final DateTimeFormatter dateTimeFormat =
       DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
-  // edit event <property> <subject> from <start> to <end> with <newValue>
   private final Pattern editEventPattern = Pattern.compile(
       "^event\\s+(?<property>\\w+)\\s+(?<subject>.+?)\\s+from\\s+"
           + "(?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+to\\s+"
           + "(?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+with\\s+(?<newValue>.+)$");
 
-  // edit events <property> <subject> from <start> with <newValue>
   private final Pattern editEventsPattern = Pattern.compile(
       "^events\\s+(?<property>\\w+)\\s+(?<subject>.+?)\\s+from\\s+"
           + "(?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+with\\s+(?<newValue>.+)$");
 
-  // edit series <property> <subject> from <start> with <newValue>
   private final Pattern editSeriesPattern = Pattern.compile(
       "^series\\s+(?<property>\\w+)\\s+(?<subject>.+?)\\s+from\\s+"
           + "(?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})\\s+with\\s+(?<newValue>.+)$");
@@ -41,8 +38,6 @@ public class EditCommandParser implements Parser {
     String input = scanner.nextLine().trim();
     Matcher matcher;
 
-    // Try patterns in order - most specific first
-    // Check editEventPattern first (has 'to' parameter)
     if ((matcher = editEventPattern.matcher(input)).matches()) {
       return buildEditCommandWithEndTime(matcher, EditScope.SINGLE);
     } else if ((matcher = editEventsPattern.matcher(input)).matches()) {
@@ -58,15 +53,15 @@ public class EditCommandParser implements Parser {
     String subject = parseSubject(matcher.group("subject"));
     LocalDateTime startsAt = LocalDateTime.parse(matcher.group("from"), dateTimeFormat);
     LocalDateTime endsAt = LocalDateTime.parse(matcher.group("to"), dateTimeFormat);
-    EditProperty property = parseProperty(matcher.group("property"));
-    String newValue = matcher.group("newValue").trim();
 
-    // Create target event for identification
     EventV1.Builder builder = new EventV1.Builder();
     builder.subject(subject);
     builder.startsAt(startsAt);
     builder.endsAt(endsAt);
     Event targetEvent = builder.build();
+
+    EditProperty property = parseProperty(matcher.group("property"));
+    String newValue = matcher.group("newValue").trim();
 
     return new EditCommand(scope, property, targetEvent, newValue);
   }
@@ -74,17 +69,15 @@ public class EditCommandParser implements Parser {
   private Command buildEditCommandWithoutEndTime(Matcher matcher, EditScope scope) {
     String subject = parseSubject(matcher.group("subject"));
     LocalDateTime startsAt = LocalDateTime.parse(matcher.group("from"), dateTimeFormat);
-    String newValue = matcher.group("newValue").trim();
-    EditProperty property = parseProperty(matcher.group("property"));
 
-    // For FORWARD and SERIES, we only have subject and start time
-    // The model will find the actual event and get its end time
-    // We create a minimal target event here - the end time won't be used for matching
     EventV1.Builder builder = new EventV1.Builder();
     builder.subject(subject);
     builder.startsAt(startsAt);
-    builder.endsAt(startsAt.plusHours(1)); // Placeholder - not used for matching
+    builder.endsAt(startsAt.plusHours(1));
     Event targetEvent = builder.build();
+
+    String newValue = matcher.group("newValue").trim();
+    EditProperty property = parseProperty(matcher.group("property"));
 
     return new EditCommand(scope, property, targetEvent, newValue);
   }
@@ -110,7 +103,6 @@ public class EditCommandParser implements Parser {
 
   private String parseSubject(String subject) {
     subject = subject.trim();
-    // Remove surrounding quotes if present
     if (subject.startsWith("\"") && subject.endsWith("\"") && subject.length() > 1) {
       subject = subject.substring(1, subject.length() - 1);
     }

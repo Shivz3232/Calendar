@@ -53,26 +53,22 @@ public class EditCommandTest {
 
   @Test
   public void testEditSingleEventSubject() {
-    // Create a single event
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     });
 
-    // Create target event for editing
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit the subject
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.SUBJECT,
         targetEvent, "Important Meeting");
     command.execute(model, view);
 
-    // Verify the subject changed
     List<Event> events = model.filterEvents(event ->
         event.startsAt().equals(LocalDateTime.parse("2025-05-05T10:00")));
     assertEquals(1, events.size());
@@ -81,26 +77,22 @@ public class EditCommandTest {
 
   @Test
   public void testEditSingleEventStartTime() {
-    // Create a single event
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     });
 
-    // Create target event
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit the start time
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.START,
         targetEvent, "2025-05-05T10:30");
     command.execute(model, view);
 
-    // Verify the start time changed
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(1, events.size());
@@ -109,26 +101,22 @@ public class EditCommandTest {
 
   @Test
   public void testEditSingleEventEndTime() {
-    // Create a single event
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     });
 
-    // Create target event
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit the end time
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.END,
         targetEvent, "2025-05-05T11:30");
     command.execute(model, view);
 
-    // Verify the start time changed
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(1, events.size());
@@ -137,7 +125,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSingleEventDescription() {
-    // Create a single event
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -145,7 +132,6 @@ public class EditCommandTest {
           .description("Description");
     });
 
-    // Create target event
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -153,12 +139,10 @@ public class EditCommandTest {
         .description("Description");
     Event targetEvent = targetBuilder.build();
 
-    // Edit the end time
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.DESCRIPTION,
         targetEvent, "New Description");
     command.execute(model, view);
 
-    // Verify the start time changed
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(1, events.size());
@@ -167,7 +151,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditEventsForwardSubject() {
-    // Create a series
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
     weekdays.add(DayOfWeek.WEDNESDAY);
@@ -178,19 +161,16 @@ public class EditCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 6);
 
-    // Create target event (3rd event in series - May 12)
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("First")
         .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit forward from May 12
     Command command = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
         targetEvent, "Second");
     command.execute(model, view);
 
-    // Verify: First 2 events still "First", last 4 are "Second"
     List<Event> firstEvents = model.filterEvents(event ->
         event.subject().equals("First"));
     List<Event> secondEvents = model.filterEvents(event ->
@@ -202,7 +182,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSeriesSubject() {
-    // Create a series
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
     weekdays.add(DayOfWeek.WEDNESDAY);
@@ -213,19 +192,16 @@ public class EditCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 6);
 
-    // Create target event (first event)
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("First")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit entire series
     Command command = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,
         targetEvent, "Updated");
     command.execute(model, view);
 
-    // Verify all 6 events have "Updated"
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Updated"));
     assertEquals(6, events.size());
@@ -233,7 +209,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditEventsForwardStartTime() {
-    // Create a series
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
     weekdays.add(DayOfWeek.WEDNESDAY);
@@ -244,24 +219,20 @@ public class EditCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
-    // Create target event (3rd event - May 12)
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit start time forward from May 12
     Command command = new EditCommand(EditScope.FORWARD, EditProperty.START,
         targetEvent, "2025-05-12T10:30");
     command.execute(model, view);
 
-    // Verify: First 2 events at 10:00, last 2 at 10:30 (but keep their dates)
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(4, events.size());
 
-    // Check that dates are preserved
     Event may12Event = model.filterEvents(event ->
             event.startsAt().toLocalDate().equals(LocalDate.of(2025, 5, 12)))
         .get(0);
@@ -275,7 +246,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditEventNotFound() {
-    // Create target event that doesn't exist
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("NonExistent")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -295,7 +265,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSingleEventCreatesConflict() {
-    // Create two events
     model.createEvent(builder -> {
       builder.subject("Event1")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -308,7 +277,6 @@ public class EditCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
     });
 
-    // Try to edit Event2 to have same subject/time as Event1
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Event2")
         .startsAt(LocalDateTime.parse("2025-05-05T14:00"))
@@ -318,10 +286,8 @@ public class EditCommandTest {
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.SUBJECT,
         targetEvent, "Event1");
 
-    // Also need to change times to match Event1
     command.execute(model, view);
 
-    // Now try to change start time to create conflict
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Event1")
         .startsAt(LocalDateTime.parse("2025-05-05T14:00"))
@@ -333,7 +299,6 @@ public class EditCommandTest {
 
     command2.execute(model, view);
 
-    // Now try to change start time to create conflict
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Event1")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -353,7 +318,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditEventsForwardCreatesConflict() {
-    // Create a series of 4 events
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
     weekdays.add(DayOfWeek.WEDNESDAY);
@@ -364,26 +328,22 @@ public class EditCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
-    // Create another single event that will conflict
     model.createEvent(builder -> {
       builder.subject("Conflict")
           .startsAt(LocalDateTime.parse("2025-05-12T14:00"))
           .endsAt(LocalDateTime.parse("2025-05-12T15:00"));
     });
 
-    // Try to edit forward from May 12 to change subject to "Conflict" and time to 14:00-15:00
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // First change subject to Conflict
     Command command1 = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
         targetEvent, "Conflict");
     command1.execute(model, view);
 
-    // Now change start time to 14:00 (May 12 and 14 will conflict with existing event)
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Conflict")
         .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
@@ -394,7 +354,6 @@ public class EditCommandTest {
         targetEvent, "2025-05-12T15:00");
     command2.execute(model, view);
 
-    // Now change end time to 15:00 - this should create conflict with the single event
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Conflict")
         .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
@@ -415,7 +374,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditEventsForwardSubjectCreatesConflict() {
-    // Create two separate series
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
     weekdays.add(DayOfWeek.WEDNESDAY);
@@ -432,7 +390,6 @@ public class EditCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
-    // Try to edit Series1 forward from May 12 to have same subject as Series2
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Series1")
         .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
@@ -453,7 +410,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSeriesCreatesConflict() {
-    // Create a series of 4 events
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
     weekdays.add(DayOfWeek.WEDNESDAY);
@@ -464,26 +420,22 @@ public class EditCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
-    // Create another single event that will conflict
     model.createEvent(builder -> {
       builder.subject("Conflict")
           .startsAt(LocalDateTime.parse("2025-05-05T14:00"))
           .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
     });
 
-    // Try to edit entire series to change subject and times to match the conflict event
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // First change subject
     Command command1 = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,
         targetEvent, "Conflict");
     command1.execute(model, view);
 
-    // Change start time
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Conflict")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -494,7 +446,6 @@ public class EditCommandTest {
         targetEvent, "2025-05-05T15:00");
     command2.execute(model, view);
 
-    // Now change end time - first event in series will conflict
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Conflict")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -515,7 +466,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSeriesSubjectCreatesConflict() {
-    // Create two separate series with same times
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
     weekdays.add(DayOfWeek.WEDNESDAY);
@@ -532,7 +482,6 @@ public class EditCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
-    // Try to edit Series1 to have same subject as Series2
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Series1")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -553,7 +502,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSeriesStartTimeCreatesConflictWithSingleEvent() {
-    // Create a series
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
 
@@ -563,14 +511,12 @@ public class EditCommandTest {
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 3);
 
-    // Create a single event with same subject but different time
     model.createEvent(builder -> {
       builder.subject("WeeklySeries")
           .startsAt(LocalDateTime.parse("2025-05-19T14:00"))
           .endsAt(LocalDateTime.parse("2025-05-19T15:00"));
     });
 
-    // Try to edit series start time to 14:00 - May 19 will conflict
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("WeeklySeries")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -581,7 +527,6 @@ public class EditCommandTest {
         targetEvent, "2025-05-05T15:00");
     command1.execute(model, view);
 
-    // Now try to change end time to 15:00 - this will create conflict
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("WeeklySeries")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -602,26 +547,22 @@ public class EditCommandTest {
 
   @Test
   public void testEditSingleEventLocation() {
-    // Create a single event with no location
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     });
 
-    // Create target event
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit the location to ONLINE
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.LOCATION,
         targetEvent, "online");
     command.execute(model, view);
 
-    // Verify the location changed
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(1, events.size());
@@ -630,7 +571,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSingleEventLocationToPhysical() {
-    // Create a single event with ONLINE location
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -638,19 +578,16 @@ public class EditCommandTest {
           .location(Location.ONLINE);
     });
 
-    // Create target event
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit the location to PHYSICAL
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.LOCATION,
         targetEvent, "physical");
     command.execute(model, view);
 
-    // Verify the location changed
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(1, events.size());
@@ -659,26 +596,22 @@ public class EditCommandTest {
 
   @Test
   public void testEditSingleEventStatus() {
-    // Create a single event with no status
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
           .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     });
 
-    // Create target event
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit the status to PRIVATE
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.STATUS,
         targetEvent, "private");
     command.execute(model, view);
 
-    // Verify the status changed
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(1, events.size());
@@ -687,7 +620,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSingleEventStatusToPublic() {
-    // Create a single event with PRIVATE status
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -695,19 +627,16 @@ public class EditCommandTest {
           .status(Status.PRIVATE);
     });
 
-    // Create target event
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit the status to PUBLIC
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.STATUS,
         targetEvent, "public");
     command.execute(model, view);
 
-    // Verify the status changed
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(1, events.size());
@@ -716,7 +645,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditEventsForwardLocation() {
-    // Create a series
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
     weekdays.add(DayOfWeek.WEDNESDAY);
@@ -728,19 +656,16 @@ public class EditCommandTest {
           .location(Location.PHYSICAL);
     }, weekdays, 6);
 
-    // Create target event (3rd event - May 12)
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Standup")
         .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit location forward from May 12 to ONLINE
     Command command = new EditCommand(EditScope.FORWARD, EditProperty.LOCATION,
         targetEvent, "online");
     command.execute(model, view);
 
-    // Verify: First 2 events PHYSICAL, last 4 are ONLINE
     List<Event> physicalEvents = model.filterEvents(event ->
         event.subject().equals("Standup") && event.location() == Location.PHYSICAL);
     List<Event> onlineEvents = model.filterEvents(event ->
@@ -752,7 +677,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSeriesStatus() {
-    // Create a series with PUBLIC status
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
     weekdays.add(DayOfWeek.WEDNESDAY);
@@ -764,19 +688,16 @@ public class EditCommandTest {
           .status(Status.PUBLIC);
     }, weekdays, 6);
 
-    // Create target event (first event)
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("TeamMeeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    // Edit entire series status to PRIVATE
     Command command = new EditCommand(EditScope.SERIES, EditProperty.STATUS,
         targetEvent, "private");
     command.execute(model, view);
 
-    // Verify all 6 events have PRIVATE status
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("TeamMeeting") && event.status() == Status.PRIVATE);
     assertEquals(6, events.size());
@@ -784,7 +705,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditLocationInvalidValue() {
-    // Create a single event
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -810,7 +730,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditStatusInvalidValue() {
-    // Create a single event
     model.createEvent(builder -> {
       builder.subject("Meeting")
           .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -836,7 +755,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSeriesLocationKeepsSameSeriesId() {
-    // Create a series
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     weekdays.add(DayOfWeek.MONDAY);
 
@@ -847,11 +765,9 @@ public class EditCommandTest {
           .location(Location.PHYSICAL);
     }, weekdays, 3);
 
-    // Get the seriesId of the first event
     List<Event> eventsBefore = model.filterEvents(event ->
         event.subject().equals("Meeting"));
 
-    // Edit location (not START, so should keep same seriesId)
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -862,7 +778,6 @@ public class EditCommandTest {
         targetEvent, "online");
     command.execute(model, view);
 
-    // Verify all events still have the same seriesId
     List<Event> eventsAfter = model.filterEvents(event ->
         event.subject().equals("Meeting"));
 
@@ -893,7 +808,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditEventsForwardEventNotFound() {
-    // Create target event that doesn't exist
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("NonExistent")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
@@ -913,7 +827,6 @@ public class EditCommandTest {
 
   @Test
   public void testEditSeriesEventNotFound() {
-    // Create target event that doesn't exist
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("NonExistent")
         .startsAt(LocalDateTime.parse("2025-05-05T10:00"))

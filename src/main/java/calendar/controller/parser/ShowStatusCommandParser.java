@@ -16,7 +16,6 @@ public class ShowStatusCommandParser implements Parser {
   private final DateTimeFormatter dateTimeFormat =
       DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
-  // show status on <dateTime>
   private final Pattern showStatusPattern = Pattern.compile(
       "^status\\s+on\\s+(?<dateTime>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})$");
 
