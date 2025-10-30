@@ -20,6 +20,9 @@ public class ExportIntegrationTest {
   private Model model;
   private View view;
 
+  /**
+   * Setus up the model and an appendable view.
+   */
   @Before
   public void setUp() {
     model = new ModelV1();
@@ -30,9 +33,9 @@ public class ExportIntegrationTest {
   @Test
   public void testExportCommand() {
     Readable input = new StringReader(
-        "create event A on 2025-10-01\n" +
-            "export cal tmp/test.csv\n" +
-            "exit\n"
+        "create event A on 2025-10-01\n"
+            + "export cal tmp/test.csv\n"
+            + "exit\n"
     );
 
     run(input);
@@ -40,8 +43,8 @@ public class ExportIntegrationTest {
     try {
       String content = Files.readFile(new File("tmp/test.csv"));
       assertEquals(
-          "Subject,Description,Start Date,Start Time,End Date,End Time\n" +
-              "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n",
+          "Subject,Description,Start Date,Start Time,End Date,End Time\n"
+              + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n",
           content
       );
     } catch (Exception e) {

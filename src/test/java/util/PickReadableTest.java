@@ -38,7 +38,7 @@ public class PickReadableTest {
 
   @Test
   public void testHeadless() {
-    String[] args = {"--mode", "headless", "commands.txt"};
+    String[] args = {"--mode", "headless", "res/commands.txt"};
     assertNotNull(PickReadable.load(args));
   }
 

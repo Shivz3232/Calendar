@@ -28,27 +28,23 @@ public class ExportCommand implements Command {
 
   @Override
   public void execute(Model model, View view) {
-    try (BufferedWriter writer = newWriter(filePath)) {
-      writer.write("Subject,Description,Start Date,Start Time,End Date,End Time");
-      writer.newLine();
+    StringBuilder builder = new StringBuilder();
 
-      DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-      DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("hh:mm a");
+    builder.append("Subject,Description,Start Date,Start Time,End Date,End Time")
+        .append(System.lineSeparator());
 
-      for (Event e : model.allEvents()) {
-        writer.write(String.format("%s,%s,%s,%s,%s,%s",
-            escape(e.subject()),
-            escape(e.description()),
-            e.startsAt().format(dateFmt),
-            e.startsAt().format(timeFmt),
-            e.endsAt().format(dateFmt),
-            e.endsAt().format(timeFmt)
-        ));
-        writer.newLine();
-      }
-    } catch (IOException e) {
-      throw new IllegalStateException(e.getMessage());
+    DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("hh:mm a");
+
+    for (Event e : model.allEvents()) {
+      builder.append(
+              String.format("%s,%s,%s,%s,%s,%s", escape(e.subject()), escape(e.description()),
+                  e.startsAt().format(dateFmt), e.startsAt().format(timeFmt),
+                  e.endsAt().format(dateFmt), e.endsAt().format(timeFmt)))
+          .append(System.lineSeparator());
     }
+
+    writeToFile(builder.toString());
   }
 
   /**
@@ -75,5 +71,13 @@ public class ExportCommand implements Command {
       return "\"" + value + "\"";
     }
     return value;
+  }
+
+  private void writeToFile(String content) {
+    try (BufferedWriter writer = newWriter(filePath)) {
+      writer.write(content);
+    } catch (IOException e) {
+      throw new IllegalStateException(e.getMessage());
+    }
   }
 }
