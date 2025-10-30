@@ -46,9 +46,9 @@ public class SeriesDatesGenerator {
    *
    * <p>If the event spans more than a day, then throws an error.
    *
-   * @param from The start timestamp of the event.
-   * @param to The end timestamp of the event.
-   * @param weekdays A non-empty set of weekdays the event could repeat on.
+   * @param from       The start timestamp of the event.
+   * @param to         The end timestamp of the event.
+   * @param weekdays   A non-empty set of weekdays the event could repeat on.
    * @param repetition A positive integer count of the number of times the event must repeat.
    * @return A List of tuples of all the timestamps the event could repeat on.
    */
@@ -67,7 +67,8 @@ public class SeriesDatesGenerator {
 
     DayOfWeek closestFutureDayOfWeek =
         getClosestFutureDayOfWeek(from.getDayOfWeek(), sortedWeekDays);
-    int daysToAdvance = getDaysToAdvance(from.getDayOfWeek(), closestFutureDayOfWeek);
+    int daysToAdvance = from.getDayOfWeek().equals(closestFutureDayOfWeek) ? 0 :
+        getDaysToAdvance(from.getDayOfWeek(), closestFutureDayOfWeek);
 
     List<List<LocalDateTime>> result = new ArrayList<>();
 
@@ -77,12 +78,11 @@ public class SeriesDatesGenerator {
     LocalDateTime endsAt;
 
     for (marker = sortedWeekDays.indexOf(closestFutureDayOfWeek), count = 0, startsAt =
-        from.plusDays(daysToAdvance), endsAt =
-        to.plusDays(daysToAdvance); count < repetition;
+        from.plusDays(daysToAdvance), endsAt = to.plusDays(daysToAdvance); count < repetition;
          count++, daysToAdvance = getDaysToAdvance(sortedWeekDays.get(marker),
              sortedWeekDays.get((marker + 1) % sortedWeekDays.size())), marker =
-             (marker + 1) % sortedWeekDays.size(), startsAt =
-             startsAt.plusDays(daysToAdvance), endsAt = endsAt.plusDays(daysToAdvance)) {
+             (marker + 1) % sortedWeekDays.size(), startsAt = startsAt.plusDays(daysToAdvance),
+             endsAt = endsAt.plusDays(daysToAdvance)) {
       result.add(List.of(startsAt, endsAt));
     }
 
@@ -97,9 +97,9 @@ public class SeriesDatesGenerator {
    *
    * <p>If the repeat until timestamp lies before the event ends, then throws an error.
    *
-   * @param from The start timestamp of the event.
-   * @param to The end timestamp of the event.
-   * @param weekdays A non-empty set of weekdays the event could repeat on.
+   * @param from        The start timestamp of the event.
+   * @param to          The end timestamp of the event.
+   * @param weekdays    A non-empty set of weekdays the event could repeat on.
    * @param repeatUntil A LocalDateTime timestamp until which the event could repeat.
    * @return A List of tuples of all the timestamps the event could repeat on.
    */
@@ -120,7 +120,8 @@ public class SeriesDatesGenerator {
 
     DayOfWeek closestFutureDayOfWeek =
         getClosestFutureDayOfWeek(from.getDayOfWeek(), sortedWeekDays);
-    int daysToAdvance = getDaysToAdvance(from.getDayOfWeek(), closestFutureDayOfWeek);
+    int daysToAdvance = from.getDayOfWeek().equals(closestFutureDayOfWeek) ? 0 :
+        getDaysToAdvance(from.getDayOfWeek(), closestFutureDayOfWeek);
 
     List<List<LocalDateTime>> result = new ArrayList<>();
 
@@ -129,13 +130,12 @@ public class SeriesDatesGenerator {
     LocalDateTime endsAt;
 
     for (marker = sortedWeekDays.indexOf(closestFutureDayOfWeek), startsAt =
-        from.plusDays(daysToAdvance), endsAt =
-        to.plusDays(daysToAdvance);
+        from.plusDays(daysToAdvance), endsAt = to.plusDays(daysToAdvance);
          repeatUntil.isEqual(endsAt.toLocalDate()) || repeatUntil.isAfter(endsAt.toLocalDate());
          daysToAdvance = getDaysToAdvance(sortedWeekDays.get(marker),
              sortedWeekDays.get((marker + 1) % sortedWeekDays.size())), marker =
-             (marker + 1) % sortedWeekDays.size(), startsAt =
-             startsAt.plusDays(daysToAdvance), endsAt = endsAt.plusDays(daysToAdvance)) {
+             (marker + 1) % sortedWeekDays.size(), startsAt = startsAt.plusDays(daysToAdvance),
+             endsAt = endsAt.plusDays(daysToAdvance)) {
       result.add(List.of(startsAt, endsAt));
     }
 
