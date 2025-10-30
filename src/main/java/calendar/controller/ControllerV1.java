@@ -62,7 +62,6 @@ public class ControllerV1 implements Controller {
       Command command = parser.parse(scanner);
       if (command == null) {
         view.render("Unknown command" + System.lineSeparator());
-        scanner.nextLine();
         continue;
       }
 
