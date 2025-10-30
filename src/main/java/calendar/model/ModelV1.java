@@ -37,7 +37,6 @@ public class ModelV1 implements Model {
     EventV1.Builder builder = new EventV1.Builder();
     consumer.accept(builder);
     Event event = builder.build();
-    validateEvent(event);
 
     if (repository.exists(event)) {
       throw new IllegalArgumentException("Event already exists");
@@ -53,14 +52,9 @@ public class ModelV1 implements Model {
       throw new IllegalArgumentException("Weekdays cannot be null or empty");
     }
 
-    if (repetition <= 0) {
-      throw new IllegalArgumentException("Invalid repetition");
-    }
-
     EventV1.Builder eventBuilder = new EventV1.Builder();
     consumer.accept(eventBuilder);
     Event baseEvent = eventBuilder.build();
-    validateEvent(baseEvent);
 
     if (!baseEvent.startsAt().toLocalDate().isEqual(baseEvent.endsAt().toLocalDate())) {
       throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
@@ -90,7 +84,6 @@ public class ModelV1 implements Model {
     EventV1.Builder eventBuilder = new EventV1.Builder();
     consumer.accept(eventBuilder);
     Event baseEvent = eventBuilder.build();
-    validateEvent(baseEvent);
 
     if (!baseEvent.startsAt().toLocalDate().isEqual(baseEvent.endsAt().toLocalDate())) {
       throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
@@ -244,9 +237,6 @@ public class ModelV1 implements Model {
     }
 
     return events;
-  }
-
-  private void validateEvent(Event event) {
   }
 
   private Event findEvent(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {

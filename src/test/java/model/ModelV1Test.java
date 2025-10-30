@@ -1,10 +1,15 @@
 package model;
 
+import static org.junit.Assert.assertEquals;
+
+import calendar.model.Event;
 import calendar.model.ModelV1;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -53,18 +58,6 @@ public class ModelV1Test {
           .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
           .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
     }, new HashSet<DayOfWeek>(), 0);
-  }
-
-  @Test(expected = IllegalArgumentException.class)
-  public void testCreateEventSeriesWithInvalidRepetition() {
-    HashSet<DayOfWeek> weekdays = new HashSet<>();
-    weekdays.add(DayOfWeek.MONDAY);
-
-    model.createEventSeries(builder -> {
-      builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
-    }, weekdays, -1);
   }
 
   @Test(expected = IllegalArgumentException.class)
@@ -137,5 +130,46 @@ public class ModelV1Test {
           .startsAt(LocalDateTime.parse("2025-10-01T00:00"))
           .endsAt(LocalDateTime.parse("2025-10-01T05:00"));
     }, weekdays, 1);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void testCreateEventSeriesWithInvalidEvent() {
+    HashSet<DayOfWeek> weekdays = new HashSet<>();
+    weekdays.add(DayOfWeek.MONDAY);
+
+    model.createEventSeries(builder -> {
+      builder.subject("subject")
+          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
+          .endsAt(LocalDateTime.parse("2024-01-02T00:00"));
+    }, weekdays, 1);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void testCreateEventSeriesWithInvalidEvent2() {
+    HashSet<DayOfWeek> weekdays = new HashSet<>();
+    weekdays.add(DayOfWeek.MONDAY);
+
+    model.createEventSeries(builder -> {
+      builder.subject("subject")
+          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
+          .endsAt(LocalDateTime.parse("2024-01-02T00:00"));
+    }, weekdays, LocalDate.parse("2025-01-20"));
+  }
+
+  @Test
+  public void testAllEvents() {
+    model.createEvent(builder -> {
+      builder.subject("subject")
+          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
+          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+    });
+
+    List<Event> events = new ArrayList<>();
+
+    for (Event event : model.allEvents()) {
+      events.add(event);
+    }
+
+    assertEquals(1, events.size());
   }
 }

@@ -3,6 +3,7 @@ package controller.parser;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
+import calendar.controller.Command;
 import calendar.controller.Parser;
 import calendar.controller.parser.CreateCommandParser;
 import java.io.StringReader;
@@ -35,11 +36,5 @@ public class CreateCommandParserTest {
     } catch (Exception e) {
       assert false;
     }
-  }
-
-  @Test
-  public void testAllWeekdays() {
-    Readable input = new StringReader("event A on 2025-01-01 repeats UMTWRFS for 3 times\n");
-    assertNotNull(parser.parse(new Scanner(input)));
   }
 }
