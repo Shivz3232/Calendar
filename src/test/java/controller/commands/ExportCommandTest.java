@@ -165,11 +165,16 @@ public class ExportCommandTest {
 
     command.execute(model, view);
 
-    assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time\n"
-        + "\",\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
-        + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
-        + "\"\"\"\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
-        + "\"\n\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n", command.content);
+    assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time"
+        + System.lineSeparator()
+        + "\",\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+        + System.lineSeparator()
+        + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+        + System.lineSeparator()
+        + "\"\"\"\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+        + System.lineSeparator()
+        + "\"\n\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+        + System.lineSeparator(), command.content);
   }
 
   @Test
@@ -220,7 +225,9 @@ public class ExportCommandTest {
 
     command.execute(model, view);
 
-    assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time\n"
-        + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n", command.content.toString());
+    assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time"
+        + System.lineSeparator()
+        + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+        + System.lineSeparator(), command.content.toString());
   }
 }
