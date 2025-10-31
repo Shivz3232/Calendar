@@ -6,7 +6,6 @@ import calendar.controller.Command;
 import calendar.controller.commands.ExportCommand;
 import calendar.model.Model;
 import calendar.model.ModelV1;
-import calendar.util.PathObj;
 import calendar.view.AppendableView;
 import calendar.view.View;
 import java.io.BufferedWriter;
@@ -32,20 +31,17 @@ public class ExportCommandTest {
   public void setUp() {
     model = new ModelV1();
     model.createEvent(builder -> {
-      builder.subject("\"")
-          .startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
+      builder.subject("\"").startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
           .endsAt(LocalDateTime.parse("2018-02-01T00:00:00"));
     });
 
     model.createEvent(builder -> {
-      builder.subject(",")
-          .startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
+      builder.subject(",").startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
           .endsAt(LocalDateTime.parse("2018-02-01T00:00:00"));
     });
 
     model.createEvent(builder -> {
-      builder.subject("\n")
-          .startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
+      builder.subject("\n").startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
           .endsAt(LocalDateTime.parse("2018-02-01T00:00:00"));
     });
 
@@ -77,13 +73,10 @@ public class ExportCommandTest {
 
     try {
       String content = Files.readFile(new File("tmp/escapeChars.csv"));
-      assertEquals(
-          "Subject,Description,Start Date,Start Time,End Date,End Time\n"
-              + "\"\"\"\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
-              + "\",\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
-              + "\"\n\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n",
-          content
-      );
+      assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time\n"
+          + "\"\"\"\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
+          + "\",\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
+          + "\"\n\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n", content);
     } catch (Exception e) {
       assert false;
     }
@@ -137,7 +130,8 @@ public class ExportCommandTest {
       /**
        * This constructor initializes the command with the target file location.
        *
-       * @param filePath The path to a file that should contain the exported events in String format.
+       * @param filePath The path to a file that should contain the exported events in
+       *                 String format.
        */
       public TestExportCommand(String filePath) {
         super(filePath);
@@ -151,23 +145,19 @@ public class ExportCommandTest {
 
     model = new ModelV1();
     model.createEvent(builder -> {
-      builder.subject(",")
-          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+      builder.subject(",").startsAt(LocalDateTime.parse("2025-10-01T08:00"))
           .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
     });
     model.createEvent(builder -> {
-      builder.subject("A")
-          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+      builder.subject("A").startsAt(LocalDateTime.parse("2025-10-01T08:00"))
           .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
     });
     model.createEvent(builder -> {
-      builder.subject("\"")
-          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+      builder.subject("\"").startsAt(LocalDateTime.parse("2025-10-01T08:00"))
           .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
     });
     model.createEvent(builder -> {
-      builder.subject("\n")
-          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+      builder.subject("\n").startsAt(LocalDateTime.parse("2025-10-01T08:00"))
           .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
     });
 
@@ -175,14 +165,11 @@ public class ExportCommandTest {
 
     command.execute(model, view);
 
-    assertEquals(
-        "Subject,Description,Start Date,Start Time,End Date,End Time\n"
-            + "\",\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
-            + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
-            + "\"\"\"\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
-            + "\"\n\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n",
-        command.content
-    );
+    assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time\n"
+        + "\",\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
+        + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
+        + "\"\"\"\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
+        + "\"\n\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n", command.content);
   }
 
   @Test
@@ -193,7 +180,8 @@ public class ExportCommandTest {
       /**
        * This constructor initializes the command with the target file location.
        *
-       * @param filePath The path to a file that should contain the exported events in String format.
+       * @param filePath The path to a file that should contain the exported events
+       *                 in String format.
        */
       public TestExportCommand(String filePath) {
         super(filePath);
@@ -224,8 +212,7 @@ public class ExportCommandTest {
 
     model = new ModelV1();
     model.createEvent(builder -> {
-      builder.subject("A")
-          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+      builder.subject("A").startsAt(LocalDateTime.parse("2025-10-01T08:00"))
           .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
     });
 
@@ -233,10 +220,7 @@ public class ExportCommandTest {
 
     command.execute(model, view);
 
-    assertEquals(
-        "Subject,Description,Start Date,Start Time,End Date,End Time\n"
-            + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n",
-        command.content.toString()
-    );
+    assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time\n"
+        + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n", command.content.toString());
   }
 }
