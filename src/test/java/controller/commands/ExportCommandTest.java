@@ -6,6 +6,7 @@ import calendar.controller.Command;
 import calendar.controller.commands.ExportCommand;
 import calendar.model.Model;
 import calendar.model.ModelV1;
+import calendar.util.PathObj;
 import calendar.view.AppendableView;
 import calendar.view.View;
 import java.io.BufferedWriter;
@@ -126,5 +127,116 @@ public class ExportCommandTest {
     } catch (Exception e) {
       assert false;
     }
+  }
+
+  @Test
+  public void testExportedOutput() {
+    class TestExportCommand extends ExportCommand {
+      public String content;
+
+      /**
+       * This constructor initializes the command with the target file location.
+       *
+       * @param filePath The path to a file that should contain the exported events in String format.
+       */
+      public TestExportCommand(String filePath) {
+        super(filePath);
+      }
+
+      @Override
+      protected void writeToFile(String content) {
+        this.content = content;
+      }
+    }
+
+    model = new ModelV1();
+    model.createEvent(builder -> {
+      builder.subject(",")
+          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+          .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
+    });
+    model.createEvent(builder -> {
+      builder.subject("A")
+          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+          .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
+    });
+    model.createEvent(builder -> {
+      builder.subject("\"")
+          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+          .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
+    });
+    model.createEvent(builder -> {
+      builder.subject("\n")
+          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+          .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
+    });
+
+    TestExportCommand command = new TestExportCommand("tmp/test.csv");
+
+    command.execute(model, view);
+
+    assertEquals(
+        "Subject,Description,Start Date,Start Time,End Date,End Time\n"
+            + "\",\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
+            + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
+            + "\"\"\"\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n"
+            + "\"\n\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n",
+        command.content
+    );
+  }
+
+  @Test
+  public void testExportedOutput2() {
+    class TestExportCommand extends ExportCommand {
+      public StringBuilder content;
+
+      /**
+       * This constructor initializes the command with the target file location.
+       *
+       * @param filePath The path to a file that should contain the exported events in String format.
+       */
+      public TestExportCommand(String filePath) {
+        super(filePath);
+        content = new StringBuilder();
+      }
+
+      @Override
+      protected BufferedWriter newWriter(String filePath) throws IOException {
+        return new BufferedWriter(new Writer() {
+
+          @Override
+          public void write(char[] cbuf, int off, int len) throws IOException {
+            content.append(cbuf, off, len);
+          }
+
+          @Override
+          public void flush() throws IOException {
+
+          }
+
+          @Override
+          public void close() throws IOException {
+
+          }
+        });
+      }
+    }
+
+    model = new ModelV1();
+    model.createEvent(builder -> {
+      builder.subject("A")
+          .startsAt(LocalDateTime.parse("2025-10-01T08:00"))
+          .endsAt(LocalDateTime.parse("2025-10-01T17:00"));
+    });
+
+    TestExportCommand command = new TestExportCommand("tmp/test.csv");
+
+    command.execute(model, view);
+
+    assertEquals(
+        "Subject,Description,Start Date,Start Time,End Date,End Time\n"
+            + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n",
+        command.content.toString()
+    );
   }
 }

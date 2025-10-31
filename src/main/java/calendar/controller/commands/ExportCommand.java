@@ -73,7 +73,12 @@ public class ExportCommand implements Command {
     return value;
   }
 
-  private void writeToFile(String content) {
+  /**
+   * This method writes the textual content to the file.
+   *
+   * @param content The textual content in String format.
+   */
+  protected void writeToFile(String content) {
     try (BufferedWriter writer = newWriter(filePath)) {
       writer.write(content);
     } catch (IOException e) {
