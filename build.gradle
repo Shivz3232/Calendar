@@ -77,11 +77,10 @@ test {
     useJUnit()
     finalizedBy tasks.jacocoTestReport, tasks.cleanTestTmp
     ignoreFailures = true
-    dependsOn tasks.prepareTestTmp
 }
 
 application {
-    mainClass = 'SquareMatrixMain'
+    mainClass = 'CalendarRunner'
 }
 
 checkstyle {
@@ -100,7 +99,7 @@ tasks.withType(Checkstyle) {
 
 // PIT Mutation Testing Configuration
 pitest {
-    targetClasses = ['calendar.*'] // Adjust to match your package structure
+    targetClasses = ['calendar.**'] // Adjust to match your package structure
     targetTests = ['*'] // Adjust to match your test package structure
     pitestVersion = '1.15.8'
     threads = 4
