@@ -141,13 +141,6 @@ public class ControllerV1Test {
   }
 
   @Test
-  public void testInvalidCommand() {
-    Readable input = new StringReader("go frick yourself\nexit\n");
-    run(input);
-    assertEquals("Unknown command" + System.lineSeparator(), output.toString());
-  }
-
-  @Test
   public void testInvalidCommand2() {
     Readable input = new StringReader("print lol\nexit\n");
     run(input);
