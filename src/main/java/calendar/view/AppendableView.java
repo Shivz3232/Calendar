@@ -22,11 +22,13 @@ public class AppendableView implements View {
   }
 
   @Override
-  public void render(String message) {
+  public View render(String message) {
     try {
       out.append(message);
     } catch (IOException e) {
       throw new IllegalStateException(e.getMessage());
     }
+
+    return this;
   }
 }

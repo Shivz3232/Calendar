@@ -54,21 +54,21 @@ public class ControllerV1 implements Controller {
 
       Parser parser = parsers.get(input);
       if (parser == null) {
-        view.render("Unknown command" + System.lineSeparator());
+        view.render("Unknown command").render(System.lineSeparator());
         scanner.nextLine();
         continue;
       }
 
       Command command = parser.parse(scanner);
       if (command == null) {
-        view.render("Unknown command" + System.lineSeparator());
+        view.render("Unknown command").render(System.lineSeparator());
         continue;
       }
 
       try {
         command.execute(model, view);
       } catch (IllegalArgumentException e) {
-        view.render(e.getMessage() + System.lineSeparator());
+        view.render(e.getMessage()).render(System.lineSeparator());
       }
     }
   }

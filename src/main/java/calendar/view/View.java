@@ -10,5 +10,5 @@ public interface View {
    *
    * @param message String message to be displayed.
    */
-  void render(String message);
+  View render(String message);
 }
