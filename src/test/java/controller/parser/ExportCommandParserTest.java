@@ -5,7 +5,7 @@ import static org.junit.Assert.assertNull;
 
 import calendar.controller.Command;
 import calendar.controller.Parser;
-import calendar.controller.commands.ExportCommand;
+import calendar.controller.commands.CsvExportCommand;
 import calendar.controller.parser.ExportCommandParser;
 import java.io.StringReader;
 import java.util.Scanner;
@@ -37,7 +37,7 @@ public class ExportCommandParserTest {
     Readable input = new StringReader("cal output.csv\n");
     Command command = parser.parse(new Scanner(input));
     assertNotNull(command);
-    if (command instanceof ExportCommand) {
+    if (command instanceof CsvExportCommand) {
       assert true;
     } else {
       assert false;

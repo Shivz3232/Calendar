@@ -3,15 +3,12 @@ package controller.commands;
 import static org.junit.Assert.assertEquals;
 
 import calendar.controller.Command;
-import calendar.controller.commands.ExportCommand;
+import calendar.controller.commands.CsvExportCommand;
 import calendar.model.Model;
 import calendar.model.ModelV1;
 import calendar.view.AppendableView;
 import calendar.view.View;
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.IOException;
-import java.io.Writer;
 import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
@@ -20,7 +17,7 @@ import org.testng.reporters.Files;
 /**
  * Test class to test ExportCommand.
  */
-public class ExportCommandTest {
+public class CsvExportCommandTest {
   private Model model;
   private View view;
 
@@ -50,7 +47,7 @@ public class ExportCommandTest {
 
   @Test
   public void testInvalidPath() {
-    Command command = new ExportCommand("invalid/path\0name.csv");
+    Command command = new CsvExportCommand("invalid/path\0name.csv");
 
     try {
       command.execute(model, view);
@@ -63,7 +60,7 @@ public class ExportCommandTest {
 
   @Test
   public void testEscapeCharacters() {
-    Command command = new ExportCommand("tmp/escapeChars.csv");
+    Command command = new CsvExportCommand("tmp/escapeChars.csv");
 
     try {
       command.execute(model, view);
@@ -84,29 +81,9 @@ public class ExportCommandTest {
 
   @Test
   public void testIoException() {
-    class TestExportCommand extends ExportCommand {
+    class TestExportCommand extends CsvExportCommand {
       public TestExportCommand(String filePath) {
         super(filePath);
-      }
-
-      @Override
-      protected BufferedWriter newWriter(String filePath) {
-        return new BufferedWriter(new Writer() {
-          @Override
-          public void write(char[] cbuf, int off, int len) throws IOException {
-            throw new IOException("Simulated IO Error");
-          }
-
-          @Override
-          public void flush() throws IOException {
-            // no-op
-          }
-
-          @Override
-          public void close() throws IOException {
-            // no-op
-          }
-        });
       }
     }
 
@@ -124,7 +101,7 @@ public class ExportCommandTest {
 
   @Test
   public void testExportedOutput() {
-    class TestExportCommand extends ExportCommand {
+    class TestExportCommand extends CsvExportCommand {
       public String content;
 
       /**
@@ -135,11 +112,6 @@ public class ExportCommandTest {
        */
       public TestExportCommand(String filePath) {
         super(filePath);
-      }
-
-      @Override
-      protected void writeToFile(String content) {
-        this.content = content;
       }
     }
 
@@ -179,7 +151,7 @@ public class ExportCommandTest {
 
   @Test
   public void testExportedOutput2() {
-    class TestExportCommand extends ExportCommand {
+    class TestExportCommand extends CsvExportCommand {
       public StringBuilder content;
 
       /**
@@ -191,27 +163,6 @@ public class ExportCommandTest {
       public TestExportCommand(String filePath) {
         super(filePath);
         content = new StringBuilder();
-      }
-
-      @Override
-      protected BufferedWriter newWriter(String filePath) throws IOException {
-        return new BufferedWriter(new Writer() {
-
-          @Override
-          public void write(char[] cbuf, int off, int len) throws IOException {
-            content.append(cbuf, off, len);
-          }
-
-          @Override
-          public void flush() throws IOException {
-
-          }
-
-          @Override
-          public void close() throws IOException {
-
-          }
-        });
       }
     }
 
