@@ -1,10 +1,12 @@
 package calendar.controller;
 
+import calendar.controller.parser.CopyEventCommandParser;
 import calendar.controller.parser.CreateCommandParser;
 import calendar.controller.parser.EditCommandParser;
 import calendar.controller.parser.ExportCommandParser;
 import calendar.controller.parser.PrintCommandParser;
 import calendar.controller.parser.ShowStatusCommandParser;
+import calendar.controller.parser.UseCommandParser;
 import calendar.model.Model;
 import calendar.view.View;
 import java.util.HashMap;
@@ -33,6 +35,8 @@ public class ControllerV1 implements Controller {
     parsers.put("export", new ExportCommandParser());
     parsers.put("edit", new EditCommandParser());
     parsers.put("show", new ShowStatusCommandParser());
+    parsers.put("use", new UseCommandParser());
+    parsers.put("copy", new CopyEventCommandParser());
   }
 
   /**

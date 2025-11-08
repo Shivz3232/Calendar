@@ -1,0 +1,32 @@
+package calendar.controller.commands;
+
+import calendar.controller.Command;
+import calendar.model.Model;
+import calendar.view.View;
+
+/**
+ * This class represents the command to create a calendar.
+ */
+public class CreateCalendarCommand implements Command {
+  private final String name;
+  private final String area;
+  private final String location;
+
+  /**
+   * The command needs to be initialized with an identifier for the new calendar it's timezone.
+   *
+   * @param name A String name of the calendar.
+   * @param area A String timezone area of the calendar.
+   * @param location A String timezone location of the calendar.
+   */
+  public CreateCalendarCommand(String name, String area, String location) {
+    this.name = name;
+    this.area = area;
+    this.location = location;
+  }
+
+  @Override
+  public void execute(Model model, View view) {
+    // Call to model.
+  }
+}
