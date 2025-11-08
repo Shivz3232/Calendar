@@ -3,9 +3,14 @@ package calendar.model;
 import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.ShowStatus;
 import calendar.model.util.SeriesDatesGenerator;
+import calendar.util.PathObj;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -215,6 +220,58 @@ public class ModelV1 implements Model {
     repository.insertAll(modifiedEvents);
   }
 
+  @Override
+  public void exportToCsv(String filePath) {
+    StringBuilder builder = new StringBuilder();
+
+    builder.append("Subject,Description,Start Date,Start Time,End Date,End Time")
+        .append(System.lineSeparator());
+
+    DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("hh:mm a");
+    for (Event e : allEvents()) {
+      builder.append(
+              String.format("%s,%s,%s,%s,%s,%s", escape(e.subject()), escape(e.description()),
+                  e.startsAt().format(dateFmt), e.startsAt().format(timeFmt),
+                  e.endsAt().format(dateFmt), e.endsAt().format(timeFmt)))
+          .append(System.lineSeparator());
+    }
+
+    writeToFile(filePath, builder.toString());
+  }
+
+  @Override
+  public void exportToIcal(String filePath) {
+    StringBuilder builder = new StringBuilder();
+
+    builder.append("BEGIN:VCALENDAR\n")
+        .append("VERSION:2.0\n")
+        .append("PRODID: Test");
+
+    DateTimeFormatter timestampFmt = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
+    for (Event e : allEvents()) {
+      builder.append("BEGIN:VEVENT\n").append("SUMMARY:").append(escape(e.subject())).append("\n")
+          .append("DTSTAMP:").append(e.startsAt().format(timestampFmt)).append("\n")
+          .append("DTSTART:").append(e.startsAt().format(timestampFmt)).append("\n")
+          .append("DTEND:").append(e.endsAt().format(timestampFmt)).append("\n")
+          .append("END:VEVENT\n");
+    }
+
+    builder.append("END:VCALENDAR");
+
+    writeToFile(filePath, builder.toString());
+  }
+
+  @Override
+  public ShowStatus showStatus(LocalDateTime dateTime) {
+    for (Event event : repository) {
+      if (dateTime.isEqual(event.startsAt()) || dateTime.isAfter(event.startsAt())
+          && dateTime.isBefore(event.endsAt())) {
+        return ShowStatus.BUSY;
+      }
+    }
+    return ShowStatus.AVAILABLE;
+  }
 
   private List<Event> generateEventsWithSeriesDates(UUID seriesId, EventV1.Builder builder,
                                                     List<List<LocalDateTime>> seriesDates) {
@@ -301,14 +358,27 @@ public class ModelV1 implements Model {
     return builder.build();
   }
 
-  @Override
-  public ShowStatus showStatus(LocalDateTime dateTime) {
-    for (Event event : repository) {
-      if (dateTime.isEqual(event.startsAt()) || dateTime.isAfter(event.startsAt())
-          && dateTime.isBefore(event.endsAt())) {
-        return ShowStatus.BUSY;
-      }
+  private String escape(String value) {
+    if (value == null) {
+      return "";
     }
-    return ShowStatus.AVAILABLE;
+
+    if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
+      value = value.replace("\"", "\"\"");
+      return "\"" + value + "\"";
+    }
+    return value;
+  }
+
+  private void writeToFile(String filePath, String content) {
+    try (BufferedWriter writer = newWriter(filePath)) {
+      writer.write(content);
+    } catch (IOException e) {
+      throw new IllegalStateException(e.getMessage());
+    }
+  }
+
+  private BufferedWriter newWriter(String filePath) throws IOException {
+    return Files.newBufferedWriter(PathObj.getPathObj(filePath));
   }
 }

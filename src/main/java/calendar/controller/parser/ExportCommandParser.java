@@ -1,7 +1,8 @@
 package calendar.controller.parser;
 
 import calendar.controller.Command;
-import calendar.controller.commands.ExportCommand;
+import calendar.controller.commands.CsvExportCommand;
+import calendar.controller.commands.IcalExportCommand;
 import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -10,17 +11,20 @@ import java.util.regex.Pattern;
  * This class is responsible to parse the export command input using regular expression.
  */
 public class ExportCommandParser extends AbstractParser {
-  private final Pattern pattern = Pattern.compile("cal (?<filepath>.*)");
+  private final Pattern csvPattern = Pattern.compile("cal (?<filepath>\\w*\\.csv)");
+  private final Pattern icalPattern = Pattern.compile("cal (?<filepath>\\w*\\.ical)");
 
   @Override
   public Command parse(Scanner scanner) {
     String input = scanner.nextLine();
 
-    Matcher matcher = pattern.matcher(input);
-    if (!matcher.find()) {
-      return null;
+    Matcher matcher;
+    if ((matcher = csvPattern.matcher(input)).find()) {
+      return new CsvExportCommand(matcher.group("filepath"));
+    } else if ((matcher = icalPattern.matcher(input)).find()) {
+      return new IcalExportCommand(matcher.group("filepath"));
     }
 
-    return new ExportCommand(matcher.group("filepath"));
+    return null;
   }
 }

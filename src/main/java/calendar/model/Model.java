@@ -24,8 +24,8 @@ public interface Model {
   /**
    * A method to create a series of events that repeat a certain number of times on given weekdays.
    *
-   * @param consumer A consumer that consumes the event builder to build the event to be created.
-   * @param weekdays A HashSet of the weekdays the event should repeat on.
+   * @param consumer   A consumer that consumes the event builder to build the event to be created.
+   * @param weekdays   A HashSet of the weekdays the event should repeat on.
    * @param repetition The integer number of times the event should repeat.
    */
   void createEventSeries(Consumer<EventV1.Builder> consumer, HashSet<DayOfWeek> weekdays,
@@ -34,8 +34,8 @@ public interface Model {
   /**
    * A method to create a series of events that repeat until a given timestamp on given weekdays.
    *
-   * @param consumer A consumer that consumes the event builder to build the event to be created.
-   * @param weekdays A HashSet of the weekdays the event should repeat on.
+   * @param consumer    A consumer that consumes the event builder to build the event to be created.
+   * @param weekdays    A HashSet of the weekdays the event should repeat on.
    * @param repeatUntil The LocalDateTime timestamp until which the event should repeat.
    */
   void createEventSeries(Consumer<EventV1.Builder> consumer, HashSet<DayOfWeek> weekdays,
@@ -59,27 +59,27 @@ public interface Model {
   /**
    * Edit a single event instance.
    *
-   * @param property The property to edit
+   * @param property    The property to edit
    * @param targetEvent The event to find and edit
-   * @param newValue The new value for the property
+   * @param newValue    The new value for the property
    */
   void editEvent(EditProperty property, Event targetEvent, String newValue);
 
   /**
    * Edit this event and all future events in the series.
    *
-   * @param property The property to edit
+   * @param property    The property to edit
    * @param targetEvent The event to find (identifies the series and starting point)
-   * @param newValue The new value for the property
+   * @param newValue    The new value for the property
    */
   void editEventsForward(EditProperty property, Event targetEvent, String newValue);
 
   /**
    * Edit all events in the series.
    *
-   * @param property The property to edit
+   * @param property    The property to edit
    * @param targetEvent The event to find (identifies the series)
-   * @param newValue The new value for the property
+   * @param newValue    The new value for the property
    */
   void editEventSeries(EditProperty property, Event targetEvent, String newValue);
 
@@ -90,4 +90,8 @@ public interface Model {
    * @return Status enum indicating BUSY or AVAILABLE
    */
   ShowStatus showStatus(LocalDateTime dateTime);
+
+  void exportToCsv(String filePath);
+
+  void exportToIcal(String filePath);
 }
