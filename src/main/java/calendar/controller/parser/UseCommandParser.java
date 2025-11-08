@@ -1,0 +1,22 @@
+package calendar.controller.parser;
+
+import calendar.controller.Command;
+import calendar.controller.commands.UseCalendarCommand;
+import java.util.Scanner;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class UseCommandParser extends AbstractParser {
+  private final Pattern pattern = Pattern.compile("calendar --name (?<name>.+)");
+
+  @Override
+  public Command parse(Scanner scanner) {
+    Matcher matcher = pattern.matcher(scanner.nextLine());
+
+    if (!matcher.find()) {
+      return null;
+    }
+
+    return new UseCalendarCommand(matcher.group("name"));
+  }
+}
