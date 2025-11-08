@@ -1,11 +1,25 @@
 package calendar.controller.parser;
 
 import calendar.controller.Command;
+import calendar.controller.commands.CreateCalendarCommand;
 import java.util.Scanner;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public class CreateCalendarParser extends AbstractParser{
+public class CreateCalendarParser extends AbstractParser {
+  private final Pattern pattern =
+      Pattern.compile("--name (?<name>.*) --timezone (?<area>\\w+)/(?<location>\\w+)");
+
   @Override
   public Command parse(Scanner scanner) {
-    return null;
+    String input = scanner.nextLine();
+
+    Matcher matcher = pattern.matcher(input);
+    if (!matcher.find()) {
+      return null;
+    }
+
+    return new CreateCalendarCommand(matcher.group("name"), matcher.group("area"),
+        matcher.group("location"));
   }
 }

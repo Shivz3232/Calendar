@@ -1,7 +1,7 @@
 package calendar.controller.parser;
 
 import calendar.controller.Command;
-import calendar.controller.commands.CreateCommand;
+import calendar.controller.commands.CreateEventCommand;
 import calendar.controller.commands.CreateSeriesUntilCommand;
 import calendar.controller.commands.CreateSeriesWithRepetitionCommand;
 import java.time.DayOfWeek;
@@ -75,7 +75,7 @@ public class CreateEventCommandParser extends AbstractParser {
   private Command buildBaseAllDayCommand(Matcher matcher) {
     LocalDateTime date = LocalDate.parse(matcher.group("on"), dateFormat).atStartOfDay();
 
-    return new CreateCommand(matcher.group("subject"), date.withHour(8), date.withHour(17));
+    return new CreateEventCommand(matcher.group("subject"), date.withHour(8), date.withHour(17));
   }
 
   private Command buildRepeatUntilCommand(Matcher matcher) {
@@ -97,7 +97,7 @@ public class CreateEventCommandParser extends AbstractParser {
   }
 
   private Command buildBaseCommand(Matcher matcher) {
-    return new CreateCommand(matcher.group("subject"),
+    return new CreateEventCommand(matcher.group("subject"),
         LocalDateTime.parse(matcher.group("from"), dateTimeFormat),
         LocalDateTime.parse(matcher.group("to"), dateTimeFormat));
   }

@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 /**
  * This class represents the command used to create a single event by the controller.
  */
-public class CreateCommand implements Command {
+public class CreateEventCommand implements Command {
   private final String subject;
   private final LocalDateTime startsAt;
   private final LocalDateTime endsAt;
@@ -20,7 +20,7 @@ public class CreateCommand implements Command {
    * @param startsAt The start timestamp of the event to be created.
    * @param endsAt The end timestamp of the event to be created.
    */
-  public CreateCommand(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
+  public CreateEventCommand(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
     this.subject = subject;
     this.startsAt = startsAt;
     this.endsAt = endsAt;
