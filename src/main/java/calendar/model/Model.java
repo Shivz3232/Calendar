@@ -19,7 +19,7 @@ public interface Model {
    *
    * @param consumer A consumer that consumes the event builder to build the event to be created.
    */
-  void createEvent(Consumer<EventV1.Builder> consumer);
+  void createEvent(Consumer<EventBuilder> consumer);
 
   /**
    * A method to create a series of events that repeat a certain number of times on given weekdays.
@@ -28,7 +28,7 @@ public interface Model {
    * @param weekdays   A HashSet of the weekdays the event should repeat on.
    * @param repetition The integer number of times the event should repeat.
    */
-  void createEventSeries(Consumer<EventV1.Builder> consumer, HashSet<DayOfWeek> weekdays,
+  void createEventSeries(Consumer<EventBuilder> consumer, HashSet<DayOfWeek> weekdays,
                          int repetition);
 
   /**
@@ -38,7 +38,7 @@ public interface Model {
    * @param weekdays    A HashSet of the weekdays the event should repeat on.
    * @param repeatUntil The LocalDateTime timestamp until which the event should repeat.
    */
-  void createEventSeries(Consumer<EventV1.Builder> consumer, HashSet<DayOfWeek> weekdays,
+  void createEventSeries(Consumer<EventBuilder> consumer, HashSet<DayOfWeek> weekdays,
                          LocalDate repeatUntil);
 
   /**

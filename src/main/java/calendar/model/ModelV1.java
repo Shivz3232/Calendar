@@ -28,7 +28,7 @@ import java.util.function.Predicate;
  * It also allows for iterating over all events.
  */
 public class ModelV1 implements Model {
-  private final Repository repository;
+  protected Repository repository;
 
   /**
    * Initializes the model with an empty in-memory repository.
@@ -38,8 +38,8 @@ public class ModelV1 implements Model {
   }
 
   @Override
-  public void createEvent(Consumer<EventV1.Builder> consumer) {
-    EventV1.Builder builder = new EventV1.Builder();
+  public void createEvent(Consumer<EventBuilder> consumer) {
+    EventBuilder builder = new EventV1.Builder();
     consumer.accept(builder);
     Event event = builder.build();
 
@@ -51,13 +51,13 @@ public class ModelV1 implements Model {
   }
 
   @Override
-  public void createEventSeries(Consumer<EventV1.Builder> consumer, HashSet<DayOfWeek> weekdays,
+  public void createEventSeries(Consumer<EventBuilder> consumer, HashSet<DayOfWeek> weekdays,
                                 int repetition) {
     if (weekdays == null || weekdays.isEmpty()) {
       throw new IllegalArgumentException("Weekdays cannot be null or empty");
     }
 
-    EventV1.Builder eventBuilder = new EventV1.Builder();
+    EventBuilder eventBuilder = new EventV1.Builder();
     consumer.accept(eventBuilder);
     Event baseEvent = eventBuilder.build();
 
@@ -76,7 +76,7 @@ public class ModelV1 implements Model {
   }
 
   @Override
-  public void createEventSeries(Consumer<EventV1.Builder> consumer, HashSet<DayOfWeek> weekdays,
+  public void createEventSeries(Consumer<EventBuilder> consumer, HashSet<DayOfWeek> weekdays,
                                 LocalDate repeatUntil) {
     if (weekdays == null || weekdays.isEmpty()) {
       throw new IllegalArgumentException("Weekdays cannot be null or empty");
@@ -86,7 +86,7 @@ public class ModelV1 implements Model {
       throw new IllegalArgumentException("RepeatUntil cannot be null");
     }
 
-    EventV1.Builder eventBuilder = new EventV1.Builder();
+    EventBuilder eventBuilder = new EventV1.Builder();
     consumer.accept(eventBuilder);
     Event baseEvent = eventBuilder.build();
 
@@ -273,7 +273,7 @@ public class ModelV1 implements Model {
     return ShowStatus.AVAILABLE;
   }
 
-  private List<Event> generateEventsWithSeriesDates(UUID seriesId, EventV1.Builder builder,
+  private List<Event> generateEventsWithSeriesDates(UUID seriesId, EventBuilder builder,
                                                     List<List<LocalDateTime>> seriesDates) {
     List<Event> events = new ArrayList<>();
 
@@ -310,7 +310,7 @@ public class ModelV1 implements Model {
 
   private Event applyPropertyChangeWithSeriesId(Event event, EditProperty property,
                                                 String newValue, UUID seriesId) {
-    EventV1.Builder builder = new EventV1.Builder();
+    EventBuilder builder = new EventV1.Builder();
 
     builder.seriesId(seriesId);
     builder.subject(event.subject());

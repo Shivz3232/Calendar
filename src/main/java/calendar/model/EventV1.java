@@ -115,7 +115,7 @@ public class EventV1 implements Event {
   /**
    * This class helps build a customized version of the event.
    */
-  public static class Builder {
+  public static class Builder implements EventBuilder {
     private UUID seriesId;
     private String subject;
     private String description;
@@ -151,89 +151,59 @@ public class EventV1 implements Event {
       this.status = event.status();
     }
 
-    /**
-     * Set the series of the event to be built.
-     *
-     * @param seriesId UUID of the series the event could belong to.
-     * @return Self.
-     */
+    @Override
     public Builder seriesId(UUID seriesId) {
       this.seriesId = seriesId;
       return this;
     }
 
-    /**
-     * Set the subject of the event to be built.
-     *
-     * @param subject Subject with String type.
-     * @return Self.
-     */
+    @Override
     public Builder subject(String subject) {
       this.subject = subject;
       return this;
     }
 
-    /**
-     * Set the description of the event to be built.
-     *
-     * @param description Description with String type.
-     * @return Self.
-     */
+    @Override
     public Builder description(String description) {
       this.description = description;
       return this;
     }
 
-    /**
-     * Set the start timestamp of the event to be built.
-     *
-     * @param startsAt Start timestamp with LocalDateTime type.
-     * @return Self.
-     */
+    @Override
     public Builder startsAt(LocalDateTime startsAt) {
       this.startsAt = startsAt;
       return this;
     }
 
-    /**
-     * Set the end timestamp of the event to be built.
-     *
-     * @param endsAt End timestamp with LocalDateTime type.
-     * @return Self.
-     */
+    @Override
+    public LocalDateTime startsAt() {
+      return this.startsAt;
+    }
+
+    @Override
     public Builder endsAt(LocalDateTime endsAt) {
       this.endsAt = endsAt;
       return this;
     }
 
-    /**
-     * Set the location of the event to be built.
-     *
-     * @param location location with Location type.
-     * @return Self.
-     */
+    @Override
+    public LocalDateTime endsAt() {
+      return this.endsAt;
+    }
+
+    @Override
     public Builder location(Location location) {
       this.location = location;
       return this;
     }
 
-    /**
-     * Set the status of the event to be built.
-     *
-     * @param status status with ShowStatus type.
-     * @return Self.
-     */
+    @Override
     public Builder status(Status status) {
       this.status = status;
       return this;
     }
 
-
-    /**
-     * A method to construct an EventV1 object using the configured values.
-     *
-     * @return The EventV1 object.
-     */
+    @Override
     public Event build() {
       return new EventV1(this.subject, this.description, this.startsAt, this.endsAt, this.location,
           this.status, this.seriesId == null ? UUID.randomUUID() : this.seriesId);
