@@ -13,6 +13,6 @@ public class UseCalendarCommand implements Command {
 
   @Override
   public void execute(Model model, View view) {
-
+    model.useCalendar(name);
   }
 }

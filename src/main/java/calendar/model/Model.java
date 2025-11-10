@@ -4,9 +4,10 @@ import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.ShowStatus;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.HashSet;
 import java.util.List;
+import java.util.TimeZone;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -50,7 +51,7 @@ public interface Model {
   List<Event> filterEvents(Predicate<Event> predicate);
 
   /**
-   * This method allows to going over all the events.
+   * This method allows to go over all the events.
    *
    * @return An iterable that iterates over all the events.
    */
@@ -89,9 +90,17 @@ public interface Model {
    * @param dateTime The date and time to check
    * @return Status enum indicating BUSY or AVAILABLE
    */
-  ShowStatus showStatus(LocalDateTime dateTime);
+  ShowStatus showStatus(ZonedDateTime dateTime);
 
   void exportToCsv(String filePath);
 
   void exportToIcal(String filePath);
+
+  void useCalendar(String calendarName);
+
+  void createCalendar(String calendarName, TimeZone timeZone);
+
+  void copyEvent(String subject, ZonedDateTime startsAt, String targetCalendarName, ZonedDateTime targetStartsAt);
+
+  void copyEvents(ZonedDateTime startsAt, ZonedDateTime endsAt, String targetCalendarName, LocalDate targetStartsAt);
 }

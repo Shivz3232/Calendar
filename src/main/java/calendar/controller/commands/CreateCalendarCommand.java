@@ -3,6 +3,8 @@ package calendar.controller.commands;
 import calendar.controller.Command;
 import calendar.model.Model;
 import calendar.view.View;
+import java.util.Objects;
+import java.util.TimeZone;
 
 /**
  * This class represents the command to create a calendar.
@@ -27,6 +29,13 @@ public class CreateCalendarCommand implements Command {
 
   @Override
   public void execute(Model model, View view) {
-    // Call to model.
+    String timeZoneStr = area + '/' + location;
+    TimeZone timeZone = TimeZone.getTimeZone(timeZoneStr);
+
+    if (!Objects.equals(timeZone.getID(), timeZoneStr)) {
+      throw new IllegalArgumentException("Invalid time zone");
+    }
+
+    model.createCalendar(name, timeZone);
   }
 }
