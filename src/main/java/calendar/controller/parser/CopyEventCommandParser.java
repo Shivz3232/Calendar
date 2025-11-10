@@ -24,11 +24,11 @@ public class CopyEventCommandParser extends AbstractParser {
     String input = scanner.nextLine();
 
     Matcher matcher;
-    if ((matcher = singleEventPattern.matcher(input)).matches()) {
+    if ((matcher = singleEventPattern.matcher(input)).find()) {
       return buildCopySingleEventCommand(matcher);
-    } else if ((matcher = eventsOnDatePattern.matcher(input)).matches()) {
+    } else if ((matcher = eventsOnDatePattern.matcher(input)).find()) {
       return buildCopyEventsOnDateCommand(matcher);
-    } else if ((matcher = eventsInRangePattern.matcher(input)).matches()) {
+    } else if ((matcher = eventsInRangePattern.matcher(input)).find()) {
       return buildCopyEventsInRangeCommand(matcher);
     }
 
