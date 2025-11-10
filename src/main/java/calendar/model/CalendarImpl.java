@@ -1,6 +1,5 @@
 package calendar.model;
 
-import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -29,12 +28,17 @@ public class CalendarImpl implements Calendar {
 
   @Override
   public void insert(Event event) {
-    repository.insert(event);
+    repository.insert(timeZoneAdjustedEvent(event));
   }
 
   @Override
   public void insertAll(List<Event> events) {
-   repository.insertAll(events);
+    List<Event> timezoneAdjustedEvents = new ArrayList<>();
+    for (Event event : events) {
+      timezoneAdjustedEvents.add(timeZoneAdjustedEvent(event));
+    }
+
+    repository.insertAll(timezoneAdjustedEvents);
   }
 
   @Override
@@ -44,41 +48,20 @@ public class CalendarImpl implements Calendar {
 
   @Override
   public List<Event> filter(Predicate<Event> predicate) {
-    List<Event> filtered = repository.filter(predicate);
-    List<Event> adjusted = new ArrayList<>(filtered.size());
-    for (Event e : filtered) {
-      adjusted.add(timeZoneAdjustedEvent(e));
-    }
-    return adjusted;
+    return repository.filter(predicate);
   }
 
   @Override
   public Iterator<Event> iterator() {
-    Iterator<Event> baseIterator = repository.iterator();
-    return new Iterator<Event>() {
-      @Override
-      public boolean hasNext() {
-        return baseIterator.hasNext();
-      }
-
-      @Override
-      public Event next() {
-        Event original = baseIterator.next();
-        return timeZoneAdjustedEvent(original);
-      }
-    };
+    return repository.iterator();
   }
 
   private Event timeZoneAdjustedEvent(Event event) {
     EventBuilder builder = new EventV1.Builder(event);
 
-    ZonedDateTime z = builder.startsAt().withZoneSameInstant(timeZone.toZoneId());
-    z.withZoneSameInstant(TimeZone.getDefault().toZoneId());
-
     builder.startsAt(
-        Objects.requireNonNull(builder.startsAt()).withZoneSameInstant(timeZone.toZoneId()));
-    builder.endsAt(
-        Objects.requireNonNull(builder.endsAt()).withZoneSameInstant(timeZone.toZoneId()));
+        Objects.requireNonNull(builder.startsAt()).withZoneSameLocal(timeZone.toZoneId()));
+    builder.endsAt(Objects.requireNonNull(builder.endsAt()).withZoneSameLocal(timeZone.toZoneId()));
 
     return builder.build();
   }
