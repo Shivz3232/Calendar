@@ -39,10 +39,10 @@ public class PrintCommand implements Command {
     for (Event event : events) {
       view.render(event.subject())
           .render(" - ")
-          .render(event.startsAt().withZoneSameInstant(TimeZone.getDefault().toZoneId())
+          .render(event.startsAt()
               .toLocalDateTime().toString())
           .render(" - ")
-          .render(event.endsAt().withZoneSameInstant(TimeZone.getDefault().toZoneId())
+          .render(event.endsAt()
               .toLocalDateTime().toString())
           .render("\n");
     }

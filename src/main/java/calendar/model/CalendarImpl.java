@@ -24,36 +24,49 @@ public class CalendarImpl implements Calendar {
 
   @Override
   public boolean exists(Event event) {
-    return repository.exists(timeZoneAdjustedEvent(event));
+    return repository.exists(event);
   }
 
   @Override
   public void insert(Event event) {
-    repository.insert(timeZoneAdjustedEvent(event));
+    repository.insert(event);
   }
 
   @Override
   public void insertAll(List<Event> events) {
-    List<Event> timeZoneAdjustedEvents = new ArrayList<>();
-    for (Event event : events) {
-      timeZoneAdjustedEvents.add(timeZoneAdjustedEvent(event));
-    }
-    repository.insertAll(timeZoneAdjustedEvents);
+   repository.insertAll(events);
   }
 
   @Override
   public void delete(Event event) {
-    repository.delete(timeZoneAdjustedEvent(event));
+    repository.delete(event);
   }
 
   @Override
   public List<Event> filter(Predicate<Event> predicate) {
-    return repository.filter(predicate);
+    List<Event> filtered = repository.filter(predicate);
+    List<Event> adjusted = new ArrayList<>(filtered.size());
+    for (Event e : filtered) {
+      adjusted.add(timeZoneAdjustedEvent(e));
+    }
+    return adjusted;
   }
 
   @Override
   public Iterator<Event> iterator() {
-    return repository.iterator();
+    Iterator<Event> baseIterator = repository.iterator();
+    return new Iterator<Event>() {
+      @Override
+      public boolean hasNext() {
+        return baseIterator.hasNext();
+      }
+
+      @Override
+      public Event next() {
+        Event original = baseIterator.next();
+        return timeZoneAdjustedEvent(original);
+      }
+    };
   }
 
   private Event timeZoneAdjustedEvent(Event event) {
