@@ -8,12 +8,15 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.TimeZone;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -28,13 +31,13 @@ import java.util.function.Predicate;
  * It also allows for iterating over all events.
  */
 public class ModelV1 implements Model {
-  protected Repository repository;
+  private final Calendars calendars;
 
   /**
    * Initializes the model with an empty in-memory repository.
    */
   public ModelV1() {
-    repository = new InMemRepository();
+    calendars = new Calendars();
   }
 
   @Override
@@ -43,11 +46,11 @@ public class ModelV1 implements Model {
     consumer.accept(builder);
     Event event = builder.build();
 
-    if (repository.exists(event)) {
+    if (calendars.exists(event)) {
       throw new IllegalArgumentException("Event already exists");
     }
 
-    repository.insert(event);
+    calendars.insert(event);
   }
 
   @Override
@@ -65,14 +68,14 @@ public class ModelV1 implements Model {
       throw new IllegalArgumentException("Event in a series cannot span more than 24 hours");
     }
 
-    List<List<LocalDateTime>> seriesDates =
+    List<List<ZonedDateTime>> seriesDates =
         SeriesDatesGenerator.generate(baseEvent.startsAt(), baseEvent.endsAt(), weekdays,
             repetition);
 
     List<Event> eventsToBeInserted =
         generateEventsWithSeriesDates(UUID.randomUUID(), eventBuilder, seriesDates);
 
-    repository.insertAll(eventsToBeInserted);
+    calendars.insertAll(eventsToBeInserted);
   }
 
   @Override
@@ -98,24 +101,24 @@ public class ModelV1 implements Model {
       throw new IllegalArgumentException("RepeatUntil has to be after endsAt");
     }
 
-    List<List<LocalDateTime>> seriesDates =
+    List<List<ZonedDateTime>> seriesDates =
         SeriesDatesGenerator.generate(baseEvent.startsAt(), baseEvent.endsAt(), weekdays,
             repeatUntil);
 
     List<Event> eventsToBeInserted =
         generateEventsWithSeriesDates(UUID.randomUUID(), eventBuilder, seriesDates);
 
-    repository.insertAll(eventsToBeInserted);
+    calendars.insertAll(eventsToBeInserted);
   }
 
   @Override
   public List<Event> filterEvents(Predicate<Event> predicate) {
-    return repository.filter(predicate);
+    return calendars.filter(predicate);
   }
 
   @Override
   public Iterable<Event> allEvents() {
-    return repository;
+    return calendars;
   }
 
   @Override
@@ -127,20 +130,20 @@ public class ModelV1 implements Model {
       throw new IllegalArgumentException("Event not found");
     }
 
-    repository.delete(foundEvent);
+    calendars.delete(foundEvent);
 
     UUID newSeriesId = (property == EditProperty.START) ? UUID.randomUUID()
         : foundEvent.seriesId();
     Event modifiedEvent = applyPropertyChangeWithSeriesId(foundEvent, property, newValue,
         newSeriesId);
 
-    if (repository.exists(modifiedEvent)) {
-      repository.insert(foundEvent); // Rollback
+    if (calendars.exists(modifiedEvent)) {
+      calendars.insert(foundEvent); // Rollback
       throw new IllegalArgumentException(
           "Event with same subject, start, and end already exists");
     }
 
-    repository.insert(modifiedEvent);
+    calendars.insert(modifiedEvent);
   }
 
   @Override
@@ -152,7 +155,7 @@ public class ModelV1 implements Model {
     }
 
     UUID seriesId = foundEvent.seriesId();
-    List<Event> seriesEvents = repository.filter(event -> event.seriesId().equals(seriesId));
+    List<Event> seriesEvents = calendars.filter(event -> event.seriesId().equals(seriesId));
 
     List<Event> eventsBefore = new ArrayList<>();
     List<Event> eventsFromTarget = new ArrayList<>();
@@ -166,7 +169,7 @@ public class ModelV1 implements Model {
     }
 
     for (Event event : eventsFromTarget) {
-      repository.delete(event);
+      calendars.delete(event);
     }
 
     UUID newSeriesId = (property == EditProperty.START) ? UUID.randomUUID() : seriesId;
@@ -175,8 +178,8 @@ public class ModelV1 implements Model {
     for (Event event : eventsFromTarget) {
       Event modified = applyPropertyChangeWithSeriesId(event, property, newValue, newSeriesId);
 
-      if (repository.exists(modified)) {
-        repository.insertAll(eventsFromTarget); // Rollback
+      if (calendars.exists(modified)) {
+        calendars.insertAll(eventsFromTarget); // Rollback
         throw new IllegalArgumentException(
             "Edit would create event with same subject, start, and end as existing event");
       }
@@ -184,7 +187,7 @@ public class ModelV1 implements Model {
       modifiedEvents.add(modified);
     }
 
-    repository.insertAll(modifiedEvents);
+    calendars.insertAll(modifiedEvents);
   }
 
   @Override
@@ -196,10 +199,10 @@ public class ModelV1 implements Model {
     }
 
     UUID seriesId = foundEvent.seriesId();
-    List<Event> seriesEvents = repository.filter(event -> event.seriesId().equals(seriesId));
+    List<Event> seriesEvents = calendars.filter(event -> event.seriesId().equals(seriesId));
 
     for (Event event : seriesEvents) {
-      repository.delete(event);
+      calendars.delete(event);
     }
 
     UUID newSeriesId = (property == EditProperty.START) ? UUID.randomUUID() : seriesId;
@@ -208,8 +211,8 @@ public class ModelV1 implements Model {
     for (Event event : seriesEvents) {
       Event modified = applyPropertyChangeWithSeriesId(event, property, newValue, newSeriesId);
 
-      if (repository.exists(modified)) {
-        repository.insertAll(seriesEvents); // Rollback
+      if (calendars.exists(modified)) {
+        calendars.insertAll(seriesEvents); // Rollback
         throw new IllegalArgumentException(
             "Edit would create event with same subject, start, and end as existing event");
       }
@@ -217,7 +220,7 @@ public class ModelV1 implements Model {
       modifiedEvents.add(modified);
     }
 
-    repository.insertAll(modifiedEvents);
+    calendars.insertAll(modifiedEvents);
   }
 
   @Override
@@ -263,8 +266,8 @@ public class ModelV1 implements Model {
   }
 
   @Override
-  public ShowStatus showStatus(LocalDateTime dateTime) {
-    for (Event event : repository) {
+  public ShowStatus showStatus(ZonedDateTime dateTime) {
+    for (Event event : calendars) {
       if (dateTime.isEqual(event.startsAt()) || dateTime.isAfter(event.startsAt())
           && dateTime.isBefore(event.endsAt())) {
         return ShowStatus.BUSY;
@@ -273,14 +276,51 @@ public class ModelV1 implements Model {
     return ShowStatus.AVAILABLE;
   }
 
+  @Override
+  public void useCalendar(String calendarName) {
+    calendars.setActiveCalendar(calendarName);
+  }
+
+  @Override
+  public void createCalendar(String calendarName, TimeZone timeZone) {
+    calendars.createCalendar(calendarName, timeZone);
+  }
+
+  @Override
+  public void copyEvent(String subject, ZonedDateTime startsAt, String targetCalendarName,
+                        ZonedDateTime targetStartsAt) {
+    List<Event> events =
+        calendars.filter(e -> e.subject().equals(subject) && e.startsAt().equals(startsAt));
+
+    if (events.isEmpty()) {
+      throw new IllegalArgumentException("Event not found");
+    }
+
+    Event event = events.get(0);
+
+    Repository targetCalendar = calendars.getCalendar(targetCalendarName);
+
+    EventBuilder builder = new EventV1.Builder(event)
+        .startsAt(targetStartsAt)
+        .endsAt(targetStartsAt.plus(Duration.between(event.startsAt(), event.endsAt())));
+
+    targetCalendar.insert(builder.build());
+  }
+
+  @Override
+  public void copyEvents(ZonedDateTime startsAt, ZonedDateTime endsAt, String targetCalendarName,
+                         LocalDate targetStartsAt) {
+
+  }
+
   private List<Event> generateEventsWithSeriesDates(UUID seriesId, EventBuilder builder,
-                                                    List<List<LocalDateTime>> seriesDates) {
+                                                    List<List<ZonedDateTime>> seriesDates) {
     List<Event> events = new ArrayList<>();
 
-    for (List<LocalDateTime> dateList : seriesDates) {
+    for (List<ZonedDateTime> dateList : seriesDates) {
       Event newEvent =
           builder.seriesId(seriesId).startsAt(dateList.get(0)).endsAt(dateList.get(1)).build();
-      if (repository.exists(newEvent)) {
+      if (calendars.exists(newEvent)) {
         throw new IllegalArgumentException(
             "Series clashes with another event on " + dateList.get(0) + " - " + dateList.get(1));
       }
@@ -290,8 +330,8 @@ public class ModelV1 implements Model {
     return events;
   }
 
-  private Event findEvent(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
-    for (Event event : repository) {
+  private Event findEvent(String subject, ZonedDateTime startsAt, ZonedDateTime endsAt) {
+    for (Event event : calendars) {
       if (event.matches(subject, startsAt, endsAt)) {
         return event;
       }
@@ -299,8 +339,8 @@ public class ModelV1 implements Model {
     return null;
   }
 
-  private Event findEventByStartTime(String subject, LocalDateTime startsAt) {
-    for (Event event : repository) {
+  private Event findEventByStartTime(String subject, ZonedDateTime startsAt) {
+    for (Event event : calendars) {
       if (event.subject().equals(subject) && event.startsAt().equals(startsAt)) {
         return event;
       }
@@ -328,7 +368,7 @@ public class ModelV1 implements Model {
         LocalDateTime newStartDateTime = LocalDateTime.parse(newValue,
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
 
-        LocalDateTime updatedStart = event.startsAt()
+        ZonedDateTime updatedStart = event.startsAt()
             .withHour(newStartDateTime.getHour())
             .withMinute(newStartDateTime.getMinute());
 
@@ -338,7 +378,7 @@ public class ModelV1 implements Model {
         LocalDateTime newEndDateTime = LocalDateTime.parse(newValue,
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
 
-        LocalDateTime updatedEnd = event.endsAt()
+        ZonedDateTime updatedEnd = event.endsAt()
             .withHour(newEndDateTime.getHour())
             .withMinute(newEndDateTime.getMinute());
 
