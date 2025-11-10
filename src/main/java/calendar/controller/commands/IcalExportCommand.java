@@ -14,6 +14,6 @@ public class IcalExportCommand implements Command {
 
   @Override
   public void execute(Model model, View view) {
-    model.exportToCsv(filePath);
+    model.exportToIcal(filePath);
   }
 }
