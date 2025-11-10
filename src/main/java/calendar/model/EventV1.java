@@ -2,6 +2,7 @@ package calendar.model;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -12,8 +13,8 @@ public class EventV1 implements Event {
   private final UUID seriesId;
   private final String subject;
   private final String description;
-  private final LocalDateTime startsAt;
-  private final LocalDateTime endsAt;
+  private final ZonedDateTime startsAt;
+  private final ZonedDateTime endsAt;
   private final Location location;
   private final Status status;
   private final int hashCode;
@@ -23,13 +24,13 @@ public class EventV1 implements Event {
    *
    * @param subject String event subject.
    * @param description String event description.
-   * @param startsAt LocalDateTime of the event start timestamp.
-   * @param endsAt LocalDateTime of the event end timestamp.
+   * @param startsAt ZonedDateTime of the event start timestamp.
+   * @param endsAt ZonedDateTime of the event end timestamp.
    * @param location location of event.
    * @param status status of event.
    * @param seriesId ID of the series this event belongs to.
    */
-  private EventV1(String subject, String description, LocalDateTime startsAt, LocalDateTime endsAt,
+  private EventV1(String subject, String description, ZonedDateTime startsAt, ZonedDateTime endsAt,
                   Location location, Status status, UUID seriesId) {
     this.seriesId = Objects.requireNonNull(seriesId);
     this.subject = Objects.requireNonNull(subject);
@@ -61,12 +62,12 @@ public class EventV1 implements Event {
   }
 
   @Override
-  public LocalDateTime startsAt() {
+  public ZonedDateTime startsAt() {
     return this.startsAt;
   }
 
   @Override
-  public LocalDateTime endsAt() {
+  public ZonedDateTime endsAt() {
     return this.endsAt;
   }
 
@@ -81,7 +82,7 @@ public class EventV1 implements Event {
   }
 
   @Override
-  public boolean matches(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
+  public boolean matches(String subject, ZonedDateTime startsAt, ZonedDateTime endsAt) {
     return this.subject.equals(subject) && this.startsAt.equals(startsAt)
         && this.endsAt.equals(endsAt);
   }
@@ -119,8 +120,8 @@ public class EventV1 implements Event {
     private UUID seriesId;
     private String subject;
     private String description;
-    private LocalDateTime startsAt;
-    private LocalDateTime endsAt;
+    private ZonedDateTime startsAt;
+    private ZonedDateTime endsAt;
     private Location location;
     private Status status;
 
@@ -139,6 +140,7 @@ public class EventV1 implements Event {
 
     /**
      * Initializes the builder with starting values that of another event.
+     * Note: It doesn't copy the series ID.
      *
      * @param event Target event to copy the starting values from.
      */
@@ -170,24 +172,24 @@ public class EventV1 implements Event {
     }
 
     @Override
-    public Builder startsAt(LocalDateTime startsAt) {
+    public Builder startsAt(ZonedDateTime startsAt) {
       this.startsAt = startsAt;
       return this;
     }
 
     @Override
-    public LocalDateTime startsAt() {
+    public ZonedDateTime startsAt() {
       return this.startsAt;
     }
 
     @Override
-    public Builder endsAt(LocalDateTime endsAt) {
+    public Builder endsAt(ZonedDateTime endsAt) {
       this.endsAt = endsAt;
       return this;
     }
 
     @Override
-    public LocalDateTime endsAt() {
+    public ZonedDateTime endsAt() {
       return this.endsAt;
     }
 

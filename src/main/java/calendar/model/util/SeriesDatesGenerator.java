@@ -2,7 +2,7 @@ package calendar.model.util;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -50,7 +50,7 @@ public class SeriesDatesGenerator {
    * @param repetition A positive integer count of the number of times the event must repeat.
    * @return A List of tuples of all the timestamps the event could repeat on.
    */
-  public static List<List<LocalDateTime>> generate(LocalDateTime from, LocalDateTime to,
+  public static List<List<ZonedDateTime>> generate(ZonedDateTime from, ZonedDateTime to,
                                                    HashSet<DayOfWeek> weekdays, int repetition) {
     Objects.requireNonNull(from);
     Objects.requireNonNull(to);
@@ -68,12 +68,12 @@ public class SeriesDatesGenerator {
     int daysToAdvance = from.getDayOfWeek().equals(closestFutureDayOfWeek) ? 0 :
         getDaysToAdvance(from.getDayOfWeek(), closestFutureDayOfWeek);
 
-    List<List<LocalDateTime>> result = new ArrayList<>();
+    List<List<ZonedDateTime>> result = new ArrayList<>();
 
     int marker;
     int count;
-    LocalDateTime startsAt;
-    LocalDateTime endsAt;
+    ZonedDateTime startsAt;
+    ZonedDateTime endsAt;
 
     for (marker = sortedWeekDays.indexOf(closestFutureDayOfWeek), count = 0, startsAt =
         from.plusDays(daysToAdvance), endsAt = to.plusDays(daysToAdvance); count < repetition;
@@ -101,7 +101,7 @@ public class SeriesDatesGenerator {
    * @param repeatUntil A LocalDateTime timestamp until which the event could repeat.
    * @return A List of tuples of all the timestamps the event could repeat on.
    */
-  public static List<List<LocalDateTime>> generate(LocalDateTime from, LocalDateTime to,
+  public static List<List<ZonedDateTime>> generate(ZonedDateTime from, ZonedDateTime to,
                                                    HashSet<DayOfWeek> weekdays,
                                                    LocalDate repeatUntil) {
     Objects.requireNonNull(from);
@@ -121,11 +121,11 @@ public class SeriesDatesGenerator {
     int daysToAdvance = from.getDayOfWeek().equals(closestFutureDayOfWeek) ? 0 :
         getDaysToAdvance(from.getDayOfWeek(), closestFutureDayOfWeek);
 
-    List<List<LocalDateTime>> result = new ArrayList<>();
+    List<List<ZonedDateTime>> result = new ArrayList<>();
 
     int marker;
-    LocalDateTime startsAt;
-    LocalDateTime endsAt;
+    ZonedDateTime startsAt;
+    ZonedDateTime endsAt;
 
     for (marker = sortedWeekDays.indexOf(closestFutureDayOfWeek), startsAt =
         from.plusDays(daysToAdvance), endsAt = to.plusDays(daysToAdvance);

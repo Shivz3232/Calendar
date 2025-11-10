@@ -4,14 +4,17 @@ import calendar.controller.Command;
 import calendar.model.Model;
 import calendar.view.View;
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
+import java.util.Objects;
+import java.util.TimeZone;
 
 /**
  * This class represents the command used to create a single event by the controller.
  */
 public class CreateEventCommand implements Command {
   private final String subject;
-  private final LocalDateTime startsAt;
-  private final LocalDateTime endsAt;
+  private final ZonedDateTime startsAt;
+  private final ZonedDateTime endsAt;
 
   /**
    * Event subject, start timestamp and end timestamp are required to initialize this command.
@@ -22,8 +25,8 @@ public class CreateEventCommand implements Command {
    */
   public CreateEventCommand(String subject, LocalDateTime startsAt, LocalDateTime endsAt) {
     this.subject = subject;
-    this.startsAt = startsAt;
-    this.endsAt = endsAt;
+    this.startsAt = Objects.requireNonNull(startsAt).atZone(TimeZone.getDefault().toZoneId());
+    this.endsAt = Objects.requireNonNull(endsAt).atZone(TimeZone.getDefault().toZoneId());
   }
 
   @Override

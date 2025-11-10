@@ -9,7 +9,9 @@ import calendar.model.Event;
 import calendar.model.EventV1;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Objects;
 import java.util.Scanner;
+import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -56,8 +58,8 @@ public class EditCommandParser implements Parser {
 
     EventV1.Builder builder = new EventV1.Builder();
     builder.subject(subject);
-    builder.startsAt(startsAt);
-    builder.endsAt(endsAt);
+    builder.startsAt(startsAt.atZone(TimeZone.getDefault().toZoneId()));
+    builder.endsAt(endsAt.atZone(TimeZone.getDefault().toZoneId()));
     Event targetEvent = builder.build();
 
     EditProperty property = parseProperty(matcher.group("property"));
@@ -72,8 +74,8 @@ public class EditCommandParser implements Parser {
 
     EventV1.Builder builder = new EventV1.Builder();
     builder.subject(subject);
-    builder.startsAt(startsAt);
-    builder.endsAt(startsAt.plusHours(1));
+    builder.startsAt(startsAt.atZone(TimeZone.getDefault().toZoneId()));
+    builder.endsAt(startsAt.plusHours(1).atZone(TimeZone.getDefault().toZoneId()));
     Event targetEvent = builder.build();
 
     String newValue = matcher.group("newValue").trim();

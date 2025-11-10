@@ -1,6 +1,6 @@
 package calendar.model;
 
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 /**
@@ -33,14 +33,14 @@ public interface Event {
    *
    * @return A LocalDateTime start timestamp.
    */
-  LocalDateTime startsAt();
+  ZonedDateTime startsAt();
 
   /**
    * A method returning the end timestamp of the event.
    *
    * @return A LocalDateTime end timestamp.
    */
-  LocalDateTime endsAt();
+  ZonedDateTime endsAt();
 
   /**
    * A method returning the location of the event.
@@ -66,5 +66,5 @@ public interface Event {
    * @param endsAt The LocalDateTime timestamp to be matched against the event end timestamp.
    * @return True if matches perfectly, false otherwise.
    */
-  boolean matches(String subject, LocalDateTime startsAt, LocalDateTime endsAt);
+  boolean matches(String subject, ZonedDateTime startsAt, ZonedDateTime endsAt);
 }

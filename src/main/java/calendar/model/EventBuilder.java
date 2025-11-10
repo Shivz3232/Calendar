@@ -1,6 +1,6 @@
 package calendar.model;
 
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 public interface EventBuilder {
@@ -34,8 +34,8 @@ public interface EventBuilder {
    * @param startsAt Start timestamp with LocalDateTime type.
    * @return Self.
    */
-  public EventBuilder startsAt(LocalDateTime startsAt);
-  public LocalDateTime startsAt();
+  public EventBuilder startsAt(ZonedDateTime startsAt);
+  public ZonedDateTime startsAt();
 
   /**
    * Set the end timestamp of the event to be built.
@@ -43,13 +43,13 @@ public interface EventBuilder {
    * @param endsAt End timestamp with LocalDateTime type.
    * @return Self.
    */
-  public EventBuilder endsAt(LocalDateTime endsAt);
-  public LocalDateTime endsAt();
+  public EventBuilder endsAt(ZonedDateTime endsAt);
+  public ZonedDateTime endsAt();
 
   /**
    * Set the end timestamp of the event to be built.
    *
-   * @param endsAt End timestamp with LocalDateTime type.
+   * @param location Location of the event.
    * @return Self.
    */
   public EventBuilder location(Location location);

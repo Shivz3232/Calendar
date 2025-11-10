@@ -6,7 +6,10 @@ import calendar.view.View;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.HashSet;
+import java.util.Objects;
+import java.util.TimeZone;
 
 /**
  * This class represents the command used to create event series that repeats until a given
@@ -14,8 +17,8 @@ import java.util.HashSet;
  */
 public class CreateSeriesUntilCommand implements Command {
   private final String subject;
-  private final LocalDateTime startsAt;
-  private final LocalDateTime endsAt;
+  private final ZonedDateTime startsAt;
+  private final ZonedDateTime endsAt;
   private final HashSet<DayOfWeek> weekdays;
   private final LocalDate repeatUntil;
 
@@ -32,8 +35,8 @@ public class CreateSeriesUntilCommand implements Command {
   public CreateSeriesUntilCommand(String subject, LocalDateTime startsAt, LocalDateTime endsAt,
                                   HashSet<DayOfWeek> weekdays, LocalDate repeatUntil) {
     this.subject = subject;
-    this.startsAt = startsAt;
-    this.endsAt = endsAt;
+    this.startsAt = Objects.requireNonNull(startsAt).atZone(TimeZone.getDefault().toZoneId());
+    this.endsAt = Objects.requireNonNull(endsAt).atZone(TimeZone.getDefault().toZoneId());
     this.weekdays = weekdays;
     this.repeatUntil = repeatUntil;
   }
