@@ -83,8 +83,8 @@ public class EventV1 implements Event {
 
   @Override
   public boolean matches(String subject, ZonedDateTime startsAt, ZonedDateTime endsAt) {
-    return this.subject.equals(subject) && this.startsAt.equals(startsAt)
-        && this.endsAt.equals(endsAt);
+    return this.subject.equals(subject) && this.startsAt.isEqual(startsAt)
+        && this.endsAt.isEqual(endsAt);
   }
 
   @Override
@@ -110,7 +110,7 @@ public class EventV1 implements Event {
   }
 
   private int computeHashCode() {
-    return Objects.hash(this.startsAt.toLocalDate().atStartOfDay(ZoneId.systemDefault()));
+    return Objects.hash(this.startsAt.toLocalDate().atStartOfDay(this.startsAt.getZone()));
   }
 
   /**
