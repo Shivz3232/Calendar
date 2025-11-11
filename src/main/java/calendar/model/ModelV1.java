@@ -289,8 +289,12 @@ public class ModelV1 implements Model {
   @Override
   public void copyEvent(String subject, ZonedDateTime startsAt, String targetCalendarName,
                         ZonedDateTime targetStartsAt) {
+    ZonedDateTime zoneAdjustedStartsAt =
+        startsAt.withZoneSameLocal(calendars.activeCalendar().getTimeZone().toZoneId());
+
     List<Event> events =
-        calendars.filter(e -> e.subject().equals(subject) && e.startsAt().equals(startsAt));
+        calendars.filter(
+            e -> e.subject().equals(subject) && e.startsAt().isEqual(zoneAdjustedStartsAt));
 
     if (events.isEmpty()) {
       throw new IllegalArgumentException("Event not found");
@@ -300,9 +304,14 @@ public class ModelV1 implements Model {
 
     Repository targetCalendar = calendars.getCalendar(targetCalendarName);
 
+    ZonedDateTime zoneAdjustedTargetStartsAt =
+        targetStartsAt.withZoneSameLocal(
+            calendars.getCalendar(targetCalendarName).getTimeZone().toZoneId());
+
     EventBuilder builder = new EventV1.Builder(event)
-        .startsAt(targetStartsAt)
-        .endsAt(targetStartsAt.plus(Duration.between(event.startsAt(), event.endsAt())));
+        .startsAt(zoneAdjustedTargetStartsAt)
+        .endsAt(
+            zoneAdjustedTargetStartsAt.plus(Duration.between(event.startsAt(), event.endsAt())));
 
     targetCalendar.insert(builder.build());
   }
