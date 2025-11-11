@@ -14,23 +14,23 @@ import java.util.regex.Pattern;
 
 public class CreateEventCommandParser extends AbstractParser {
   private final Pattern basePattern = Pattern.compile(
-      "(?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
+      " (?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
           + " to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
   private final Pattern repetitionPattern = Pattern.compile(
-      "(?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
+      " (?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
           + " to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})" + " repeats (?<weekdays>[UMTWRFS]{1,7})"
           + " for (?<repetition>\\d+) times");
   private final Pattern repeatUntilPattern = Pattern.compile(
-      "(?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
+      " (?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
           + " to (?<to>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})" + " repeats (?<weekdays>[UMTWRFS]{1,7})"
           + " until (?<repeatUntil>\\d{4}-\\d{2}-\\d{2})");
   private final Pattern baseAllDayPattern =
-      Pattern.compile("(?<subject>.*)" + " on (?<on>\\d{4}-\\d{2}-\\d{2})");
+      Pattern.compile(" (?<subject>.*)" + " on (?<on>\\d{4}-\\d{2}-\\d{2})");
   private final Pattern allDayRepetitionPattern = Pattern.compile(
-      "(?<subject>.*)" + " on (?<on>\\d{4}-\\d{2}-\\d{2})"
+      " (?<subject>.*)" + " on (?<on>\\d{4}-\\d{2}-\\d{2})"
           + " repeats (?<weekdays>[UMTWRFS]{1,7})" + " for (?<repetition>\\d+) times");
   private final Pattern allDayRepeatUntilPattern = Pattern.compile(
-      "\"(?<subject>.*)\"" + " on (?<on>\\d{4}-\\d{2}-\\d{2})"
+      " \"(?<subject>.*)\"" + " on (?<on>\\d{4}-\\d{2}-\\d{2})"
           + " repeats (?<weekdays>[UMTWRFS]{1,7})" + " until (?<repeatUntil>\\d{4}-\\d{2}-\\d{2})");
 
   @Override
