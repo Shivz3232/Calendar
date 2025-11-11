@@ -1,8 +1,10 @@
 package calendar.model;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -13,6 +15,7 @@ public class EventV1 implements Event {
   private final UUID seriesId;
   private final String subject;
   private final String description;
+  private final HashSet<DayOfWeek> weekdays;
   private final ZonedDateTime startsAt;
   private final ZonedDateTime endsAt;
   private final Location location;
@@ -31,7 +34,7 @@ public class EventV1 implements Event {
    * @param seriesId ID of the series this event belongs to.
    */
   private EventV1(String subject, String description, ZonedDateTime startsAt, ZonedDateTime endsAt,
-                  Location location, Status status, UUID seriesId) {
+                  Location location, Status status, UUID seriesId, HashSet<DayOfWeek> weekdays) {
     this.seriesId = Objects.requireNonNull(seriesId);
     this.subject = Objects.requireNonNull(subject);
     this.description = description;
@@ -40,6 +43,7 @@ public class EventV1 implements Event {
     this.location = location;
     this.status = status;
     this.hashCode = computeHashCode();
+    this.weekdays = Objects.requireNonNull(weekdays);
 
     if (endsAt.isBefore(startsAt)) {
       throw new IllegalArgumentException("end date must be before start date");
@@ -82,6 +86,11 @@ public class EventV1 implements Event {
   }
 
   @Override
+  public HashSet<DayOfWeek> weekdays() {
+    return this.weekdays;
+  }
+
+  @Override
   public boolean matches(String subject, ZonedDateTime startsAt, ZonedDateTime endsAt) {
     return this.subject.equals(subject) && this.startsAt.isEqual(startsAt)
         && this.endsAt.isEqual(endsAt);
@@ -120,6 +129,7 @@ public class EventV1 implements Event {
     private UUID seriesId;
     private String subject;
     private String description;
+    private HashSet<DayOfWeek> weekdays;
     private ZonedDateTime startsAt;
     private ZonedDateTime endsAt;
     private Location location;
@@ -136,6 +146,7 @@ public class EventV1 implements Event {
       this.endsAt = null;
       this.location = null;
       this.status = null;
+      this.weekdays = new HashSet<>();
     }
 
     /**
@@ -151,6 +162,7 @@ public class EventV1 implements Event {
       this.endsAt = event.endsAt();
       this.location = event.location();
       this.status = event.status();
+      this.weekdays = event.weekdays();
     }
 
     @Override
@@ -206,9 +218,15 @@ public class EventV1 implements Event {
     }
 
     @Override
+    public Builder weekdays(HashSet<DayOfWeek> weekdays) {
+      this.weekdays = weekdays;
+      return this;
+    }
+
+    @Override
     public Event build() {
       return new EventV1(this.subject, this.description, this.startsAt, this.endsAt, this.location,
-          this.status, this.seriesId == null ? UUID.randomUUID() : this.seriesId);
+          this.status, this.seriesId == null ? UUID.randomUUID() : this.seriesId, this.weekdays);
     }
   }
 }

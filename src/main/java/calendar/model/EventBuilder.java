@@ -1,6 +1,8 @@
 package calendar.model;
 
+import java.time.DayOfWeek;
 import java.time.ZonedDateTime;
+import java.util.HashSet;
 import java.util.UUID;
 
 public interface EventBuilder {
@@ -61,6 +63,8 @@ public interface EventBuilder {
    * @return Self.
    */
   public EventBuilder status(Status status);
+
+  public EventBuilder weekdays(HashSet<DayOfWeek> weekdays);
 
   /**
    * A method to construct an EventV1 object using the configured values.

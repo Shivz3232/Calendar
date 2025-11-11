@@ -60,7 +60,7 @@ public class ModelV1 implements Model {
       throw new IllegalArgumentException("Weekdays cannot be null or empty");
     }
 
-    EventBuilder eventBuilder = new EventV1.Builder();
+    EventBuilder eventBuilder = new EventV1.Builder().weekdays(weekdays);
     consumer.accept(eventBuilder);
     Event baseEvent = eventBuilder.build();
 
@@ -89,7 +89,7 @@ public class ModelV1 implements Model {
       throw new IllegalArgumentException("RepeatUntil cannot be null");
     }
 
-    EventBuilder eventBuilder = new EventV1.Builder();
+    EventBuilder eventBuilder = new EventV1.Builder().weekdays(weekdays);
     consumer.accept(eventBuilder);
     Event baseEvent = eventBuilder.build();
 
@@ -369,15 +369,7 @@ public class ModelV1 implements Model {
 
   private Event applyPropertyChangeWithSeriesId(Event event, EditProperty property,
                                                 String newValue, UUID seriesId) {
-    EventBuilder builder = new EventV1.Builder();
-
-    builder.seriesId(seriesId);
-    builder.subject(event.subject());
-    builder.description(event.description());
-    builder.startsAt(event.startsAt());
-    builder.endsAt(event.endsAt());
-    builder.location(event.location());
-    builder.status(event.status());
+    EventBuilder builder = new EventV1.Builder(event).seriesId(seriesId);
 
     switch (property) {
       case SUBJECT:
