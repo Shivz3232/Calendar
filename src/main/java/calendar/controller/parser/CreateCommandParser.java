@@ -17,7 +17,7 @@ public class CreateCommandParser extends AbstractParser {
 
     subParsers = new HashMap<>();
     subParsers.put("event", new CreateEventCommandParser());
-    subParsers.put("calendar", new CreateCalendarParser());
+    subParsers.put("calendar", new CreateCalendarCommandParser());
   }
 
   @Override
