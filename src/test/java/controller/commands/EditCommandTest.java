@@ -6,7 +6,7 @@ import static org.junit.Assert.fail;
 
 import calendar.controller.Command;
 import calendar.controller.Parser;
-import calendar.controller.commands.EditCommand;
+import calendar.controller.commands.EditEventCommand;
 import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.EditScope;
 import calendar.controller.parser.EditEventCommandParser;
@@ -65,7 +65,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.SUBJECT,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.SUBJECT,
         targetEvent, "Important Meeting");
     command.execute(model, view);
 
@@ -89,7 +89,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.START,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.START,
         targetEvent, "2025-05-05T10:30");
     command.execute(model, view);
 
@@ -113,7 +113,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.END,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.END,
         targetEvent, "2025-05-05T11:30");
     command.execute(model, view);
 
@@ -139,7 +139,7 @@ public class EditCommandTest {
         .description("Description");
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.DESCRIPTION,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.DESCRIPTION,
         targetEvent, "New Description");
     command.execute(model, view);
 
@@ -167,7 +167,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
+    Command command = new EditEventCommand(EditScope.FORWARD, EditProperty.SUBJECT,
         targetEvent, "Second");
     command.execute(model, view);
 
@@ -198,7 +198,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,
+    Command command = new EditEventCommand(EditScope.SERIES, EditProperty.SUBJECT,
         targetEvent, "Updated");
     command.execute(model, view);
 
@@ -225,7 +225,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.FORWARD, EditProperty.START,
+    Command command = new EditEventCommand(EditScope.FORWARD, EditProperty.START,
         targetEvent, "2025-05-12T10:30");
     command.execute(model, view);
 
@@ -252,7 +252,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.SUBJECT,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.SUBJECT,
         targetEvent, "New");
 
     try {
@@ -283,7 +283,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.SUBJECT,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.SUBJECT,
         targetEvent, "Event1");
 
     command.execute(model, view);
@@ -294,7 +294,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
     targetEvent = targetBuilder.build();
 
-    Command command2 = new EditCommand(EditScope.SINGLE, EditProperty.START,
+    Command command2 = new EditEventCommand(EditScope.SINGLE, EditProperty.START,
         targetEvent, "2025-05-05T10:00");
 
     command2.execute(model, view);
@@ -305,7 +305,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
     targetEvent = targetBuilder.build();
 
-    Command command3 = new EditCommand(EditScope.SINGLE, EditProperty.END,
+    Command command3 = new EditEventCommand(EditScope.SINGLE, EditProperty.END,
         targetEvent, "2025-05-05T11:00");
 
     try {
@@ -340,7 +340,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command1 = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
+    Command command1 = new EditEventCommand(EditScope.FORWARD, EditProperty.SUBJECT,
         targetEvent, "Conflict");
     command1.execute(model, view);
 
@@ -350,7 +350,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     targetEvent = targetBuilder.build();
 
-    Command command2 = new EditCommand(EditScope.FORWARD, EditProperty.END,
+    Command command2 = new EditEventCommand(EditScope.FORWARD, EditProperty.END,
         targetEvent, "2025-05-12T15:00");
     command2.execute(model, view);
 
@@ -360,7 +360,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-12T15:00"));
     targetEvent = targetBuilder.build();
 
-    Command command3 = new EditCommand(EditScope.FORWARD, EditProperty.START,
+    Command command3 = new EditEventCommand(EditScope.FORWARD, EditProperty.START,
         targetEvent, "2025-05-12T14:00");
 
     try {
@@ -396,7 +396,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
+    Command command = new EditEventCommand(EditScope.FORWARD, EditProperty.SUBJECT,
         targetEvent, "Series2");
 
     try {
@@ -432,7 +432,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command1 = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,
+    Command command1 = new EditEventCommand(EditScope.SERIES, EditProperty.SUBJECT,
         targetEvent, "Conflict");
     command1.execute(model, view);
 
@@ -442,7 +442,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     targetEvent = targetBuilder.build();
 
-    Command command2 = new EditCommand(EditScope.SERIES, EditProperty.END,
+    Command command2 = new EditEventCommand(EditScope.SERIES, EditProperty.END,
         targetEvent, "2025-05-05T15:00");
     command2.execute(model, view);
 
@@ -452,7 +452,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
     targetEvent = targetBuilder.build();
 
-    Command command3 = new EditCommand(EditScope.SERIES, EditProperty.START,
+    Command command3 = new EditEventCommand(EditScope.SERIES, EditProperty.START,
         targetEvent, "2025-05-05T14:00");
 
     try {
@@ -488,7 +488,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,
+    Command command = new EditEventCommand(EditScope.SERIES, EditProperty.SUBJECT,
         targetEvent, "Series2");
 
     try {
@@ -523,7 +523,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command1 = new EditCommand(EditScope.SERIES, EditProperty.END,
+    Command command1 = new EditEventCommand(EditScope.SERIES, EditProperty.END,
         targetEvent, "2025-05-05T15:00");
     command1.execute(model, view);
 
@@ -533,7 +533,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
     targetEvent = targetBuilder.build();
 
-    Command command2 = new EditCommand(EditScope.SERIES, EditProperty.START,
+    Command command2 = new EditEventCommand(EditScope.SERIES, EditProperty.START,
         targetEvent, "2025-05-05T14:00");
 
     try {
@@ -559,7 +559,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.LOCATION,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.LOCATION,
         targetEvent, "online");
     command.execute(model, view);
 
@@ -584,7 +584,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.LOCATION,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.LOCATION,
         targetEvent, "physical");
     command.execute(model, view);
 
@@ -608,7 +608,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.STATUS,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.STATUS,
         targetEvent, "private");
     command.execute(model, view);
 
@@ -633,7 +633,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.STATUS,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.STATUS,
         targetEvent, "public");
     command.execute(model, view);
 
@@ -662,7 +662,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.FORWARD, EditProperty.LOCATION,
+    Command command = new EditEventCommand(EditScope.FORWARD, EditProperty.LOCATION,
         targetEvent, "online");
     command.execute(model, view);
 
@@ -694,7 +694,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SERIES, EditProperty.STATUS,
+    Command command = new EditEventCommand(EditScope.SERIES, EditProperty.STATUS,
         targetEvent, "private");
     command.execute(model, view);
 
@@ -717,7 +717,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.LOCATION,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.LOCATION,
         targetEvent, "invalid");
 
     try {
@@ -742,7 +742,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SINGLE, EditProperty.STATUS,
+    Command command = new EditEventCommand(EditScope.SINGLE, EditProperty.STATUS,
         targetEvent, "invalid");
 
     try {
@@ -774,7 +774,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SERIES, EditProperty.LOCATION,
+    Command command = new EditEventCommand(EditScope.SERIES, EditProperty.LOCATION,
         targetEvent, "online");
     command.execute(model, view);
 
@@ -814,7 +814,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
+    Command command = new EditEventCommand(EditScope.FORWARD, EditProperty.SUBJECT,
         targetEvent, "New");
 
     try {
@@ -833,7 +833,7 @@ public class EditCommandTest {
         .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
-    Command command = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,
+    Command command = new EditEventCommand(EditScope.SERIES, EditProperty.SUBJECT,
         targetEvent, "New");
 
     try {

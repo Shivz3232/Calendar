@@ -2,7 +2,7 @@ package calendar.controller.parser;
 
 import calendar.controller.Command;
 import calendar.controller.Parser;
-import calendar.controller.commands.EditCommand;
+import calendar.controller.commands.EditEventCommand;
 import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.EditScope;
 import calendar.model.Event;
@@ -64,7 +64,7 @@ public class EditEventCommandParser implements Parser {
     EditProperty property = parseProperty(matcher.group("property"));
     String newValue = matcher.group("newValue").trim();
 
-    return new EditCommand(scope, property, targetEvent, newValue);
+    return new EditEventCommand(scope, property, targetEvent, newValue);
   }
 
   private Command buildEditCommandWithoutEndTime(Matcher matcher, EditScope scope) {
@@ -80,7 +80,7 @@ public class EditEventCommandParser implements Parser {
     String newValue = matcher.group("newValue").trim();
     EditProperty property = parseProperty(matcher.group("property"));
 
-    return new EditCommand(scope, property, targetEvent, newValue);
+    return new EditEventCommand(scope, property, targetEvent, newValue);
   }
 
   private EditProperty parseProperty(String propertyStr) {
