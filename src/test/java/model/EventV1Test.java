@@ -9,7 +9,9 @@ import calendar.model.Event;
 import calendar.model.EventV1;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Objects;
+import java.util.TimeZone;
 import java.util.UUID;
 import org.junit.Test;
 
@@ -21,8 +23,10 @@ public class EventV1Test {
   public void testEndsAtBeforeStartsAt() {
     try {
       new EventV1.Builder().subject("subject")
-          .startsAt(LocalDateTime.parse("2018-01-01T00:00:00"))
-          .endsAt(LocalDateTime.parse("2017-02-01T00:00:00"))
+          .startsAt(
+              LocalDateTime.parse("2018-01-01T00:00:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(
+              LocalDateTime.parse("2017-02-01T00:00:00").atZone(TimeZone.getDefault().toZoneId()))
           .build();
 
       assert false;
@@ -34,8 +38,8 @@ public class EventV1Test {
   @Test
   public void testEqualsSelf() {
     Event event = new EventV1.Builder().subject("subject")
-        .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
-        .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
+        .startsAt(LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
+        .endsAt(LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
         .build();
 
     assert event.equals(event);
@@ -44,8 +48,8 @@ public class EventV1Test {
   @Test
   public void testEqualsNull() {
     Event event = new EventV1.Builder().subject("subject")
-        .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
-        .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
+        .startsAt(LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
+        .endsAt(LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
         .build();
 
     assert !event.equals(null);
@@ -54,8 +58,8 @@ public class EventV1Test {
   @Test
   public void testEqualsWithOtherType() {
     Event event = new EventV1.Builder().subject("subject")
-        .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
-        .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
+        .startsAt(LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
+        .endsAt(LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
         .build();
 
     assert !event.equals("");
@@ -63,8 +67,10 @@ public class EventV1Test {
 
   @Test
   public void returnsTrueWhenAllMatch() {
-    LocalDateTime start = LocalDateTime.parse("2018-01-01T00:00");
-    LocalDateTime end = LocalDateTime.parse("2018-01-01T01:00");
+    ZonedDateTime start =
+        LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId());
+    ZonedDateTime end =
+        LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId());
 
     Event event = new EventV1.Builder().subject("Meeting")
         .startsAt(start)
@@ -76,8 +82,10 @@ public class EventV1Test {
 
   @Test
   public void returnsFalseWhenSubjectDoesNotMatch() {
-    LocalDateTime start = LocalDateTime.parse("2018-01-01T00:00");
-    LocalDateTime end = LocalDateTime.parse("2018-01-01T01:00");
+    ZonedDateTime start =
+        LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId());
+    ZonedDateTime end =
+        LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId());
 
     Event event = new EventV1.Builder().subject("Meeting")
         .startsAt(start)
@@ -89,29 +97,33 @@ public class EventV1Test {
 
   @Test
   public void returnsFalseWhenStartDoesNotMatch() {
-    LocalDateTime start = LocalDateTime.parse("2018-01-01T00:00");
-    LocalDateTime end = LocalDateTime.parse("2018-01-01T01:00");
+    ZonedDateTime start =
+        LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId());
+    ZonedDateTime end =
+        LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId());
 
     Event event = new EventV1.Builder().subject("Meeting")
         .startsAt(start)
         .endsAt(end)
         .build();
 
-    LocalDateTime differentStart = start.plusHours(1);
+    ZonedDateTime differentStart = start.plusHours(1);
     assertFalse(event.matches("Meeting", differentStart, end));
   }
 
   @Test
   public void returnsFalseWhenEndDoesNotMatch() {
-    LocalDateTime start = LocalDateTime.parse("2018-01-01T00:00");
-    LocalDateTime end = LocalDateTime.parse("2018-01-01T01:00");
+    ZonedDateTime start =
+        LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId());
+    ZonedDateTime end =
+        LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId());
 
     Event event = new EventV1.Builder().subject("Meeting")
         .startsAt(start)
         .endsAt(end)
         .build();
 
-    LocalDateTime differentEnd = end.plusHours(1);
+    ZonedDateTime differentEnd = end.plusHours(1);
     assertFalse(event.matches("Meeting", start, differentEnd));
   }
 
@@ -119,8 +131,8 @@ public class EventV1Test {
   public void testCopyEvent() {
     Event event = new EventV1.Builder().subject("subject")
         .description("description")
-        .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
-        .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
+        .startsAt(LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
+        .endsAt(LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
         .build();
 
     EventV1.Builder builder = new EventV1.Builder(event);
@@ -140,15 +152,16 @@ public class EventV1Test {
 
   @Test
   public void testHashCode() {
-    LocalDateTime date = LocalDateTime.parse("2018-01-01T00:00");
+    ZonedDateTime date =
+        LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId());
 
     Event event = new EventV1.Builder().subject("subject")
         .description("description")
         .startsAt(date)
-        .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
+        .endsAt(LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
         .build();
 
     assertEquals(event.hashCode(), Objects.hash(date.toLocalDate()
-                                          .atStartOfDay(ZoneId.systemDefault())));
+        .atStartOfDay(ZoneId.systemDefault())));
   }
 }

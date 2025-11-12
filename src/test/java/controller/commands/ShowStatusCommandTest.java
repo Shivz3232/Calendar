@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -34,10 +35,12 @@ public class ShowStatusCommandTest {
     output = new TestAppendable();
     view = new AppendableView(output);
 
+    model.createCalendar("test", TimeZone.getTimeZone("America/New_York"));
+    model.useCalendar("test");
     model.createEvent(builder -> {
-      builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+      builder.subject("Meeting").startsAt(
+              LocalDateTime.parse("2025-05-05T10:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2025-05-05T11:00").atZone(TimeZone.getDefault().toZoneId()));
     });
   }
 
@@ -95,8 +98,9 @@ public class ShowStatusCommandTest {
   public void testBusyWithMultipleEvents() {
     model.createEvent(builder -> {
       builder.subject("Lunch")
-          .startsAt(LocalDateTime.parse("2025-05-05T12:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T13:00"));
+          .startsAt(LocalDateTime.parse("2025-05-05T12:00").atZone(TimeZone.getDefault()
+              .toZoneId()))
+          .endsAt(LocalDateTime.parse("2025-05-05T13:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     Command command = new ShowStatusCommand(LocalDateTime.parse("2025-05-05T12:30"));
@@ -114,9 +118,9 @@ public class ShowStatusCommandTest {
     weekdays.add(DayOfWeek.WEDNESDAY);
 
     model.createEventSeries(builder -> {
-      builder.subject("Standup")
-          .startsAt(LocalDateTime.parse("2025-05-05T09:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T09:15"));
+      builder.subject("Standup").startsAt(
+              LocalDateTime.parse("2025-05-05T09:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2025-05-05T09:15").atZone(TimeZone.getDefault().toZoneId()));
     }, weekdays, 4);
 
     Command command = new ShowStatusCommand(LocalDateTime.parse("2025-05-07T09:10"));

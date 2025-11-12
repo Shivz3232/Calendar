@@ -32,13 +32,8 @@ public class ExportIntegrationTest {
 
   @Test
   public void testExportCommand() {
-    Readable input = new StringReader(
-        "create event A on 2025-10-01\n"
-            + "export cal tmp/test.csv\n"
-            + "exit\n"
-    );
-
-    run(input);
+    run("create event A on 2025-10-01\n"
+        + "export cal tmp/test.csv\n");
 
     try {
       String content = Files.readFile(new File("tmp/test.csv"));
@@ -52,7 +47,14 @@ public class ExportIntegrationTest {
     }
   }
 
-  private void run(Readable input) {
+  private void run(String commands) {
+    Readable input = new StringReader(
+        "create calendar --name test --timezone America/New_York" + System.lineSeparator()
+            + "use calendar --name test" + System.lineSeparator()
+            + commands
+            + "exit" + System.lineSeparator()
+    );
+
     new ControllerV1(input).go(model, view);
   }
 }

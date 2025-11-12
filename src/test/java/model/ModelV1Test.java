@@ -7,6 +7,7 @@ import calendar.model.ModelV1;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -25,21 +26,22 @@ public class ModelV1Test {
   @Before
   public void setUp() {
     model = new ModelV1();
+
   }
 
   @Test
   public void testCreateDuplicateEvent() {
     model.createEvent(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-01-02T00:00"));
     });
 
     try {
       model.createEvent(builder -> {
         builder.subject("subject")
-            .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-            .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+            .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+            .endsAt(ZonedDateTime.parse("2025-01-02T00:00"));
       });
 
       assert false;
@@ -52,8 +54,8 @@ public class ModelV1Test {
   public void testCreateEventSeriesWithNullWeekdays() {
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-01-02T00:00"));
     }, null, 0);
   }
 
@@ -61,8 +63,8 @@ public class ModelV1Test {
   public void testCreateEventSeriesWithEmptyWeekdays() {
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-01-02T00:00"));
     }, new HashSet<DayOfWeek>(), 0);
   }
 
@@ -70,8 +72,8 @@ public class ModelV1Test {
   public void testCreateEventSeriesRepeatUntilWithNullWeekdays() {
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-01-02T00:00"));
     }, null, LocalDate.parse("2025-02-01"));
   }
 
@@ -79,8 +81,8 @@ public class ModelV1Test {
   public void testCreateEventSeriesRepeatUntilWithEmptyWeekdays() {
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-01-02T00:00"));
     }, new HashSet<DayOfWeek>(), LocalDate.parse("2025-02-01"));
   }
 
@@ -91,8 +93,8 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-01-02T00:00"));
     }, weekdays, null);
   }
 
@@ -103,8 +105,8 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-01-02T00:00"));
     }, weekdays, LocalDate.parse("2024-02-01"));
   }
 
@@ -115,8 +117,8 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-01T05:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-01-01T05:00"));
     }, weekdays, LocalDate.parse("2024-02-01"));
   }
 
@@ -124,8 +126,8 @@ public class ModelV1Test {
   public void testCreateEventSeriesThatClashesWithExistingEvent() {
     model.createEvent(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-10-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-10-01T05:00"));
+          .startsAt(ZonedDateTime.parse("2025-10-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-10-01T05:00"));
     });
 
     HashSet<DayOfWeek> weekdays = new HashSet<>();
@@ -133,8 +135,8 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-10-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-10-01T05:00"));
+          .startsAt(ZonedDateTime.parse("2025-10-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-10-01T05:00"));
     }, weekdays, 1);
   }
 
@@ -145,8 +147,8 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2024-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2024-01-02T00:00"));
     }, weekdays, 1);
   }
 
@@ -157,8 +159,8 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2024-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2024-01-02T00:00"));
     }, weekdays, LocalDate.parse("2025-01-20"));
   }
 
@@ -166,8 +168,8 @@ public class ModelV1Test {
   public void testAllEvents() {
     model.createEvent(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00"))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00"));
+          .startsAt(ZonedDateTime.parse("2025-01-01T00:00"))
+          .endsAt(ZonedDateTime.parse("2025-01-02T00:00"));
     });
 
     List<Event> events = new ArrayList<>();

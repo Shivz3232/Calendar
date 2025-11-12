@@ -22,7 +22,7 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -55,14 +55,14 @@ public class EditCommandTest {
   public void testEditSingleEventSubject() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.SUBJECT,
@@ -70,7 +70,7 @@ public class EditCommandTest {
     command.execute(model, view);
 
     List<Event> events = model.filterEvents(event ->
-        event.startsAt().equals(LocalDateTime.parse("2025-05-05T10:00")));
+        event.startsAt().equals(ZonedDateTime.parse("2025-05-05T10:00")));
     assertEquals(1, events.size());
     assertEquals("Important Meeting", events.get(0).subject());
   }
@@ -79,14 +79,14 @@ public class EditCommandTest {
   public void testEditSingleEventStartTime() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.START,
@@ -96,21 +96,21 @@ public class EditCommandTest {
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(1, events.size());
-    assertEquals(LocalDateTime.parse("2025-05-05T10:30"), events.get(0).startsAt());
+    assertEquals(ZonedDateTime.parse("2025-05-05T10:30"), events.get(0).startsAt());
   }
 
   @Test
   public void testEditSingleEventEndTime() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.END,
@@ -120,22 +120,22 @@ public class EditCommandTest {
     List<Event> events = model.filterEvents(event ->
         event.subject().equals("Meeting"));
     assertEquals(1, events.size());
-    assertEquals(LocalDateTime.parse("2025-05-05T11:30"), events.get(0).endsAt());
+    assertEquals(ZonedDateTime.parse("2025-05-05T11:30"), events.get(0).endsAt());
   }
 
   @Test
   public void testEditSingleEventDescription() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"))
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"))
           .description("Description");
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"))
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"))
         .description("Description");
     Event targetEvent = targetBuilder.build();
 
@@ -157,14 +157,14 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("First")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 6);
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("First")
-        .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-12T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
@@ -188,14 +188,14 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("First")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 6);
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("First")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,
@@ -215,14 +215,14 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-12T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.FORWARD, EditProperty.START,
@@ -236,20 +236,20 @@ public class EditCommandTest {
     Event may12Event = model.filterEvents(event ->
             event.startsAt().toLocalDate().equals(LocalDate.of(2025, 5, 12)))
         .get(0);
-    assertEquals(LocalDateTime.parse("2025-05-12T10:30"), may12Event.startsAt());
+    assertEquals(ZonedDateTime.parse("2025-05-12T10:30"), may12Event.startsAt());
 
     Event may14Event = model.filterEvents(event ->
             event.startsAt().toLocalDate().equals(LocalDate.of(2025, 5, 14)))
         .get(0);
-    assertEquals(LocalDateTime.parse("2025-05-14T10:30"), may14Event.startsAt());
+    assertEquals(ZonedDateTime.parse("2025-05-14T10:30"), may14Event.startsAt());
   }
 
   @Test
   public void testEditEventNotFound() {
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("NonExistent")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.SUBJECT,
@@ -267,20 +267,20 @@ public class EditCommandTest {
   public void testEditSingleEventCreatesConflict() {
     model.createEvent(builder -> {
       builder.subject("Event1")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     });
 
     model.createEvent(builder -> {
       builder.subject("Event2")
-          .startsAt(LocalDateTime.parse("2025-05-05T14:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T14:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T15:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Event2")
-        .startsAt(LocalDateTime.parse("2025-05-05T14:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T14:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T15:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.SUBJECT,
@@ -290,8 +290,8 @@ public class EditCommandTest {
 
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Event1")
-        .startsAt(LocalDateTime.parse("2025-05-05T14:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T14:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T15:00"));
     targetEvent = targetBuilder.build();
 
     Command command2 = new EditCommand(EditScope.SINGLE, EditProperty.START,
@@ -301,8 +301,8 @@ public class EditCommandTest {
 
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Event1")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T15:00"));
     targetEvent = targetBuilder.build();
 
     Command command3 = new EditCommand(EditScope.SINGLE, EditProperty.END,
@@ -324,20 +324,20 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
     model.createEvent(builder -> {
       builder.subject("Conflict")
-          .startsAt(LocalDateTime.parse("2025-05-12T14:00"))
-          .endsAt(LocalDateTime.parse("2025-05-12T15:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-12T14:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-12T15:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-12T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command1 = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
@@ -346,8 +346,8 @@ public class EditCommandTest {
 
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Conflict")
-        .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-12T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-12T11:00"));
     targetEvent = targetBuilder.build();
 
     Command command2 = new EditCommand(EditScope.FORWARD, EditProperty.END,
@@ -356,8 +356,8 @@ public class EditCommandTest {
 
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Conflict")
-        .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-12T15:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-12T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-12T15:00"));
     targetEvent = targetBuilder.build();
 
     Command command3 = new EditCommand(EditScope.FORWARD, EditProperty.START,
@@ -380,20 +380,20 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("Series1")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
     model.createEventSeries(builder -> {
       builder.subject("Series2")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Series1")
-        .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-12T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
@@ -416,20 +416,20 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
     model.createEvent(builder -> {
       builder.subject("Conflict")
-          .startsAt(LocalDateTime.parse("2025-05-05T14:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T14:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T15:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command1 = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,
@@ -438,8 +438,8 @@ public class EditCommandTest {
 
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Conflict")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     targetEvent = targetBuilder.build();
 
     Command command2 = new EditCommand(EditScope.SERIES, EditProperty.END,
@@ -448,8 +448,8 @@ public class EditCommandTest {
 
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Conflict")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T15:00"));
     targetEvent = targetBuilder.build();
 
     Command command3 = new EditCommand(EditScope.SERIES, EditProperty.START,
@@ -472,20 +472,20 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("Series1")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
     model.createEventSeries(builder -> {
       builder.subject("Series2")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 4);
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Series1")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,
@@ -507,20 +507,20 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("WeeklySeries")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     }, weekdays, 3);
 
     model.createEvent(builder -> {
       builder.subject("WeeklySeries")
-          .startsAt(LocalDateTime.parse("2025-05-19T14:00"))
-          .endsAt(LocalDateTime.parse("2025-05-19T15:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-19T14:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-19T15:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("WeeklySeries")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command1 = new EditCommand(EditScope.SERIES, EditProperty.END,
@@ -529,8 +529,8 @@ public class EditCommandTest {
 
     targetBuilder = new EventV1.Builder();
     targetBuilder.subject("WeeklySeries")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T15:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T15:00"));
     targetEvent = targetBuilder.build();
 
     Command command2 = new EditCommand(EditScope.SERIES, EditProperty.START,
@@ -549,14 +549,14 @@ public class EditCommandTest {
   public void testEditSingleEventLocation() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.LOCATION,
@@ -573,15 +573,15 @@ public class EditCommandTest {
   public void testEditSingleEventLocationToPhysical() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"))
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"))
           .location(Location.ONLINE);
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.LOCATION,
@@ -598,14 +598,14 @@ public class EditCommandTest {
   public void testEditSingleEventStatus() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.STATUS,
@@ -622,15 +622,15 @@ public class EditCommandTest {
   public void testEditSingleEventStatusToPublic() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"))
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"))
           .status(Status.PRIVATE);
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.STATUS,
@@ -651,15 +651,15 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("Standup")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"))
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"))
           .location(Location.PHYSICAL);
     }, weekdays, 6);
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Standup")
-        .startsAt(LocalDateTime.parse("2025-05-12T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-12T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-12T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-12T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.FORWARD, EditProperty.LOCATION,
@@ -683,15 +683,15 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("TeamMeeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"))
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"))
           .status(Status.PUBLIC);
     }, weekdays, 6);
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("TeamMeeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SERIES, EditProperty.STATUS,
@@ -707,14 +707,14 @@ public class EditCommandTest {
   public void testEditLocationInvalidValue() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.LOCATION,
@@ -732,14 +732,14 @@ public class EditCommandTest {
   public void testEditStatusInvalidValue() {
     model.createEvent(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     });
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SINGLE, EditProperty.STATUS,
@@ -760,8 +760,8 @@ public class EditCommandTest {
 
     model.createEventSeries(builder -> {
       builder.subject("Meeting")
-          .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-          .endsAt(LocalDateTime.parse("2025-05-05T11:00"))
+          .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+          .endsAt(ZonedDateTime.parse("2025-05-05T11:00"))
           .location(Location.PHYSICAL);
     }, weekdays, 3);
 
@@ -770,8 +770,8 @@ public class EditCommandTest {
 
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("Meeting")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SERIES, EditProperty.LOCATION,
@@ -810,8 +810,8 @@ public class EditCommandTest {
   public void testEditEventsForwardEventNotFound() {
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("NonExistent")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.FORWARD, EditProperty.SUBJECT,
@@ -829,8 +829,8 @@ public class EditCommandTest {
   public void testEditSeriesEventNotFound() {
     EventV1.Builder targetBuilder = new EventV1.Builder();
     targetBuilder.subject("NonExistent")
-        .startsAt(LocalDateTime.parse("2025-05-05T10:00"))
-        .endsAt(LocalDateTime.parse("2025-05-05T11:00"));
+        .startsAt(ZonedDateTime.parse("2025-05-05T10:00"))
+        .endsAt(ZonedDateTime.parse("2025-05-05T11:00"));
     Event targetEvent = targetBuilder.build();
 
     Command command = new EditCommand(EditScope.SERIES, EditProperty.SUBJECT,

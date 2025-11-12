@@ -9,8 +9,9 @@ import calendar.model.EventV1;
 import calendar.model.InMemRepository;
 import calendar.model.Repository;
 import java.time.LocalDateTime;
-import java.util.Iterator;
+import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.TimeZone;
 import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
@@ -32,26 +33,26 @@ public class InMemRepositoryTest {
   @Before
   public void setUp() {
     this.event1 = new EventV1.Builder().subject("subject")
-        .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
-        .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
+        .startsAt(LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
+        .endsAt(LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
         .build();
 
     this.series1Id = UUID.randomUUID();
     this.event2 = new EventV1.Builder().subject("subject2")
-        .startsAt(LocalDateTime.parse("2018-01-01T00:00"))
-        .endsAt(LocalDateTime.parse("2018-01-01T01:00"))
+        .startsAt(LocalDateTime.parse("2018-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
+        .endsAt(LocalDateTime.parse("2018-01-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
         .seriesId(this.series1Id)
         .build();
 
     this.event3 = new EventV1.Builder().subject("subject")
-        .startsAt(LocalDateTime.parse("2018-01-02T00:00"))
-        .endsAt(LocalDateTime.parse("2018-01-02T01:00"))
+        .startsAt(LocalDateTime.parse("2018-01-02T00:00").atZone(TimeZone.getDefault().toZoneId()))
+        .endsAt(LocalDateTime.parse("2018-01-02T01:00").atZone(TimeZone.getDefault().toZoneId()))
         .seriesId(this.series1Id)
         .build();
 
     this.event4 = new EventV1.Builder().subject("subject")
-        .startsAt(LocalDateTime.parse("2018-02-01T00:00"))
-        .endsAt(LocalDateTime.parse("2018-02-01T01:00"))
+        .startsAt(LocalDateTime.parse("2018-02-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
+        .endsAt(LocalDateTime.parse("2018-02-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
         .build();
 
     this.repository = new InMemRepository();

@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -29,29 +30,30 @@ public class PrintCommandTest {
   @Before
   public void setUp() {
     model = new ModelV1();
-
+    model.createCalendar("test", TimeZone.getTimeZone("America/New_York"));
+    model.useCalendar("test");
     model.createEvent(builder -> {
-      builder.subject("subject1")
-          .startsAt(LocalDateTime.parse("2018-02-01T01:00"))
-          .endsAt(LocalDateTime.parse("2018-02-01T05:00"));
+      builder.subject("subject1").startsAt(
+              LocalDateTime.parse("2018-02-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2018-02-01T05:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(builder -> {
-      builder.subject("subject4")
-          .startsAt(LocalDateTime.parse("2018-02-01T01:00"))
-          .endsAt(LocalDateTime.parse("2018-02-01T05:00"));
+      builder.subject("subject4").startsAt(
+              LocalDateTime.parse("2018-02-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2018-02-01T05:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(builder -> {
-      builder.subject("subject2")
-          .startsAt(LocalDateTime.parse("2018-02-01T01:00"))
-          .endsAt(LocalDateTime.parse("2018-02-01T06:00"));
+      builder.subject("subject2").startsAt(
+              LocalDateTime.parse("2018-02-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2018-02-01T06:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(builder -> {
-      builder.subject("subject3")
-          .startsAt(LocalDateTime.parse("2018-02-01T01:00"))
-          .endsAt(LocalDateTime.parse("2018-02-01T04:00"));
+      builder.subject("subject3").startsAt(
+              LocalDateTime.parse("2018-02-01T01:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2018-02-01T04:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     output = new TestAppendable();
@@ -60,10 +62,8 @@ public class PrintCommandTest {
 
   @Test
   public void testPrintingSameTimeEvents() {
-    Command command = new PrintCommand(
-        LocalDateTime.parse("2018-02-01T00:00"),
-        LocalDateTime.parse("2018-02-02T00:00")
-    );
+    Command command = new PrintCommand(LocalDateTime.parse("2018-02-01T00:00"),
+        LocalDateTime.parse("2018-02-02T00:00"));
 
     command.execute(model, view);
 
@@ -78,10 +78,8 @@ public class PrintCommandTest {
 
   @Test
   public void testTailOverlap() {
-    Command command = new PrintCommand(
-        LocalDateTime.parse("2018-02-01T05:00"),
-        LocalDateTime.parse("2018-02-01T06:00")
-    );
+    Command command = new PrintCommand(LocalDateTime.parse("2018-02-01T05:00"),
+        LocalDateTime.parse("2018-02-01T06:00"));
 
     command.execute(model, view);
 
@@ -96,29 +94,28 @@ public class PrintCommandTest {
   @Test
   public void testHeadOverlap() {
     model = new ModelV1();
-
+    model.createCalendar("test", TimeZone.getTimeZone("America/New_York"));
+    model.useCalendar("test");
     model.createEvent(builder -> {
-      builder.subject("subject1")
-          .startsAt(LocalDateTime.parse("2018-01-01T11:00"))
-          .endsAt(LocalDateTime.parse("2018-01-01T13:00"));
+      builder.subject("subject1").startsAt(
+              LocalDateTime.parse("2018-01-01T11:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2018-01-01T13:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(builder -> {
-      builder.subject("subject2")
-          .startsAt(LocalDateTime.parse("2018-01-01T12:00"))
-          .endsAt(LocalDateTime.parse("2018-01-01T14:00"));
+      builder.subject("subject2").startsAt(
+              LocalDateTime.parse("2018-01-01T12:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2018-01-01T14:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(builder -> {
-      builder.subject("subject2")
-          .startsAt(LocalDateTime.parse("2018-01-01T13:00"))
-          .endsAt(LocalDateTime.parse("2018-01-01T14:00"));
+      builder.subject("subject2").startsAt(
+              LocalDateTime.parse("2018-01-01T13:00").atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2018-01-01T14:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
-    Command command = new PrintCommand(
-        LocalDateTime.parse("2018-01-01T10:00"),
-        LocalDateTime.parse("2018-01-01T12:00")
-    );
+    Command command = new PrintCommand(LocalDateTime.parse("2018-01-01T10:00"),
+        LocalDateTime.parse("2018-01-01T12:00"));
 
     command.execute(model, view);
 
