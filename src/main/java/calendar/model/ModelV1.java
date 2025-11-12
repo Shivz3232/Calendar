@@ -286,10 +286,13 @@ public class ModelV1 implements Model {
   }
 
   @Override
-  public ShowStatus showStatus(ZonedDateTime dateTime) {
+  public ShowStatus showStatus(LocalDateTime dateTime) {
+    ZonedDateTime zonedDateTime =
+        dateTime.atZone(calendars.activeCalendar().getTimeZone().toZoneId());
+
     for (Event event : calendars) {
-      if (dateTime.isEqual(event.startsAt()) || dateTime.isAfter(event.startsAt())
-          && dateTime.isBefore(event.endsAt())) {
+      if (zonedDateTime.isEqual(event.startsAt()) || zonedDateTime.isAfter(event.startsAt())
+          && zonedDateTime.isBefore(event.endsAt())) {
         return ShowStatus.BUSY;
       }
     }
@@ -478,7 +481,7 @@ public class ModelV1 implements Model {
    * Method used to write to a file.
    *
    * @param filePath the file path to write to
-   * @param content the content to be written
+   * @param content  the content to be written
    */
   protected void writeToFile(String filePath, String content) {
     try (BufferedWriter writer = newWriter(filePath)) {

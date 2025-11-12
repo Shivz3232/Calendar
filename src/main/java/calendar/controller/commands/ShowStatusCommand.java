@@ -12,7 +12,7 @@ import java.util.TimeZone;
  * Command to show the user's status (busy or available) at a given time.
  */
 public class ShowStatusCommand implements Command {
-  private final ZonedDateTime dateTime;
+  private final LocalDateTime dateTime;
 
   /**
    * Creates a show status command.
@@ -20,7 +20,7 @@ public class ShowStatusCommand implements Command {
    * @param dateTime The date and time to check status for
    */
   public ShowStatusCommand(LocalDateTime dateTime) {
-    this.dateTime = Objects.requireNonNull(dateTime).atZone(TimeZone.getDefault().toZoneId());;
+    this.dateTime = Objects.requireNonNull(dateTime);
   }
 
   @Override
