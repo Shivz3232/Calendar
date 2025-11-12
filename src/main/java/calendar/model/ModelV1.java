@@ -518,39 +518,36 @@ public class ModelV1 implements Model {
     String activeCalendarName = calendars.activeCalendarName();
     calendars.setActiveCalendar(targetCalendarName);
 
-    TimeZone targetTimeZone = calendars.getCalendar(targetCalendarName).getTimeZone();
-
-    Event sourceEvent = events.get(0);
-    EventBuilder eventBuilder = new EventV1.Builder(sourceEvent).seriesId(UUID.randomUUID());
-    eventBuilder.startsAt(
-        startsAt.atTime(
-                sourceEvent.startsAt().withZoneSameInstant(targetTimeZone.toZoneId()).toLocalTime())
-            .atZone(targetTimeZone.toZoneId()));
-    eventBuilder.endsAt(
-        eventBuilder.startsAt().plus(Duration.between(sourceEvent.startsAt(), sourceEvent.endsAt()))
-    );
-
-    Event baseEvent = eventBuilder.build();
-
-    if (!baseEvent.startsAt().toLocalDate().isEqual(baseEvent.endsAt().toLocalDate())) {
-      throw new IllegalArgumentException("Event in a series spans more than 24 hours");
-    }
-
-    List<List<ZonedDateTime>> seriesDates =
-        SeriesDatesGenerator.generate(baseEvent.startsAt(), baseEvent.endsAt(),
-            sourceEvent.weekdays(),
-            events.size());
-
-    List<Event> eventsToBeInserted;
     try {
-      eventsToBeInserted = generateEventsWithSeriesDates(eventBuilder, seriesDates);
-    } catch (ClashWithAnExistingEvent e) {
-      calendars.setActiveCalendar(activeCalendarName);
-      throw e;
-    }
+      TimeZone targetTimeZone = calendars.getCalendar(targetCalendarName).getTimeZone();
 
-    calendars.setActiveCalendar(activeCalendarName);
-    return eventsToBeInserted;
+      Event sourceEvent = events.get(0);
+      EventBuilder eventBuilder = new EventV1.Builder(sourceEvent).seriesId(UUID.randomUUID());
+      eventBuilder.startsAt(
+          startsAt.atTime(
+                  sourceEvent.startsAt().withZoneSameInstant(targetTimeZone.toZoneId()).toLocalTime())
+              .atZone(targetTimeZone.toZoneId()));
+      eventBuilder.endsAt(
+          eventBuilder.startsAt()
+              .plus(Duration.between(sourceEvent.startsAt(), sourceEvent.endsAt()))
+      );
+
+      Event baseEvent = eventBuilder.build();
+
+      if (!baseEvent.startsAt().toLocalDate().isEqual(baseEvent.endsAt().toLocalDate())) {
+        throw new IllegalArgumentException(
+            "Event in series " + baseEvent.subject() + "spans more than 24 hours");
+      }
+
+      List<List<ZonedDateTime>> seriesDates =
+          SeriesDatesGenerator.generate(baseEvent.startsAt(), baseEvent.endsAt(),
+              sourceEvent.weekdays(),
+              events.size());
+
+      return generateEventsWithSeriesDates(eventBuilder, seriesDates);
+    } finally {
+      calendars.setActiveCalendar(activeCalendarName);
+    }
   }
 
   private void adjustBuilderTimezone(EventBuilder builder) {
