@@ -12,10 +12,16 @@ import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * A Junit test class to test the Calendars class.
+ */
 public class CalendarsTest {
   private Calendars calendars;
   private Event event;
 
+  /**
+   * Sets up an instance of Calendars class along with a dummy event.
+   */
   @Before
   public void setUp() {
     calendars = new Calendars();

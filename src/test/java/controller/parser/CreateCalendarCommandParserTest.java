@@ -9,9 +9,15 @@ import java.util.Scanner;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * A Junit test class to test the CreateCalendarCommandParser.
+ */
 public class CreateCalendarCommandParserTest {
   private Parser parser;
 
+  /**
+   * Sets up the parser variable with an instance of CreateCalendarCommandParser.
+   */
   @Before
   public void setUp() {
     this.parser = new CreateCalendarCommandParser();

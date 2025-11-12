@@ -9,11 +9,17 @@ import calendar.view.View;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * A Junit test class to test the CreateCalendarCommand class.
+ */
 public class CreateCalendarCommandTest {
   private Command command;
   private Model model;
   private View view;
 
+  /**
+   * Sets up a mock model and view.
+   */
   @Before
   public void setUp() {
     model = new ModelV1();

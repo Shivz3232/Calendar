@@ -9,9 +9,15 @@ import java.util.Scanner;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * A Junit test class to test the UseCommandParser.
+ */
 public class UseCommandParserTest {
   private Parser parser;
 
+  /**
+   * Sets up the parser variable with an instance of CreateEventCommandParser.
+   */
   @Before
   public void setUp() {
     this.parser = new UseCommandParser();
