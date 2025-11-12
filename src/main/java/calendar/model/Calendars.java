@@ -75,9 +75,15 @@ public class Calendars implements Repository {
     Calendar oldCal = calendars.get(name);
     CalendarImpl newCal = new CalendarImpl(newTimeZone);
 
-    // Reinsert events UNCHANGED (no zone conversion).
+    // New (adjust each event to the new timezone BEFORE inserting)
     for (Event e : oldCal) {
-      newCal.insert(e);
+      EventBuilder b = new EventV1.Builder(e).seriesId(e.seriesId());
+
+      // Preserve the instant in time; only change the zone representation
+      b.startsAt(e.startsAt().withZoneSameInstant(newTimeZone.toZoneId()));
+      b.endsAt(e.endsAt().withZoneSameInstant(newTimeZone.toZoneId()));
+
+      newCal.insert(b.build());
     }
 
     calendars.put(name, newCal);
