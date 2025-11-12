@@ -11,8 +11,8 @@ import java.util.regex.Pattern;
  * This class is responsible to parse the export command input using regular expression.
  */
 public class ExportCommandParser extends AbstractParser {
-  private final Pattern csvPattern = Pattern.compile("cal (?<filepath>\\w*\\.csv)");
-  private final Pattern icalPattern = Pattern.compile("cal (?<filepath>\\w*\\.ical)");
+  private final Pattern csvPattern = Pattern.compile("cal (?<filepath>.+.csv)");
+  private final Pattern icalPattern = Pattern.compile("cal (?<filepath>.+.ical)");
 
   @Override
   public Command parse(Scanner scanner) {
