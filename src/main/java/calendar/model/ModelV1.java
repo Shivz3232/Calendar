@@ -46,6 +46,9 @@ public class ModelV1 implements Model {
   public void createEvent(Consumer<EventBuilder> consumer) {
     EventBuilder builder = new EventV1.Builder();
     consumer.accept(builder);
+
+    adjustBuilderTimezone(builder);
+
     Event event = builder.build();
 
     if (calendars.exists(event)) {
@@ -65,6 +68,7 @@ public class ModelV1 implements Model {
     EventBuilder eventBuilder =
         new EventV1.Builder().weekdays(weekdays).seriesId(UUID.randomUUID());
     consumer.accept(eventBuilder);
+    adjustBuilderTimezone(eventBuilder);
     Event baseEvent = eventBuilder.build();
 
     if (!baseEvent.startsAt().toLocalDate().isEqual(baseEvent.endsAt().toLocalDate())) {
@@ -99,6 +103,7 @@ public class ModelV1 implements Model {
     EventBuilder eventBuilder =
         new EventV1.Builder().weekdays(weekdays).seriesId(UUID.randomUUID());
     consumer.accept(eventBuilder);
+    adjustBuilderTimezone(eventBuilder);
     Event baseEvent = eventBuilder.build();
 
     if (!baseEvent.startsAt().toLocalDate().isEqual(baseEvent.endsAt().toLocalDate())) {
@@ -455,7 +460,7 @@ public class ModelV1 implements Model {
     return value;
   }
 
-  private void writeToFile(String filePath, String content) {
+  protected void writeToFile(String filePath, String content) {
     try (BufferedWriter writer = newWriter(filePath)) {
       writer.write(content);
       writer.flush();
@@ -540,5 +545,14 @@ public class ModelV1 implements Model {
 
     calendars.setActiveCalendar(activeCalendarName);
     return eventsToBeInserted;
+  }
+
+  private void adjustBuilderTimezone(EventBuilder builder) {
+    builder.startsAt(
+        builder.startsAt().withZoneSameLocal(calendars.activeCalendar().getTimeZone().toZoneId())
+    );
+    builder.endsAt(
+        builder.endsAt().withZoneSameLocal(calendars.activeCalendar().getTimeZone().toZoneId())
+    );
   }
 }
