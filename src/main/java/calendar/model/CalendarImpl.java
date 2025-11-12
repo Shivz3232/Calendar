@@ -72,13 +72,10 @@ public class CalendarImpl implements Calendar {
   private Event timeZoneAdjustedEvent(Event event) {
     EventBuilder builder = new EventV1.Builder(event).seriesId(event.seriesId());
 
-    ZonedDateTime z = builder.startsAt().withZoneSameInstant(timeZone.toZoneId());
-    z.withZoneSameInstant(TimeZone.getDefault().toZoneId());
-
     builder.startsAt(
-        Objects.requireNonNull(builder.startsAt()).withZoneSameInstant(timeZone.toZoneId()));
+        Objects.requireNonNull(builder.startsAt()).withZoneSameLocal(timeZone.toZoneId()));
     builder.endsAt(
-        Objects.requireNonNull(builder.endsAt()).withZoneSameInstant(timeZone.toZoneId()));
+        Objects.requireNonNull(builder.endsAt()).withZoneSameLocal(timeZone.toZoneId()));
 
     return builder.build();
   }
