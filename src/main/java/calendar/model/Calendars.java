@@ -31,6 +31,10 @@ public class Calendars implements Repository {
     return this.calendars.get(activeCalendarName);
   }
 
+  public String activeCalendarName() {
+    return activeCalendarName;
+  }
+
   public void createCalendar(String name, TimeZone timeZone) {
     if (this.calendars.containsKey(name)) {
       throw new IllegalArgumentException("Calendar " + name + " already exists");

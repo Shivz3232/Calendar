@@ -57,8 +57,8 @@ public class CopyEventCommandParser extends AbstractParser {
 
   private Command buildCopyEventsInRangeCommand(Matcher matcher) {
     return new CopyEventsInRangeCommand(
-        LocalDateTime.parse(matcher.group("start"), dateFormat),
-        LocalDateTime.parse(matcher.group("end"), dateFormat),
+        LocalDate.parse(matcher.group("start"), dateFormat).atStartOfDay(),
+        LocalDate.parse(matcher.group("end"), dateFormat).plusDays(1).atStartOfDay(),
         matcher.group("calendar"),
         LocalDate.parse(matcher.group("to"), dateFormat)
     );

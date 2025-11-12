@@ -1,6 +1,8 @@
 package calendar.model;
 
+import java.time.DayOfWeek;
 import java.time.ZonedDateTime;
+import java.util.HashSet;
 import java.util.UUID;
 
 /**
@@ -56,6 +58,12 @@ public interface Event {
    */
   Status status();
 
+  /**
+   * A method returning the weekdays on which the event is repeating.
+   *
+   * @return HashSet of DayOfWeek.
+   */
+  HashSet<DayOfWeek> weekdays();
 
   /**
    * A method help to quickly compare if a set of subject, start and end timestamps match

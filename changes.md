@@ -3,3 +3,4 @@
 - Had to split edit command parser
 - replaced repository class variable with calendars
 - Shifted from LocalDateTime to ZonedDateTime
+- Storing weekdays in event to simplify copying event series.

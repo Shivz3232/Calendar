@@ -70,7 +70,7 @@ public class CalendarImpl implements Calendar {
   }
 
   private Event timeZoneAdjustedEvent(Event event) {
-    EventBuilder builder = new EventV1.Builder(event);
+    EventBuilder builder = new EventV1.Builder(event).seriesId(event.seriesId());
 
     ZonedDateTime z = builder.startsAt().withZoneSameInstant(timeZone.toZoneId());
     z.withZoneSameInstant(TimeZone.getDefault().toZoneId());
