@@ -4,7 +4,6 @@ import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.ShowStatus;
 import calendar.model.exceptions.ClashWithAnExistingEvent;
 import calendar.model.util.SeriesDatesGenerator;
-import calendar.util.PathObj;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -323,11 +322,15 @@ public class ModelV1 implements Model {
       throw new IllegalArgumentException("Event not found");
     }
 
+    Calendar targetCalendar = calendars.getCalendar(targetCalendarName);
+    Event clonedEvent;
     try {
-      copyEvent(events.get(0), targetCalendarName, targetStartsAt.toLocalDateTime());
+      clonedEvent = cloneEvent(events.get(0), targetCalendar, targetStartsAt.toLocalDateTime());
     } catch (ClashWithAnExistingEvent e) {
       throw new IllegalArgumentException(e.getMessage());
     }
+
+    targetCalendar.insert(clonedEvent);
   }
 
   @Override
@@ -343,21 +346,23 @@ public class ModelV1 implements Model {
             e.startsAt().isBefore(zoneAdjustedEndsAt));
 
     HashMap<UUID, List<Event>> eventsGroupedBySeriesId = groupEventsBySeriesId(events);
+    List<Event> eventsToBeInserted = new ArrayList<>();
     for (UUID seriesId : eventsGroupedBySeriesId.keySet()) {
       List<Event> group = eventsGroupedBySeriesId.get(seriesId);
 
       try {
         if (group.size() == 1) {
-          copyEvent(group.get(0), targetCalendarName,
-              targetStartsAt.atTime(group.get(0).startsAt().toLocalTime()));
+          eventsToBeInserted.add(cloneEvent(group.get(0), calendars.getCalendar(targetCalendarName),
+              targetStartsAt.atTime(group.get(0).startsAt().toLocalTime())));
         } else {
-          copySeries(group, targetCalendarName, targetStartsAt);
+          eventsToBeInserted.addAll(cloneSeries(group, targetCalendarName, targetStartsAt));
         }
       } catch (ClashWithAnExistingEvent e) {
-        System.err.println(e.getMessage());
-        System.err.println("Skipping event series: " + group.get(0).subject());
+        throw new IllegalArgumentException(e.getMessage());
       }
     }
+
+    calendars.getCalendar(targetCalendarName).insertAll(eventsToBeInserted);
   }
 
   private List<Event> generateEventsWithSeriesDates(EventBuilder builder,
@@ -476,10 +481,8 @@ public class ModelV1 implements Model {
     return eventsGroupedBySeriesId;
   }
 
-  private void copyEvent(Event event, String targetCalendarName, LocalDateTime targetStartsAt)
+  private Event cloneEvent(Event event, Calendar targetCalendar, LocalDateTime targetStartsAt)
       throws ClashWithAnExistingEvent {
-    Calendar targetCalendar = calendars.getCalendar(targetCalendarName);
-
     ZonedDateTime zoneAdjustedTargetStartsAt =
         targetStartsAt.atZone(
             targetCalendar.getTimeZone().toZoneId());
@@ -489,24 +492,28 @@ public class ModelV1 implements Model {
         .endsAt(
             zoneAdjustedTargetStartsAt.plus(Duration.between(event.startsAt(), event.endsAt())));
 
-    if (targetCalendar.exists(builder.build())) {
+    Event result = builder.build();
+
+    if (targetCalendar.exists(result)) {
       throw new ClashWithAnExistingEvent(
           "Series clashes with another event on " + builder.startsAt() + " - " + builder.endsAt());
     }
 
-    targetCalendar.insert(builder.build());
+    return result;
   }
 
-  private void copySeries(List<Event> events, String targetCalendarName,
-                          LocalDate startsAt) throws ClashWithAnExistingEvent {
+  private List<Event> cloneSeries(List<Event> events, String targetCalendarName,
+                                  LocalDate startsAt) throws ClashWithAnExistingEvent {
     String activeCalendarName = calendars.activeCalendarName();
     calendars.setActiveCalendar(targetCalendarName);
+
     TimeZone targetTimeZone = calendars.getCalendar(targetCalendarName).getTimeZone();
 
     Event sourceEvent = events.get(0);
     EventBuilder eventBuilder = new EventV1.Builder(sourceEvent).seriesId(UUID.randomUUID());
     eventBuilder.startsAt(
-        startsAt.atTime(sourceEvent.startsAt().toLocalTime())
+        startsAt.atTime(
+                sourceEvent.startsAt().withZoneSameInstant(targetTimeZone.toZoneId()).toLocalTime())
             .atZone(targetTimeZone.toZoneId()));
     eventBuilder.endsAt(
         eventBuilder.startsAt().plus(Duration.between(sourceEvent.startsAt(), sourceEvent.endsAt()))
@@ -523,10 +530,15 @@ public class ModelV1 implements Model {
             sourceEvent.weekdays(),
             events.size());
 
-    List<Event> eventsToBeInserted =
-        generateEventsWithSeriesDates(eventBuilder, seriesDates);
+    List<Event> eventsToBeInserted;
+    try {
+      eventsToBeInserted = generateEventsWithSeriesDates(eventBuilder, seriesDates);
+    } catch (ClashWithAnExistingEvent e) {
+      calendars.setActiveCalendar(activeCalendarName);
+      throw e;
+    }
 
-    calendars.insertAll(eventsToBeInserted);
     calendars.setActiveCalendar(activeCalendarName);
+    return eventsToBeInserted;
   }
 }
