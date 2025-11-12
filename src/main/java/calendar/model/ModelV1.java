@@ -155,7 +155,6 @@ public class ModelV1 implements Model {
         newSeriesId);
 
     if (calendars.exists(modifiedEvent)) {
-      calendars.insert(foundEvent); // Rollback
       throw new IllegalArgumentException(
           "Event with same subject, start, and end already exists");
     }
@@ -196,7 +195,6 @@ public class ModelV1 implements Model {
       Event modified = applyPropertyChangeWithSeriesId(event, property, newValue, newSeriesId);
 
       if (calendars.exists(modified)) {
-        calendars.insertAll(eventsFromTarget); // Rollback
         throw new IllegalArgumentException(
             "Edit would create event with same subject, start, and end as existing event");
       }
@@ -229,7 +227,6 @@ public class ModelV1 implements Model {
       Event modified = applyPropertyChangeWithSeriesId(event, property, newValue, newSeriesId);
 
       if (calendars.exists(modified)) {
-        calendars.insertAll(seriesEvents); // Rollback
         throw new IllegalArgumentException(
             "Edit would create event with same subject, start, and end as existing event");
       }

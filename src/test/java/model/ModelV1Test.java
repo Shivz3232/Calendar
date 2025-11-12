@@ -4,7 +4,9 @@ import static org.junit.Assert.assertEquals;
 
 import calendar.controller.commands.CsvExportCommand;
 import calendar.model.Event;
+import calendar.model.Location;
 import calendar.model.ModelV1;
+import calendar.model.Status;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.time.DayOfWeek;
@@ -274,7 +276,10 @@ public class ModelV1Test {
     model.createEvent(builder -> {
       builder.subject("A").startsAt(
               LocalDateTime.parse("2025-10-01T08:00").atZone(TimeZone.getDefault().toZoneId()))
-          .endsAt(LocalDateTime.parse("2025-10-01T17:00").atZone(TimeZone.getDefault().toZoneId()));
+          .endsAt(LocalDateTime.parse("2025-10-01T17:00").atZone(TimeZone.getDefault().toZoneId()))
+          .location(Location.ONLINE)
+          .status(Status.PRIVATE)
+          .description("Hello World!");
     });
 
     model.exportToCsv("tmp/test.csv");
@@ -282,7 +287,7 @@ public class ModelV1Test {
     assertEquals(
         "Subject,Description,Start Date,Start Time,End Date,End Time"
             + System.lineSeparator()
-            + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+            + "A,Hello World!,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
             + System.lineSeparator(),
         model.content);
   }

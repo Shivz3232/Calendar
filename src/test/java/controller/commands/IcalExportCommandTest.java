@@ -7,6 +7,7 @@ import calendar.controller.commands.IcalExportCommand;
 import calendar.model.ModelV1;
 import calendar.view.AppendableView;
 import calendar.view.View;
+import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -33,6 +34,8 @@ public class IcalExportCommandTest {
   @Before
   public void setUp() {
     model = new MockModel();
+    model.createCalendar("test", TimeZone.getTimeZone("GMT"));
+    model.useCalendar("test");
     view = new AppendableView(System.out);
   }
 
@@ -40,6 +43,7 @@ public class IcalExportCommandTest {
   public void testHappyPath() {
     try {
       command = new IcalExportCommand("lol");
+      command.execute(model, view);
       assertEquals("hello", model.content);
     } catch (Exception e) {
       assert false;
