@@ -1,6 +1,0 @@
-- Moved export logic to model - to avoid leaking event details to controller.
-- Had to split create command parser
-- Had to split edit command parser
-- replaced repository class variable with calendars
-- Shifted from LocalDateTime to ZonedDateTime
-- Storing weekdays in event to simplify copying event series.
