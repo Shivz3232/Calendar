@@ -30,12 +30,12 @@ public class PrintCommand implements Command {
   @Override
   public void execute(Model model, View view) {
     List<Event> events = model.filterEvents(
-        event -> (event.endsAt().equals(startsAt.atZone(TimeZone.getDefault().toZoneId())) ||
-            event.endsAt().isAfter(
+        event -> (event.endsAt().equals(startsAt.atZone(TimeZone.getDefault().toZoneId()))
+            || event.endsAt().isAfter(
                 startsAt.atZone(TimeZone.getDefault().toZoneId())
             ))
-            && (event.startsAt().equals(endsAt.atZone(TimeZone.getDefault().toZoneId())) ||
-            event.startsAt().isBefore(
+            && (event.startsAt().equals(endsAt.atZone(TimeZone.getDefault().toZoneId()))
+            || event.startsAt().isBefore(
                 endsAt.atZone(TimeZone.getDefault().toZoneId()))));
 
     sortEvents(events);
