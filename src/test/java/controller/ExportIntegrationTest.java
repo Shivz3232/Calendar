@@ -56,25 +56,27 @@ public class ExportIntegrationTest {
 
   @Test
   public void testIcalExportCommand() {
-    run("create event A on 2025-10-01" + System.lineSeparator()
+    run("create calendar --name test --timezone America/New_York" + System.lineSeparator()
+        + "use calendar --name test" + System.lineSeparator()
+        + "create event A from 2025-10-01T08:00 to 2025-10-01T17:00" + System.lineSeparator()
         + "export cal tmp/test.ics" + System.lineSeparator());
-
-    System.out.println(output.toString());
 
     try {
       String content = Files.readFile(new File("tmp/test.ics"));
-      assertEquals(
-          "BEGIN:VCALENDAR" + System.lineSeparator()
-              + "VERSION:2.0" + System.lineSeparator()
-              + "PRODID: TestBEGIN:VEVENT" + System.lineSeparator()
-              + "SUMMARY:A" + System.lineSeparator()
-              + "DTSTAMP:20251001T080000" + System.lineSeparator()
-              + "DTSTART:20251001T080000" + System.lineSeparator()
-              + "DTEND:20251001T170000" + System.lineSeparator()
-              + "END:VEVENT" + System.lineSeparator()
-              + "END:VCALENDAR" + System.lineSeparator(),
-          content
-      );
+
+      String expected =
+          "BEGIN:VCALENDAR" + System.lineSeparator() +
+              "VERSION:2.0" + System.lineSeparator() +
+              "PRODID: Test" + System.lineSeparator() +
+              "BEGIN:VEVENT" + System.lineSeparator() +
+              "SUMMARY:A" + System.lineSeparator() +
+              "DTSTAMP:20251001T080000" + System.lineSeparator() +
+              "DTSTART:20251001T080000" + System.lineSeparator() +
+              "DTEND:20251001T170000" + System.lineSeparator() +
+              "END:VEVENT" + System.lineSeparator() +
+              "END:VCALENDAR" + System.lineSeparator();
+
+      assertEquals(expected, content);
     } catch (Exception e) {
       System.out.println(e.getMessage());
       assert false;

@@ -70,10 +70,14 @@ public class PrintCommandTest {
     List<String> items = output.getItems();
 
     assertEquals(4, items.size());
-    assertEquals("subject3 - 2018-02-01T01:00 - 2018-02-01T04:00\n", items.get(0));
-    assertEquals("subject1 - 2018-02-01T01:00 - 2018-02-01T05:00\n", items.get(1));
-    assertEquals("subject4 - 2018-02-01T01:00 - 2018-02-01T05:00\n", items.get(2));
-    assertEquals("subject2 - 2018-02-01T01:00 - 2018-02-01T06:00\n", items.get(3));
+    assertEquals("subject3 - 2018-02-01T01:00 - 2018-02-01T04:00"
+        + System.lineSeparator(), items.get(0));
+    assertEquals("subject1 - 2018-02-01T01:00 - 2018-02-01T05:00"
+        + System.lineSeparator(), items.get(1));
+    assertEquals("subject4 - 2018-02-01T01:00 - 2018-02-01T05:00"
+        + System.lineSeparator(), items.get(2));
+    assertEquals("subject2 - 2018-02-01T01:00 - 2018-02-01T06:00"
+        + System.lineSeparator(), items.get(3));
   }
 
   @Test
@@ -86,9 +90,12 @@ public class PrintCommandTest {
     List<String> items = output.getItems();
 
     assertEquals(3, items.size());
-    assertEquals("subject1 - 2018-02-01T01:00 - 2018-02-01T05:00\n", items.get(0));
-    assertEquals("subject4 - 2018-02-01T01:00 - 2018-02-01T05:00\n", items.get(1));
-    assertEquals("subject2 - 2018-02-01T01:00 - 2018-02-01T06:00\n", items.get(2));
+    assertEquals("subject1 - 2018-02-01T01:00 - 2018-02-01T05:00"
+        + System.lineSeparator(), items.get(0));
+    assertEquals("subject4 - 2018-02-01T01:00 - 2018-02-01T05:00"
+        + System.lineSeparator(), items.get(1));
+    assertEquals("subject2 - 2018-02-01T01:00 - 2018-02-01T06:00"
+        + System.lineSeparator(), items.get(2));
   }
 
   @Test
@@ -122,8 +129,10 @@ public class PrintCommandTest {
     List<String> items = output.getItems();
 
     assertEquals(2, items.size());
-    assertEquals("subject1 - 2018-01-01T11:00 - 2018-01-01T13:00\n", items.get(0));
-    assertEquals("subject2 - 2018-01-01T12:00 - 2018-01-01T14:00\n", items.get(1));
+    assertEquals("subject1 - 2018-01-01T11:00 - 2018-01-01T13:00"
+        + System.lineSeparator(), items.get(0));
+    assertEquals("subject2 - 2018-01-01T12:00 - 2018-01-01T14:00"
+        + System.lineSeparator(), items.get(1));
   }
 
   static class TestAppendable implements Appendable {

@@ -264,20 +264,21 @@ public class ModelV1 implements Model {
   public void exportToIcal(String filePath) {
     StringBuilder builder = new StringBuilder();
 
-    builder.append("BEGIN:VCALENDAR\n")
-        .append("VERSION:2.0\n")
-        .append("PRODID: Test");
+    builder.append("BEGIN:VCALENDAR").append(System.lineSeparator())
+        .append("VERSION:2.0").append(System.lineSeparator())
+        .append("PRODID: Test").append(System.lineSeparator());
 
     DateTimeFormatter timestampFmt = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
     for (Event e : allEvents()) {
-      builder.append("BEGIN:VEVENT\n").append("SUMMARY:").append(escape(e.subject())).append("\n")
-          .append("DTSTAMP:").append(e.startsAt().format(timestampFmt)).append("\n")
-          .append("DTSTART:").append(e.startsAt().format(timestampFmt)).append("\n")
-          .append("DTEND:").append(e.endsAt().format(timestampFmt)).append("\n")
-          .append("END:VEVENT\n");
+      builder.append("BEGIN:VEVENT").append(System.lineSeparator())
+          .append("SUMMARY:").append(escape(e.subject())).append(System.lineSeparator())
+          .append("DTSTAMP:").append(e.startsAt().format(timestampFmt)).append(System.lineSeparator())
+          .append("DTSTART:").append(e.startsAt().format(timestampFmt)).append(System.lineSeparator())
+          .append("DTEND:").append(e.endsAt().format(timestampFmt)).append(System.lineSeparator())
+          .append("END:VEVENT").append(System.lineSeparator());
     }
 
-    builder.append("END:VCALENDAR");
+    builder.append("END:VCALENDAR").append(System.lineSeparator());
 
     writeToFile(filePath, builder.toString());
   }

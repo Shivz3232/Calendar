@@ -31,79 +31,111 @@ public class ControllerV1Test {
 
   @Test
   public void testCreateEvent() {
-    run("create event A from 2025-10-25T10:00 to 2025-10-25T14:00\n"
-        + "print events on 2025-10-25\n");
+    run("create event A from 2025-10-25T10:00 to 2025-10-25T14:00"
+        + System.lineSeparator()
+        + "print events on 2025-10-25"
+        + System.lineSeparator());
 
     assertEquals(
-        "A - 2025-10-25T10:00 - 2025-10-25T14:00\n",
+        "A - 2025-10-25T10:00 - 2025-10-25T14:00"
+        + System.lineSeparator(),
         output.toString()
     );
   }
 
   @Test
   public void testCreateEventWithRepetition() {
-    run("create event A from 2025-10-15T10:00 to 2025-10-15T14:00 repeats WS for 3 times\n"
-        + "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n");
+    run("create event A from 2025-10-15T10:00 to 2025-10-15T14:00 repeats WS for 3 times"
+        + System.lineSeparator()
+        + "print events from 2025-10-01T00:00 to 2025-11-01T00:00"
+        +  System.lineSeparator());
 
     assertEquals(
-        "A - 2025-10-15T10:00 - 2025-10-15T14:00\n"
-            + "A - 2025-10-18T10:00 - 2025-10-18T14:00\n"
-            + "A - 2025-10-22T10:00 - 2025-10-22T14:00\n",
+        "A - 2025-10-15T10:00 - 2025-10-15T14:00"
+            + System.lineSeparator()
+            + "A - 2025-10-18T10:00 - 2025-10-18T14:00"
+            + System.lineSeparator()
+            + "A - 2025-10-22T10:00 - 2025-10-22T14:00"
+            +  System.lineSeparator(),
         output.toString()
     );
   }
 
   @Test
   public void testCreateEventWithRepeatUntil() {
-    run("create event A from 2025-10-15T10:00 to 2025-10-15T14:00 repeats WS until 2025-10-25\n"
-        + "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n");
+    run("create event A from 2025-10-15T10:00 to 2025-10-15T14:00 repeats WS until 2025-10-25"
+        +  System.lineSeparator()
+        + "print events from 2025-10-01T00:00 to 2025-11-01T00:00"
+        +  System.lineSeparator());
 
     assertEquals(
-        "A - 2025-10-15T10:00 - 2025-10-15T14:00\n"
-            + "A - 2025-10-18T10:00 - 2025-10-18T14:00\n"
-            + "A - 2025-10-22T10:00 - 2025-10-22T14:00\n"
-            + "A - 2025-10-25T10:00 - 2025-10-25T14:00\n",
+        "A - 2025-10-15T10:00 - 2025-10-15T14:00"
+            + System.lineSeparator()
+            + "A - 2025-10-18T10:00 - 2025-10-18T14:00"
+            + System.lineSeparator()
+            + "A - 2025-10-22T10:00 - 2025-10-22T14:00"
+            +  System.lineSeparator()
+            + "A - 2025-10-25T10:00 - 2025-10-25T14:00"
+            +  System.lineSeparator(),
         output.toString()
     );
   }
 
   @Test
   public void testCreateAllDayEvent() {
-    run("create event A on 2025-10-25\n"
-        + "print events on 2025-10-25\n");
+    run("create event A on 2025-10-25"
+        + System.lineSeparator()
+        + "print events on 2025-10-25"
+        + System.lineSeparator());
 
     assertEquals(
-        "A - 2025-10-25T08:00 - 2025-10-25T17:00\n",
+        "A - 2025-10-25T08:00 - 2025-10-25T17:00"
+        + System.lineSeparator(),
         output.toString()
     );
   }
 
   @Test
   public void testCreateAllDayEventWithRepetition() {
-    run("create event A on 2025-10-19 repeats UMTWRFS for 7 times\n"
-        + "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n");
+    run("create event A on 2025-10-19 repeats UMTWRFS for 7 times"
+        + System.lineSeparator()
+        + "print events from 2025-10-01T00:00 to 2025-11-01T00:00"
+        + System.lineSeparator());
 
-    assertEquals("A - 2025-10-19T08:00 - 2025-10-19T17:00\n"
-            + "A - 2025-10-20T08:00 - 2025-10-20T17:00\n"
-            + "A - 2025-10-21T08:00 - 2025-10-21T17:00\n"
-            + "A - 2025-10-22T08:00 - 2025-10-22T17:00\n"
-            + "A - 2025-10-23T08:00 - 2025-10-23T17:00\n"
-            + "A - 2025-10-24T08:00 - 2025-10-24T17:00\n"
-            + "A - 2025-10-25T08:00 - 2025-10-25T17:00\n",
+    assertEquals("A - 2025-10-19T08:00 - 2025-10-19T17:00"
+            + System.lineSeparator()
+            + "A - 2025-10-20T08:00 - 2025-10-20T17:00"
+            + System.lineSeparator()
+            + "A - 2025-10-21T08:00 - 2025-10-21T17:00"
+            + System.lineSeparator()
+            + "A - 2025-10-22T08:00 - 2025-10-22T17:00"
+            + System.lineSeparator()
+            + "A - 2025-10-23T08:00 - 2025-10-23T17:00"
+            + System.lineSeparator()
+            + "A - 2025-10-24T08:00 - 2025-10-24T17:00"
+            + System.lineSeparator()
+            + "A - 2025-10-25T08:00 - 2025-10-25T17:00"
+            + System.lineSeparator(),
         output.toString()
     );
   }
 
   @Test
   public void testCreateAllDayEventWithRepeatUntil() {
-    run("create event \"A\" on 2025-10-15 repeats WS until 2025-10-25\n"
-        + "print events from 2025-10-01T00:00 to 2025-11-01T00:00\n");
+    run("create event \"A\" on 2025-10-15 repeats WS until 2025-10-25"
+        + System.lineSeparator()
+        + "print events from 2025-10-01T00:00 to 2025-11-01T00:00"
+        + System.lineSeparator());
 
     assertEquals(
-        "A - 2025-10-15T08:00 - 2025-10-15T17:00\n"
-            + "A - 2025-10-18T08:00 - 2025-10-18T17:00\n"
-            + "A - 2025-10-22T08:00 - 2025-10-22T17:00\n"
-            + "A - 2025-10-25T08:00 - 2025-10-25T17:00\n",
+        "A - 2025-10-15T08:00 - 2025-10-15T17:00"
+            + System.lineSeparator()
+            + "A - 2025-10-18T08:00 - 2025-10-18T17:00"
+            +  System.lineSeparator()
+            + "A - 2025-10-22T08:00 - 2025-10-22T17:00"
+            + System.lineSeparator()
+            + "A - 2025-10-25T08:00 - 2025-10-25T17:00"
+            + System.lineSeparator(),
         output.toString()
     );
   }

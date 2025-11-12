@@ -42,7 +42,7 @@ public class PrintCommand implements Command {
           + event.startsAt().toLocalDateTime()
           + " - "
           + event.endsAt().toLocalDateTime()
-          + "\n");
+          + System.lineSeparator());
     }
   }
 
