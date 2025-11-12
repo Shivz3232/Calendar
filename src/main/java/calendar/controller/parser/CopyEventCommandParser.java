@@ -9,6 +9,9 @@ import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * This class represents the parser for copy event command.
+ */
 public class CopyEventCommandParser extends AbstractParser {
   private final Pattern singleEventPattern = Pattern.compile(
       "event (?<subject>.+) on (?<on>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"

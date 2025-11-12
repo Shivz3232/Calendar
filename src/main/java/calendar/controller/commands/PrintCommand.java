@@ -37,8 +37,12 @@ public class PrintCommand implements Command {
     sortEvents(events);
 
     for (Event event : events) {
-      view.render(event.subject() + " - " + event.startsAt().toLocalDateTime() + " - " +
-          event.endsAt().toLocalDateTime() + "\n");
+      view.render(event.subject()
+          + " - "
+          + event.startsAt().toLocalDateTime()
+          + " - "
+          + event.endsAt().toLocalDateTime()
+          + "\n");
     }
   }
 

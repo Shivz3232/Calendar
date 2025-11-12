@@ -77,10 +77,10 @@ public class CsvExportCommandTest {
 
     try {
       String content = Files.readFile(new File("tmp/escapeChars.csv"));
-      assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time\n" +
-          "\"\"\"\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n" +
-          "\",\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n" +
-          "\"\n\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n", content);
+      assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time\n"
+          + "\"\"\"\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
+          + "\",\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
+          + "\"\n\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n", content);
     } catch (Exception e) {
       assert false;
     }

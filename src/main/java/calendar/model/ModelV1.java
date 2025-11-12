@@ -347,8 +347,8 @@ public class ModelV1 implements Model {
         endsAt.withZoneSameLocal(calendars.activeCalendar().getTimeZone().toZoneId());
 
     List<Event> events =
-        calendars.filter(e -> e.startsAt().isAfter(zoneAdjustedStartsAt) &&
-            e.startsAt().isBefore(zoneAdjustedEndsAt));
+        calendars.filter(e -> e.startsAt().isAfter(zoneAdjustedStartsAt)
+            && e.startsAt().isBefore(zoneAdjustedEndsAt));
 
     HashMap<UUID, List<Event>> eventsGroupedBySeriesId = groupEventsBySeriesId(events);
     List<Event> eventsToBeInserted = new ArrayList<>();
@@ -460,6 +460,12 @@ public class ModelV1 implements Model {
     return value;
   }
 
+  /**
+   * Method used to write to a file.
+   *
+   * @param filePath the file path to write to
+   * @param content the content to be written
+   */
   protected void writeToFile(String filePath, String content) {
     try (BufferedWriter writer = newWriter(filePath)) {
       writer.write(content);

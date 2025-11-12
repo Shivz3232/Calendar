@@ -63,8 +63,10 @@ public class ModelV1Test {
   public void testCreateEventSeriesWithNullWeekdays() {
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00").atZone(TimeZone.getDefault().toZoneId()));
+          .startsAt(LocalDateTime.parse("2025-01-01T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2025-01-02T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()));
     }, null, 0);
   }
 
@@ -114,8 +116,10 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00").atZone(TimeZone.getDefault().toZoneId()));
+          .startsAt(LocalDateTime.parse("2025-01-01T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2025-01-02T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()));
     }, weekdays, LocalDate.parse("2024-02-01"));
   }
 
@@ -126,8 +130,10 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
-          .endsAt(LocalDateTime.parse("2025-01-01T05:00").atZone(TimeZone.getDefault().toZoneId()));
+          .startsAt(LocalDateTime.parse("2025-01-01T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2025-01-01T05:00")
+              .atZone(TimeZone.getDefault().toZoneId()));
     }, weekdays, LocalDate.parse("2024-02-01"));
   }
 
@@ -135,8 +141,10 @@ public class ModelV1Test {
   public void testCreateEventSeriesThatClashesWithExistingEvent() {
     model.createEvent(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-10-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
-          .endsAt(LocalDateTime.parse("2025-10-01T05:00").atZone(TimeZone.getDefault().toZoneId()));
+          .startsAt(LocalDateTime.parse("2025-10-01T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2025-10-01T05:00")
+              .atZone(TimeZone.getDefault().toZoneId()));
     });
 
     HashSet<DayOfWeek> weekdays = new HashSet<>();
@@ -144,8 +152,10 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-10-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
-          .endsAt(LocalDateTime.parse("2025-10-01T05:00").atZone(TimeZone.getDefault().toZoneId()));
+          .startsAt(LocalDateTime.parse("2025-10-01T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2025-10-01T05:00")
+              .atZone(TimeZone.getDefault().toZoneId()));
     }, weekdays, 1);
   }
 
@@ -156,8 +166,10 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
-          .endsAt(LocalDateTime.parse("2024-01-02T00:00").atZone(TimeZone.getDefault().toZoneId()));
+          .startsAt(LocalDateTime.parse("2025-01-01T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2024-01-02T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()));
     }, weekdays, 1);
   }
 
@@ -168,8 +180,10 @@ public class ModelV1Test {
 
     model.createEventSeries(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
-          .endsAt(LocalDateTime.parse("2024-01-02T00:00").atZone(TimeZone.getDefault().toZoneId()));
+          .startsAt(LocalDateTime.parse("2025-01-01T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2024-01-02T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()));
     }, weekdays, LocalDate.parse("2025-01-20"));
   }
 
@@ -177,8 +191,10 @@ public class ModelV1Test {
   public void testAllEvents() {
     model.createEvent(builder -> {
       builder.subject("subject")
-          .startsAt(LocalDateTime.parse("2025-01-01T00:00").atZone(TimeZone.getDefault().toZoneId()))
-          .endsAt(LocalDateTime.parse("2025-01-02T00:00").atZone(TimeZone.getDefault().toZoneId()));
+          .startsAt(LocalDateTime.parse("2025-01-01T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()))
+          .endsAt(LocalDateTime.parse("2025-01-02T00:00")
+              .atZone(TimeZone.getDefault().toZoneId()));
     });
 
     List<Event> events = new ArrayList<>();
@@ -228,11 +244,16 @@ public class ModelV1Test {
     model.exportToCsv("tmp/test.csv");
 
     assertEquals(
-        "Subject,Description,Start Date,Start Time,End Date,End Time" + System.lineSeparator() +
-            "\",\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM" + System.lineSeparator() +
-            "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM" + System.lineSeparator() +
-            "\"\"\"\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM" + System.lineSeparator() +
-            "\"\n\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM" + System.lineSeparator(),
+        "Subject,Description,Start Date,Start Time,End Date,End Time"
+            + System.lineSeparator()
+            + "\",\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+            + System.lineSeparator()
+            + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+            + System.lineSeparator()
+            + "\"\"\"\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+            + System.lineSeparator()
+            + "\"\n\",,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+            + System.lineSeparator(),
         model.content);
   }
 
@@ -259,8 +280,10 @@ public class ModelV1Test {
     model.exportToCsv("tmp/test.csv");
 
     assertEquals(
-        "Subject,Description,Start Date,Start Time,End Date,End Time" + System.lineSeparator() +
-            "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM" + System.lineSeparator(),
+        "Subject,Description,Start Date,Start Time,End Date,End Time"
+            + System.lineSeparator()
+            + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM"
+            + System.lineSeparator(),
         model.content);
   }
 }

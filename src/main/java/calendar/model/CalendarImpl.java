@@ -8,10 +8,18 @@ import java.util.Objects;
 import java.util.TimeZone;
 import java.util.function.Predicate;
 
+/**
+ * This class represents a calendar implementation which implements the calendar interface.
+ */
 public class CalendarImpl implements Calendar {
   private final TimeZone timeZone;
   private final Repository repository;
 
+  /**
+   * Constructor for calendar implementation object.
+   *
+   * @param timeZone the timezone of the calendar.
+   */
   public CalendarImpl(TimeZone timeZone) {
     this.timeZone = Objects.requireNonNull(timeZone);
     this.repository = new InMemRepository();

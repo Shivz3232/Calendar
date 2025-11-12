@@ -7,14 +7,26 @@ import java.util.Map;
 import java.util.TimeZone;
 import java.util.function.Predicate;
 
+/**
+ * This class represents the calendars class which holds all the calendar objects and
+ * implements the repository interface.
+ */
 public class Calendars implements Repository {
   private final Map<String, Calendar> calendars;
   private String activeCalendarName;
 
+  /**
+   * Constructor for calendars object.
+   */
   public Calendars() {
     this.calendars = new HashMap<>();
   }
 
+  /**
+   * This method sets the active calendar.
+   *
+   * @param name the name of the calendar to be set as active calendar.
+   */
   public void setActiveCalendar(String name) {
     if (!this.calendars.containsKey(name)) {
       throw new IllegalArgumentException("Calendar " + name + " does not exist");
@@ -23,6 +35,11 @@ public class Calendars implements Repository {
     this.activeCalendarName = name;
   }
 
+  /**
+   * Returns the active calendar.
+   *
+   * @return the active calendar
+   */
   public Calendar activeCalendar() {
     if (activeCalendarName == null) {
       throw new IllegalArgumentException("No active calendar found");
@@ -31,10 +48,21 @@ public class Calendars implements Repository {
     return this.calendars.get(activeCalendarName);
   }
 
+  /**
+   * Returns the name active calendar.
+   *
+   * @return active calendar name
+   */
   public String activeCalendarName() {
     return activeCalendarName;
   }
 
+  /**
+   * Method to create a new calendar.
+   *
+   * @param name the name of the calendar
+   * @param timeZone the timezone of the calendar
+   */
   public void createCalendar(String name, TimeZone timeZone) {
     if (this.calendars.containsKey(name)) {
       throw new IllegalArgumentException("Calendar " + name + " already exists");
@@ -43,6 +71,12 @@ public class Calendars implements Repository {
     this.calendars.put(name, new CalendarImpl(timeZone));
   }
 
+  /**
+   * Returns the calendar with given name.
+   *
+   * @param name the name of the calendar to be returned
+   * @return calendar with given name
+   */
   public Calendar getCalendar(String name) {
     if (!this.calendars.containsKey(name)) {
       throw new IllegalArgumentException("Calendar " + name + " does not exist");
@@ -51,6 +85,12 @@ public class Calendars implements Repository {
     return this.calendars.get(name);
   }
 
+  /**
+   * Method used to rename a calendar.
+   *
+   * @param oldName old name of calendar to be updated
+   * @param newName new name of calendar
+   */
   public void renameCalendar(String oldName, String newName) {
     if (!calendars.containsKey(oldName)) {
       throw new IllegalArgumentException("Calendar " + oldName + " does not exist");
@@ -67,6 +107,12 @@ public class Calendars implements Repository {
     }
   }
 
+  /**
+   * Method used to update the timezone odf a calendar.
+   *
+   * @param name name of the calendar to be updated
+   * @param newTimeZone new timezone value
+   */
   public void updateCalendarTimezone(String name, TimeZone newTimeZone) {
     if (!calendars.containsKey(name)) {
       throw new IllegalArgumentException("Calendar " + name + " does not exist");
@@ -75,11 +121,9 @@ public class Calendars implements Repository {
     Calendar oldCal = calendars.get(name);
     CalendarImpl newCal = new CalendarImpl(newTimeZone);
 
-    // New (adjust each event to the new timezone BEFORE inserting)
     for (Event e : oldCal) {
       EventBuilder b = new EventV1.Builder(e).seriesId(e.seriesId());
 
-      // Preserve the instant in time; only change the zone representation
       b.startsAt(e.startsAt().withZoneSameInstant(newTimeZone.toZoneId()));
       b.endsAt(e.endsAt().withZoneSameInstant(newTimeZone.toZoneId()));
 
@@ -87,7 +131,6 @@ public class Calendars implements Repository {
     }
 
     calendars.put(name, newCal);
-    // activeCalendarName stays the same string key (name).
   }
 
   @Override

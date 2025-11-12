@@ -12,6 +12,9 @@ import java.util.Scanner;
 public class CreateCommandParser extends AbstractParser {
   private final Map<String, Parser> subParsers;
 
+  /**
+   * Constructor for Create Command Parser.
+   */
   public CreateCommandParser() {
     super();
 

@@ -22,7 +22,8 @@ public class EditEventCommand implements Command {
    * @param targetEvent Event to find and edit
    * @param newValue New value for the property
    */
-  public EditEventCommand(EditScope scope, EditProperty property, Event targetEvent, String newValue) {
+  public EditEventCommand(EditScope scope, EditProperty property,
+                          Event targetEvent, String newValue) {
     this.scope = scope;
     this.property = property;
     this.targetEvent = targetEvent;

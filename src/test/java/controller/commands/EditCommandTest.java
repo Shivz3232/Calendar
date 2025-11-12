@@ -48,6 +48,9 @@ public class EditCommandTest {
     return ZonedDateTime.of(y, m, d, h, min, 0, 0, ZONE);
   }
 
+  /**
+   * Initialized these fields before every test.
+   */
   @Before
   public void setUp() {
     model = new ModelV1();

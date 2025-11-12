@@ -92,19 +92,70 @@ public interface Model {
    */
   ShowStatus showStatus(ZonedDateTime dateTime);
 
+  /**
+   * Method to export calendar in csv format.
+   *
+   * @param filePath the filepath to be exported to
+   */
   void exportToCsv(String filePath);
 
+  /**
+   * Method to export calendar in ical format.
+   *
+   * @param filePath the filepath to be exported to
+   */
   void exportToIcal(String filePath);
 
+  /**
+   * Method used to use a calendar.
+   *
+   * @param calendarName name of the calendar
+   */
   void useCalendar(String calendarName);
 
+  /**
+   * Method used to create a new calendar.
+   *
+   * @param calendarName name of the calendar
+   * @param timeZone timezone of the calendar
+   */
   void createCalendar(String calendarName, TimeZone timeZone);
 
-  void copyEvent(String subject, ZonedDateTime startsAt, String targetCalendarName, ZonedDateTime targetStartsAt);
+  /**
+   * Method used to copy single event from one calenar to another.
+   *
+   * @param subject subject of the event
+   * @param startsAt start timestamp of the event
+   * @param targetCalendarName name of calendar to copy to
+   * @param targetStartsAt timestamp in target calendar to begin copying from
+   */
+  void copyEvent(String subject, ZonedDateTime startsAt,
+                 String targetCalendarName, ZonedDateTime targetStartsAt);
 
-  void copyEvents(ZonedDateTime startsAt, ZonedDateTime endsAt, String targetCalendarName, LocalDate targetStartsAt);
+  /**
+   * Method used to copy events from one calendar to another.
+   *
+   * @param startsAt timestamp of start event
+   * @param endsAt timestamp of last event
+   * @param targetCalendarName name of calendar to copy to
+   * @param targetStartsAt timestamp in target calendar to begin copying from
+   */
+  void copyEvents(ZonedDateTime startsAt, ZonedDateTime endsAt,
+                  String targetCalendarName, LocalDate targetStartsAt);
 
+  /**
+   * Method used to rename a calendar.
+   *
+   * @param oldName old name of the calendar
+   * @param newName the new name of the calendar
+   */
   void renameCalendar(String oldName, String newName);
 
+  /**
+   * Method used to update calendar time zone.
+   *
+   * @param calendarName the name of the calendar to be updated
+   * @param newTimeZone the new time zone value
+   */
   void updateCalendarTimezone(String calendarName, TimeZone newTimeZone);
 }

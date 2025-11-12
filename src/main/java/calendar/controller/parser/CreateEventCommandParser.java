@@ -12,6 +12,9 @@ import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * This class represents the parser for create event command.
+ */
 public class CreateEventCommandParser extends AbstractParser {
   private final Pattern basePattern = Pattern.compile(
       " (?<subject>.*)" + " from (?<from>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})"
