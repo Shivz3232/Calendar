@@ -13,9 +13,9 @@ import java.util.TimeZone;
  */
 public class CopyEventCommand implements Command {
   private final String subject;
-  private final ZonedDateTime startsAt;
+  private final LocalDateTime startsAt;
   private final String calendar;
-  private final ZonedDateTime targetTimestamp;
+  private final LocalDateTime targetTimestamp;
 
   /**
    * Creates a command to copy an event to a new time in the specified calendar.
@@ -28,10 +28,10 @@ public class CopyEventCommand implements Command {
   public CopyEventCommand(String subject, LocalDateTime startsAt, String calendar,
                           LocalDateTime targetTimestamp) {
     this.subject = Objects.requireNonNull(subject);
-    this.startsAt = Objects.requireNonNull(startsAt).atZone(TimeZone.getDefault().toZoneId());
+    this.startsAt = Objects.requireNonNull(startsAt);
     this.calendar = Objects.requireNonNull(calendar);
     this.targetTimestamp =
-        Objects.requireNonNull(targetTimestamp).atZone(TimeZone.getDefault().toZoneId());
+        Objects.requireNonNull(targetTimestamp);
   }
 
   @Override

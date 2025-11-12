@@ -42,7 +42,7 @@ public class Calendars implements Repository {
    */
   public Calendar activeCalendar() {
     if (activeCalendarName == null) {
-      throw new IllegalArgumentException("No active calendar found");
+      throw new IllegalStateException("No active calendar found");
     }
 
     return this.calendars.get(activeCalendarName);
@@ -136,7 +136,7 @@ public class Calendars implements Repository {
   @Override
   public boolean exists(Event event) {
     if (activeCalendarName == null) {
-      throw new IllegalArgumentException("No active calendar has been set");
+      throw new IllegalStateException("No active calendar has been set");
     }
 
     return activeCalendar().exists(event);
@@ -145,7 +145,7 @@ public class Calendars implements Repository {
   @Override
   public void insert(Event event) {
     if (activeCalendarName == null) {
-      throw new IllegalArgumentException("No active calendar has been set");
+      throw new IllegalStateException("No active calendar has been set");
     }
 
     activeCalendar().insert(event);
@@ -154,7 +154,7 @@ public class Calendars implements Repository {
   @Override
   public void insertAll(List<Event> events) {
     if (activeCalendarName == null) {
-      throw new IllegalArgumentException("No active calendar has been set");
+      throw new IllegalStateException("No active calendar has been set");
     }
 
     activeCalendar().insertAll(events);
@@ -163,7 +163,7 @@ public class Calendars implements Repository {
   @Override
   public void delete(Event event) {
     if (activeCalendarName == null) {
-      throw new IllegalArgumentException("No active calendar has been set");
+      throw new IllegalStateException("No active calendar has been set");
     }
 
     activeCalendar().delete(event);
@@ -172,7 +172,7 @@ public class Calendars implements Repository {
   @Override
   public List<Event> filter(Predicate<Event> predicate) {
     if (activeCalendarName == null) {
-      throw new IllegalArgumentException("No active calendar has been set");
+      throw new IllegalStateException("No active calendar has been set");
     }
 
     return activeCalendar().filter(predicate);
@@ -181,7 +181,7 @@ public class Calendars implements Repository {
   @Override
   public Iterator<Event> iterator() {
     if (activeCalendarName == null) {
-      throw new IllegalArgumentException("No active calendar has been set");
+      throw new IllegalStateException("No active calendar has been set");
     }
 
     return activeCalendar().iterator();

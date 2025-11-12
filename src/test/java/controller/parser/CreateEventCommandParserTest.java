@@ -1,0 +1,38 @@
+package controller.parser;
+
+import static org.junit.Assert.assertNull;
+
+import calendar.controller.Parser;
+import calendar.controller.parser.CreateEventCommandParser;
+import java.io.StringReader;
+import java.util.Scanner;
+import org.junit.Before;
+import org.junit.Test;
+
+public class CreateEventCommandParserTest {
+  private Parser parser;
+
+  @Before
+  public void setUp() {
+    parser = new CreateEventCommandParser();
+  }
+
+  @Test
+  public void testInvalidInput() {
+    Readable input = new StringReader("sodfj");
+    assertNull(parser.parse(new Scanner(input)));
+  }
+
+  @Test
+  public void testDuplicateWeekdays() {
+    Readable input = new StringReader("event A on 2025-01-01 repeats MM for 3 times\n");
+    try {
+      parser.parse(new Scanner(input));
+      assert false;
+    } catch (IllegalArgumentException e) {
+      assert true;
+    } catch (Exception e) {
+      assert false;
+    }
+  }
+}

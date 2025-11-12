@@ -4,6 +4,7 @@ import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.ShowStatus;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -129,8 +130,8 @@ public interface Model {
    * @param targetCalendarName name of calendar to copy to
    * @param targetStartsAt timestamp in target calendar to begin copying from
    */
-  void copyEvent(String subject, ZonedDateTime startsAt,
-                 String targetCalendarName, ZonedDateTime targetStartsAt);
+  void copyEvent(String subject, LocalDateTime startsAt,
+                 String targetCalendarName, LocalDateTime targetStartsAt);
 
   /**
    * Method used to copy events from one calendar to another.
@@ -140,7 +141,7 @@ public interface Model {
    * @param targetCalendarName name of calendar to copy to
    * @param targetStartsAt timestamp in target calendar to begin copying from
    */
-  void copyEvents(ZonedDateTime startsAt, ZonedDateTime endsAt,
+  void copyEvents(LocalDateTime startsAt, LocalDateTime endsAt,
                   String targetCalendarName, LocalDate targetStartsAt);
 
   /**

@@ -314,10 +314,10 @@ public class ModelV1 implements Model {
   }
 
   @Override
-  public void copyEvent(String subject, ZonedDateTime startsAt, String targetCalendarName,
-                        ZonedDateTime targetStartsAt) {
+  public void copyEvent(String subject, LocalDateTime startsAt, String targetCalendarName,
+                        LocalDateTime targetStartsAt) {
     ZonedDateTime zoneAdjustedStartsAt =
-        startsAt.withZoneSameLocal(calendars.activeCalendar().getTimeZone().toZoneId());
+        startsAt.atZone(calendars.activeCalendar().getTimeZone().toZoneId());
 
     List<Event> events =
         calendars.filter(
@@ -330,7 +330,7 @@ public class ModelV1 implements Model {
     Calendar targetCalendar = calendars.getCalendar(targetCalendarName);
     Event clonedEvent;
     try {
-      clonedEvent = cloneEvent(events.get(0), targetCalendar, targetStartsAt.toLocalDateTime());
+      clonedEvent = cloneEvent(events.get(0), targetCalendar, targetStartsAt);
     } catch (ClashWithAnExistingEvent e) {
       throw new IllegalArgumentException(e.getMessage());
     }
@@ -339,26 +339,37 @@ public class ModelV1 implements Model {
   }
 
   @Override
-  public void copyEvents(ZonedDateTime startsAt, ZonedDateTime endsAt, String targetCalendarName,
+  public void copyEvents(LocalDateTime startsAt, LocalDateTime endsAt, String targetCalendarName,
                          LocalDate targetStartsAt) {
     ZonedDateTime zoneAdjustedStartsAt =
-        startsAt.withZoneSameLocal(calendars.activeCalendar().getTimeZone().toZoneId());
+        startsAt.atZone(calendars.activeCalendar().getTimeZone().toZoneId());
     ZonedDateTime zoneAdjustedEndsAt =
-        endsAt.withZoneSameLocal(calendars.activeCalendar().getTimeZone().toZoneId());
+        endsAt.atZone(calendars.activeCalendar().getTimeZone().toZoneId());
 
     List<Event> events =
-        calendars.filter(e -> e.startsAt().isAfter(zoneAdjustedStartsAt)
-            && e.startsAt().isBefore(zoneAdjustedEndsAt));
+        calendars.filter(e -> (
+                e.startsAt().isEqual(zoneAdjustedStartsAt)
+                    || e.startsAt().isAfter(zoneAdjustedStartsAt)
+            ) && (
+                e.startsAt().isEqual(zoneAdjustedEndsAt)
+                    || e.startsAt().isBefore(zoneAdjustedEndsAt)
+            )
+        );
 
+    Calendar targetCalendar = calendars.getCalendar(targetCalendarName);
     HashMap<UUID, List<Event>> eventsGroupedBySeriesId = groupEventsBySeriesId(events);
     List<Event> eventsToBeInserted = new ArrayList<>();
     for (UUID seriesId : eventsGroupedBySeriesId.keySet()) {
       List<Event> group = eventsGroupedBySeriesId.get(seriesId);
 
       try {
-        if (group.size() == 1) {
-          eventsToBeInserted.add(cloneEvent(group.get(0), calendars.getCalendar(targetCalendarName),
-              targetStartsAt.atTime(group.get(0).startsAt().toLocalTime())));
+        if (group.get(0).weekdays().isEmpty()) {
+          eventsToBeInserted.add(
+              cloneEvent(group.get(0), targetCalendar, calculateAdjustedTargetStartsAt(
+                  group.get(0),
+                  targetStartsAt,
+                  targetCalendar
+              )));
         } else {
           eventsToBeInserted.addAll(cloneSeries(group, targetCalendarName, targetStartsAt));
         }
@@ -507,36 +518,34 @@ public class ModelV1 implements Model {
 
     if (targetCalendar.exists(result)) {
       throw new ClashWithAnExistingEvent(
-          "Series clashes with another event on " + builder.startsAt() + " - " + builder.endsAt());
+          "Event " + event.subject() + " clashes with another event on " + builder.startsAt()
+              + " - " + builder.endsAt());
     }
 
     return result;
   }
 
   private List<Event> cloneSeries(List<Event> events, String targetCalendarName,
-                                  LocalDate startsAt) throws ClashWithAnExistingEvent {
+                                  LocalDate targetStartsAt) throws ClashWithAnExistingEvent {
     String activeCalendarName = calendars.activeCalendarName();
     calendars.setActiveCalendar(targetCalendarName);
 
     try {
-      TimeZone targetTimeZone = calendars.getCalendar(targetCalendarName).getTimeZone();
+      TimeZone targetTimeZone = calendars.activeCalendar().getTimeZone();
 
       Event sourceEvent = events.get(0);
       EventBuilder eventBuilder = new EventV1.Builder(sourceEvent).seriesId(UUID.randomUUID());
-      eventBuilder.startsAt(
-          startsAt.atTime(
-                  sourceEvent.startsAt().withZoneSameInstant(targetTimeZone.toZoneId()).toLocalTime())
-              .atZone(targetTimeZone.toZoneId()));
+      eventBuilder.startsAt(calculateAdjustedTargetStartsAt(sourceEvent, targetStartsAt,
+          calendars.activeCalendar()).atZone(targetTimeZone.toZoneId()));
       eventBuilder.endsAt(
           eventBuilder.startsAt()
               .plus(Duration.between(sourceEvent.startsAt(), sourceEvent.endsAt()))
       );
 
       Event baseEvent = eventBuilder.build();
-
       if (!baseEvent.startsAt().toLocalDate().isEqual(baseEvent.endsAt().toLocalDate())) {
         throw new IllegalArgumentException(
-            "Event in series " + baseEvent.subject() + "spans more than 24 hours");
+            "Event in series " + baseEvent.subject() + " spans multiple days");
       }
 
       List<List<ZonedDateTime>> seriesDates =
@@ -557,5 +566,18 @@ public class ModelV1 implements Model {
     builder.endsAt(
         builder.endsAt().withZoneSameLocal(calendars.activeCalendar().getTimeZone().toZoneId())
     );
+  }
+
+  private LocalDateTime calculateAdjustedTargetStartsAt(Event event, LocalDate targetStartsAt,
+                                                        Calendar targetCalendar) {
+    ZonedDateTime zoneAdjustedStartsAt = event.startsAt().withZoneSameInstant(
+        targetCalendar.getTimeZone().toZoneId()
+    );
+
+    if (zoneAdjustedStartsAt.toLocalDate().isEqual(event.startsAt().toLocalDate())) {
+      return targetStartsAt.atTime(zoneAdjustedStartsAt.toLocalTime());
+    }
+
+    return targetStartsAt.minusDays(1).atTime(zoneAdjustedStartsAt.toLocalTime());
   }
 }

@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  */
 public class ExportCommandParser extends AbstractParser {
   private final Pattern csvPattern = Pattern.compile("cal (?<filepath>.+.csv)");
-  private final Pattern icalPattern = Pattern.compile("cal (?<filepath>.+.ical)");
+  private final Pattern icalPattern = Pattern.compile("cal (?<filepath>.+.ics)");
 
   @Override
   public Command parse(Scanner scanner) {

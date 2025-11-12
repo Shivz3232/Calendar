@@ -35,7 +35,7 @@ public class ExportIntegrationTest {
   }
 
   @Test
-  public void testExportCommand() {
+  public void testCsvExportCommand() {
     run("create event A on 2025-10-01" + System.lineSeparator()
         + "export cal tmp/test.csv" + System.lineSeparator());
 
@@ -46,6 +46,33 @@ public class ExportIntegrationTest {
       assertEquals(
           "Subject,Description,Start Date,Start Time,End Date,End Time\n"
               + "A,,01/10/2025,08:00 AM,01/10/2025,05:00 PM\n",
+          content
+      );
+    } catch (Exception e) {
+      System.out.println(e.getMessage());
+      assert false;
+    }
+  }
+
+  @Test
+  public void testIcalExportCommand() {
+    run("create event A on 2025-10-01" + System.lineSeparator()
+        + "export cal tmp/test.ics" + System.lineSeparator());
+
+    System.out.println(output.toString());
+
+    try {
+      String content = Files.readFile(new File("tmp/test.ics"));
+      assertEquals(
+          "BEGIN:VCALENDAR" + System.lineSeparator()
+              + "VERSION:2.0" + System.lineSeparator()
+              + "PRODID: TestBEGIN:VEVENT" + System.lineSeparator()
+              + "SUMMARY:A" + System.lineSeparator()
+              + "DTSTAMP:20251001T080000" + System.lineSeparator()
+              + "DTSTART:20251001T080000" + System.lineSeparator()
+              + "DTEND:20251001T170000" + System.lineSeparator()
+              + "END:VEVENT" + System.lineSeparator()
+              + "END:VCALENDAR" + System.lineSeparator(),
           content
       );
     } catch (Exception e) {
