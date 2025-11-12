@@ -8,6 +8,7 @@ import calendar.util.PathObj;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -452,13 +453,14 @@ public class ModelV1 implements Model {
   private void writeToFile(String filePath, String content) {
     try (BufferedWriter writer = newWriter(filePath)) {
       writer.write(content);
+      writer.flush();
     } catch (IOException e) {
       throw new IllegalStateException(e.getMessage());
     }
   }
 
   private BufferedWriter newWriter(String filePath) throws IOException {
-    return Files.newBufferedWriter(PathObj.getPathObj(filePath));
+    return Files.newBufferedWriter(Path.of(filePath));
   }
 
   private HashMap<UUID, List<Event>> groupEventsBySeriesId(List<Event> events) {
