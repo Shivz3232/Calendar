@@ -65,16 +65,16 @@ public class ExportIntegrationTest {
       String content = Files.readFile(new File("tmp/test.ics"));
 
       String expected =
-          "BEGIN:VCALENDAR" + System.lineSeparator() +
-              "VERSION:2.0" + System.lineSeparator() +
-              "PRODID: Test" + System.lineSeparator() +
-              "BEGIN:VEVENT" + System.lineSeparator() +
-              "SUMMARY:A" + System.lineSeparator() +
-              "DTSTAMP:20251001T080000" + System.lineSeparator() +
-              "DTSTART:20251001T080000" + System.lineSeparator() +
-              "DTEND:20251001T170000" + System.lineSeparator() +
-              "END:VEVENT" + System.lineSeparator() +
-              "END:VCALENDAR" + System.lineSeparator();
+          "BEGIN:VCALENDAR" + System.lineSeparator()
+              + "VERSION:2.0" + System.lineSeparator()
+              + "PRODID: Test" + System.lineSeparator()
+              + "BEGIN:VEVENT" + System.lineSeparator()
+              + "SUMMARY:A" + System.lineSeparator()
+              + "DTSTAMP:20251001T080000" + System.lineSeparator()
+              + "DTSTART:20251001T080000" + System.lineSeparator()
+              + "DTEND:20251001T170000" + System.lineSeparator()
+              + "END:VEVENT" + System.lineSeparator()
+              + "END:VCALENDAR" + System.lineSeparator();
 
       assertEquals(expected, content);
     } catch (Exception e) {

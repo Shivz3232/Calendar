@@ -272,8 +272,10 @@ public class ModelV1 implements Model {
     for (Event e : allEvents()) {
       builder.append("BEGIN:VEVENT").append(System.lineSeparator())
           .append("SUMMARY:").append(escape(e.subject())).append(System.lineSeparator())
-          .append("DTSTAMP:").append(e.startsAt().format(timestampFmt)).append(System.lineSeparator())
-          .append("DTSTART:").append(e.startsAt().format(timestampFmt)).append(System.lineSeparator())
+          .append("DTSTAMP:").append(e.startsAt().format(timestampFmt))
+          .append(System.lineSeparator())
+          .append("DTSTART:").append(e.startsAt().format(timestampFmt))
+          .append(System.lineSeparator())
           .append("DTEND:").append(e.endsAt().format(timestampFmt)).append(System.lineSeparator())
           .append("END:VEVENT").append(System.lineSeparator());
     }

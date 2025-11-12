@@ -36,7 +36,7 @@ import org.junit.Test;
 /**
  * Test class to test EditCommand.
  */
-public class EditCommandTest {
+public class EditEventCommandTest {
   private Model model;
   private View view;
   private TestAppendable output;

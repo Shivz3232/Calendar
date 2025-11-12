@@ -27,7 +27,8 @@ public class CreateCommandParserTest {
 
   @Test
   public void testMalformedCommand() {
-    Readable input = new StringReader("evants from 2025-01-01T00:00 to 2025-01-02T00:00\n");
+    Readable input = new StringReader("evants from 2025-01-01T00:00 to 2025-01-02T00:00"
+                                      + System.lineSeparator());
     assertNull(parser.parse(new Scanner(input)));
   }
 

@@ -1,21 +1,19 @@
-create event Product planning on 2025-10-06
-print events on 2025-10-06
-edit event subject Product planning from 2025-10-06T08:00 to 2025-10-06T17:00 with New Product Planning
-print events on 2025-10-06
-create event Party on 2025-10-01 repeats F for 5 times
-print events from 2025-10-01T00:00 to 2025-10-31T23:59
-edit events subject Party from 2025-10-17T08:00 with New Party
-print events from 2025-10-01T00:00 to 2025-10-31T23:59
-edit series subject Party from 2025-10-03T08:00 with Birthday Party
-print events from 2025-10-01T00:00 to 2025-10-31T23:59
-create event "PDP" on 2025-09-29 repeats M until 2025-11-01
-create event 1:1 from 2025-10-08T13:45 to 2025-10-08T14:15
-create event App Squad Standup from 2025-10-01T11:30 to 2025-10-01T12:00 repeats TR for 6 times
-print events from 2025-10-01T00:00 to 2025-10-31T23:59
-edit events end App Squad Standup from 2025-10-14T11:30 with 2025-10-14T20:45
-print events from 2025-10-01T00:00 to 2025-10-31T23:59
-create event FI Squad Standup from 2025-10-01T11:00 to 2025-10-01T11:30 repeats TR until 2025-11-01
-print events on 2025-10-16
-print events from 2025-10-05T00:00 to 2025-10-11T11:59
-export cal res/October.csv
+create calendar --name india --timezone Asia/Kolkata
+create calendar --name ny --timezone America/New_York
+use calendar --name india
+create event test1 from 2025-11-11T11:00 to 2025-11-11T12:00
+create event test2 on 2025-11-04 repeats W for 3 times
+print events from 2025-11-01T00:00 to 2025-12-01T00:00
+
+edit calendar --name india --property name india_2026
+print events from 2025-11-01T00:00 to 2025-12-01T00:00
+
+copy events on 2025-11-11 --target ny to 2025-12-11
+
+use calendar --name ny
+print events from 2025-01-01T00:00 to 2026-01-01T00:00
+
+edit calendar --name ny --property timezone America/Los_Angeles
+print events from 2025-01-01T00:00 to 2026-01-01T00:00
+
 exit
