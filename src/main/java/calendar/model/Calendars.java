@@ -47,6 +47,39 @@ public class Calendars implements Repository {
     return this.calendars.get(name);
   }
 
+  public void renameCalendar(String oldName, String newName) {
+    if (!calendars.containsKey(oldName)) {
+      throw new IllegalArgumentException("Calendar " + oldName + " does not exist");
+    }
+    if (calendars.containsKey(newName)) {
+      throw new IllegalArgumentException("Calendar " + newName + " already exists");
+    }
+
+    Calendar cal = calendars.remove(oldName);
+    calendars.put(newName, cal);
+
+    if (oldName.equals(activeCalendarName)) {
+      activeCalendarName = newName;
+    }
+  }
+
+  public void updateCalendarTimezone(String name, TimeZone newTimeZone) {
+    if (!calendars.containsKey(name)) {
+      throw new IllegalArgumentException("Calendar " + name + " does not exist");
+    }
+
+    Calendar oldCal = calendars.get(name);
+    CalendarImpl newCal = new CalendarImpl(newTimeZone);
+
+    // Reinsert events UNCHANGED (no zone conversion).
+    for (Event e : oldCal) {
+      newCal.insert(e);
+    }
+
+    calendars.put(name, newCal);
+    // activeCalendarName stays the same string key (name).
+  }
+
   @Override
   public boolean exists(Event event) {
     if (activeCalendarName == null) {

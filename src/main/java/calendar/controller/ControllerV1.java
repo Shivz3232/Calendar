@@ -3,6 +3,7 @@ package calendar.controller;
 import calendar.controller.parser.CopyEventCommandParser;
 import calendar.controller.parser.CreateCommandParser;
 import calendar.controller.parser.EditCommandParser;
+import calendar.controller.parser.EditEventCommandParser;
 import calendar.controller.parser.ExportCommandParser;
 import calendar.controller.parser.PrintCommandParser;
 import calendar.controller.parser.ShowStatusCommandParser;

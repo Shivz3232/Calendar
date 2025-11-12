@@ -287,6 +287,16 @@ public class ModelV1 implements Model {
   }
 
   @Override
+  public void renameCalendar(String oldName, String newName) {
+    calendars.renameCalendar(oldName, newName);
+  }
+
+  @Override
+  public void updateCalendarTimezone(String calendarName, TimeZone newTimeZone) {
+    calendars.updateCalendarTimezone(calendarName, newTimeZone);
+  }
+
+  @Override
   public void copyEvent(String subject, ZonedDateTime startsAt, String targetCalendarName,
                         ZonedDateTime targetStartsAt) {
     ZonedDateTime zoneAdjustedStartsAt =

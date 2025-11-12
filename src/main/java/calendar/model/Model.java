@@ -103,4 +103,8 @@ public interface Model {
   void copyEvent(String subject, ZonedDateTime startsAt, String targetCalendarName, ZonedDateTime targetStartsAt);
 
   void copyEvents(ZonedDateTime startsAt, ZonedDateTime endsAt, String targetCalendarName, LocalDate targetStartsAt);
+
+  void renameCalendar(String oldName, String newName);
+
+  void updateCalendarTimezone(String calendarName, TimeZone newTimeZone);
 }

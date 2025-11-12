@@ -6,7 +6,7 @@ import static org.junit.Assert.assertNull;
 
 import calendar.controller.Command;
 import calendar.controller.Parser;
-import calendar.controller.parser.EditCommandParser;
+import calendar.controller.parser.EditEventCommandParser;
 import java.io.StringReader;
 import java.util.Scanner;
 import org.junit.Before;
@@ -15,7 +15,7 @@ import org.junit.Test;
 /**
  * Test class to test EditCommandParser.
  */
-public class EditCommandParserTest {
+public class EditEventCommandParserTest {
   private Parser parser;
 
   /**
@@ -23,7 +23,7 @@ public class EditCommandParserTest {
    */
   @Before
   public void setUp() {
-    parser = new EditCommandParser();
+    parser = new EditEventCommandParser();
   }
 
   @Test

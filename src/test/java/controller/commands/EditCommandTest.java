@@ -9,7 +9,7 @@ import calendar.controller.Parser;
 import calendar.controller.commands.EditCommand;
 import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.EditScope;
-import calendar.controller.parser.EditCommandParser;
+import calendar.controller.parser.EditEventCommandParser;
 import calendar.model.Event;
 import calendar.model.EventV1;
 import calendar.model.Location;
@@ -48,7 +48,7 @@ public class EditCommandTest {
     model = new ModelV1();
     output = new TestAppendable();
     view = new AppendableView(output);
-    parser = new EditCommandParser();
+    parser = new EditEventCommandParser();
   }
 
   @Test
