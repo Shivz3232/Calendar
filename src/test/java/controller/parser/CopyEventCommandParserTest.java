@@ -9,6 +9,9 @@ import java.util.Scanner;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * A Junit test class to test the CopyEventCommandParser.
+ */
 public class CopyEventCommandParserTest {
   private Parser parser;
 

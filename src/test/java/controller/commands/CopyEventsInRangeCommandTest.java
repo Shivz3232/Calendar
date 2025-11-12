@@ -9,16 +9,20 @@ import calendar.view.AppendableView;
 import calendar.view.View;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZonedDateTime;
-import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * A Junit test class to test the CopyEventsInRangeCommand.
+ */
 public class CopyEventsInRangeCommandTest {
   private MockModel model;
   private View view;
   private Command command;
 
+  /**
+   * Sets up a mock model and view.
+   */
   @Before
   public void setUp() {
     model = new MockModel();
@@ -53,7 +57,8 @@ public class CopyEventsInRangeCommandTest {
     public LocalDate targetStartsAt;
 
     @Override
-    public void copyEvents(LocalDateTime startsAt, LocalDateTime endsAt, String targetCalendarName, LocalDate targetStartsAt) {
+    public void copyEvents(LocalDateTime startsAt, LocalDateTime endsAt, String targetCalendarName,
+                           LocalDate targetStartsAt) {
       this.startsAt = startsAt;
       this.endsAt = endsAt;
       this.targetCalendarName = targetCalendarName;

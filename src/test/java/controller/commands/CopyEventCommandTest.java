@@ -11,11 +11,17 @@ import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * A Junit test class to test the CopyEventCommand class.
+ */
 public class CopyEventCommandTest {
   private MockModel model;
   private View view;
   private Command command;
 
+  /**
+   * Sets up a mock model and view.
+   */
   @Before
   public void setUp() {
     model = new MockModel();
