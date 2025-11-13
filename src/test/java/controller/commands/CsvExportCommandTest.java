@@ -74,10 +74,14 @@ public class CsvExportCommandTest {
 
     try {
       String content = model.content;
-      assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time\n"
-          + "\"\"\"\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
-          + "\",\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
-          + "\"\n\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n", content);
+      assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time"
+          + System.lineSeparator()
+          + "\"\"\"\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM"
+          + System.lineSeparator()
+          + "\",\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM"
+          + System.lineSeparator()
+          + "\"\n\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM"
+          + System.lineSeparator(), content);
     } catch (Exception e) {
       assert false;
     }

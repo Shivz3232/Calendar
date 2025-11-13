@@ -140,6 +140,10 @@ public class ModelV1 implements Model {
 
   @Override
   public void editEvent(EditProperty property, Event targetEvent, String newValue) {
+    EventBuilder builder = new EventV1.Builder(targetEvent);
+    adjustBuilderTimezone(builder);
+    targetEvent =  builder.build();
+
     Event foundEvent = findEvent(targetEvent.subject(), targetEvent.startsAt(),
         targetEvent.endsAt());
 
@@ -164,6 +168,10 @@ public class ModelV1 implements Model {
 
   @Override
   public void editEventsForward(EditProperty property, Event targetEvent, String newValue) {
+    EventBuilder builder = new EventV1.Builder(targetEvent);
+    adjustBuilderTimezone(builder);
+    targetEvent =  builder.build();
+
     Event foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
 
     if (foundEvent == null) {
@@ -207,6 +215,10 @@ public class ModelV1 implements Model {
 
   @Override
   public void editEventSeries(EditProperty property, Event targetEvent, String newValue) {
+    EventBuilder builder = new EventV1.Builder(targetEvent);
+    adjustBuilderTimezone(builder);
+    targetEvent =  builder.build();
+
     Event foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
 
     if (foundEvent == null) {

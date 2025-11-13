@@ -263,7 +263,8 @@ public class EditEventCommandParserTest {
     model.createEvent(b -> b.subject("X").startsAt(s).endsAt(e));
 
     Command cmd = parser.parse(new Scanner(new StringReader(
-        "event subject \"X\" from 2026-02-01T09:00 to 2026-02-01T10:00 with Y\n")));
+        "event subject \"X\" from 2026-02-01T09:00 to 2026-02-01T10:00 with Y"
+            + System.lineSeparator())));
     assertNotNull(cmd);
     cmd.execute(model, view);
 
