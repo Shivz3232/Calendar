@@ -4,6 +4,7 @@ import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.ShowStatus;
 import calendar.model.exceptions.ClashWithAnExistingEvent;
 import calendar.model.util.SeriesDatesGenerator;
+import calendar.view.View;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,6 +13,7 @@ import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -396,6 +398,35 @@ public class ModelV1 implements Model {
     calendars.getCalendar(targetCalendarName).insertAll(eventsToBeInserted);
   }
 
+  @Override
+  public Consumer<View> printEventsInRange(LocalDateTime start, LocalDateTime end) {
+    ZoneId currentZoneId = calendars.activeCalendar().getTimeZone().toZoneId();
+
+    List<Event> events = filterEvents(
+        event -> (event.endsAt().equals(start.atZone(currentZoneId))
+            || event.endsAt().isAfter(
+            start.atZone(currentZoneId)
+        ))
+            && (event.startsAt().equals(end.atZone(currentZoneId))
+            || event.startsAt().isBefore(
+            end.atZone(currentZoneId))));
+
+    sortEvents(events);
+
+    return view -> {
+      for (Event event : events) {
+        view.render(
+            event.subject()
+                + " - "
+                + event.startsAt().toLocalDateTime()
+                + " - "
+                + event.endsAt().toLocalDateTime()
+                + System.lineSeparator()
+        );
+      }
+    };
+  }
+
   private List<Event> generateEventsWithSeriesDates(EventBuilder builder,
                                                     List<List<ZonedDateTime>> seriesDates)
       throws ClashWithAnExistingEvent {
@@ -594,5 +625,23 @@ public class ModelV1 implements Model {
     }
 
     return targetStartsAt.minusDays(1).atTime(zoneAdjustedStartsAt.toLocalTime());
+  }
+
+  private void sortEvents(List<Event> events) {
+    events.sort((o1, o2) -> {
+      if (o1.startsAt().isBefore(o2.startsAt())) {
+        return -1;
+      } else if (o1.startsAt().equals(o2.startsAt())) {
+        if (o1.endsAt().isBefore(o2.endsAt())) {
+          return -1;
+        } else if (o1.endsAt().equals(o2.endsAt())) {
+          return o1.subject().compareTo(o2.subject());
+        } else {
+          return 1;
+        }
+      } else {
+        return 1;
+      }
+    });
   }
 }

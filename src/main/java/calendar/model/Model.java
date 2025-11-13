@@ -2,6 +2,7 @@ package calendar.model;
 
 import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.ShowStatus;
+import calendar.view.View;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -159,4 +160,13 @@ public interface Model {
    * @param newTimeZone the new time zone value
    */
   void updateCalendarTimezone(String calendarName, TimeZone newTimeZone);
+
+  /**
+   * This method allows the controller to get all the events in a time range rendered to a view.
+   *
+   * @param start The starting point of time range.
+   * @param end The ending point of time range.
+   * @return A consumer that consumer a View.
+   */
+  Consumer<View> printEventsInRange(LocalDateTime start, LocalDateTime end);
 }

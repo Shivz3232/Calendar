@@ -13,10 +13,15 @@ This gave us the flexibility of assigning name and timezone to a repository, ena
 model to support the new multi-calendar features.
 
 
-## Moved export logic to model - to avoid leaking event details to controller.
+## Moved export logic to model.
 
 Having the export functionality in the controller exposes the Event interface, making the controller tightly
 coupled with the ModelV1. Thus moving the export functions to the model decouples the two.
+
+## Moved printing logic to model
+
+Having the print functionality in the controller exposes the Event interface, making the controller tightly
+coupled with the ModelV1. Thus moving the print function to the model decouples the two.
 
 ## Had to split create command parser
 
