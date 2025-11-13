@@ -16,4 +16,6 @@ print events from 2025-01-01T00:00 to 2026-01-01T00:00
 edit calendar --name ny --property timezone America/Los_Angeles
 print events from 2025-01-01T00:00 to 2026-01-01T00:00
 
+export cal res/ny.ics
+
 exit
