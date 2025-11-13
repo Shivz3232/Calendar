@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.TimeZone;
+import java.util.function.Consumer;
 
 /**
  * This class represents the command used to print all events in a given range by the controller.
@@ -29,42 +30,7 @@ public class PrintCommand implements Command {
 
   @Override
   public void execute(Model model, View view) {
-    List<Event> events = model.filterEvents(
-        event -> (event.endsAt().equals(startsAt.atZone(TimeZone.getDefault().toZoneId()))
-            || event.endsAt().isAfter(
-                startsAt.atZone(TimeZone.getDefault().toZoneId())
-            ))
-            && (event.startsAt().equals(endsAt.atZone(TimeZone.getDefault().toZoneId()))
-            || event.startsAt().isBefore(
-                endsAt.atZone(TimeZone.getDefault().toZoneId()))));
-
-    sortEvents(events);
-
-    for (Event event : events) {
-      view.render(event.subject()
-          + " - "
-          + event.startsAt().toLocalDateTime()
-          + " - "
-          + event.endsAt().toLocalDateTime()
-          + System.lineSeparator());
-    }
-  }
-
-  private void sortEvents(List<Event> events) {
-    events.sort((o1, o2) -> {
-      if (o1.startsAt().isBefore(o2.startsAt())) {
-        return -1;
-      } else if (o1.startsAt().equals(o2.startsAt())) {
-        if (o1.endsAt().isBefore(o2.endsAt())) {
-          return -1;
-        } else if (o1.endsAt().equals(o2.endsAt())) {
-          return o1.subject().compareTo(o2.subject());
-        } else {
-          return 1;
-        }
-      } else {
-        return 1;
-      }
-    });
+    Consumer<View> printer = model.printEventsInRange(startsAt, endsAt);
+    printer.accept(view);
   }
 }
