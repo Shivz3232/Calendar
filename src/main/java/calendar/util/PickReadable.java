@@ -50,7 +50,7 @@ public class PickReadable {
    * @return A buffered writer that writes to the target file.
    * @throws IOException If it wasn't possible to create a writer to the requested file location.
    */
-  private static Readable newFileReader(String filePath) throws IOException {
+  protected static Readable newFileReader(String filePath) throws IOException {
     return Files.newBufferedReader(PathObj.getPathObj(filePath));
   }
 

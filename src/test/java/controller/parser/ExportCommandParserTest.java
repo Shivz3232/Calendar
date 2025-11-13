@@ -33,6 +33,12 @@ public class ExportCommandParserTest {
   }
 
   @Test
+  public void testExportToIcal() {
+    Readable input = new StringReader("export cal test.ics");
+    assertNotNull(parser.parse(new Scanner(input)));
+  }
+
+  @Test
   public void testValidCommand() {
     Readable input = new StringReader("cal output.csv\n");
     Command command = parser.parse(new Scanner(input));

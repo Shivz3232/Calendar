@@ -5,7 +5,6 @@ import calendar.model.Event;
 import calendar.model.Model;
 import calendar.view.View;
 import java.time.LocalDateTime;
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.TimeZone;
@@ -14,8 +13,8 @@ import java.util.TimeZone;
  * This class represents the command used to print all events in a given range by the controller.
  */
 public class PrintCommand implements Command {
-  private final ZonedDateTime startsAt;
-  private final ZonedDateTime endsAt;
+  private final LocalDateTime startsAt;
+  private final LocalDateTime endsAt;
 
   /**
    * Initializes the print command with the observation window.
@@ -24,15 +23,20 @@ public class PrintCommand implements Command {
    * @param endsAt   The ending timestamp of the observation window.
    */
   public PrintCommand(LocalDateTime startsAt, LocalDateTime endsAt) {
-    this.startsAt = Objects.requireNonNull(startsAt).atZone(TimeZone.getDefault().toZoneId());
-    this.endsAt = Objects.requireNonNull(endsAt).atZone(TimeZone.getDefault().toZoneId());
+    this.startsAt = Objects.requireNonNull(startsAt);
+    this.endsAt = Objects.requireNonNull(endsAt);
   }
 
   @Override
   public void execute(Model model, View view) {
     List<Event> events = model.filterEvents(
-        event -> (event.endsAt().equals(startsAt) || event.endsAt().isAfter(startsAt))
-            && (event.startsAt().equals(endsAt) || event.startsAt().isBefore(endsAt)));
+        event -> (event.endsAt().equals(startsAt.atZone(TimeZone.getDefault().toZoneId()))
+            || event.endsAt().isAfter(
+                startsAt.atZone(TimeZone.getDefault().toZoneId())
+            ))
+            && (event.startsAt().equals(endsAt.atZone(TimeZone.getDefault().toZoneId()))
+            || event.startsAt().isBefore(
+                endsAt.atZone(TimeZone.getDefault().toZoneId()))));
 
     sortEvents(events);
 

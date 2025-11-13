@@ -91,7 +91,7 @@ public interface Model {
    * @param dateTime The date and time to check
    * @return Status enum indicating BUSY or AVAILABLE
    */
-  ShowStatus showStatus(ZonedDateTime dateTime);
+  ShowStatus showStatus(LocalDateTime dateTime);
 
   /**
    * Method to export calendar in csv format.

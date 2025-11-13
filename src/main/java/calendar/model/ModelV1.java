@@ -155,7 +155,6 @@ public class ModelV1 implements Model {
         newSeriesId);
 
     if (calendars.exists(modifiedEvent)) {
-      calendars.insert(foundEvent); // Rollback
       throw new IllegalArgumentException(
           "Event with same subject, start, and end already exists");
     }
@@ -196,7 +195,6 @@ public class ModelV1 implements Model {
       Event modified = applyPropertyChangeWithSeriesId(event, property, newValue, newSeriesId);
 
       if (calendars.exists(modified)) {
-        calendars.insertAll(eventsFromTarget); // Rollback
         throw new IllegalArgumentException(
             "Edit would create event with same subject, start, and end as existing event");
       }
@@ -229,7 +227,6 @@ public class ModelV1 implements Model {
       Event modified = applyPropertyChangeWithSeriesId(event, property, newValue, newSeriesId);
 
       if (calendars.exists(modified)) {
-        calendars.insertAll(seriesEvents); // Rollback
         throw new IllegalArgumentException(
             "Edit would create event with same subject, start, and end as existing event");
       }
@@ -286,10 +283,13 @@ public class ModelV1 implements Model {
   }
 
   @Override
-  public ShowStatus showStatus(ZonedDateTime dateTime) {
+  public ShowStatus showStatus(LocalDateTime dateTime) {
+    ZonedDateTime zonedDateTime =
+        dateTime.atZone(calendars.activeCalendar().getTimeZone().toZoneId());
+
     for (Event event : calendars) {
-      if (dateTime.isEqual(event.startsAt()) || dateTime.isAfter(event.startsAt())
-          && dateTime.isBefore(event.endsAt())) {
+      if (zonedDateTime.isEqual(event.startsAt()) || zonedDateTime.isAfter(event.startsAt())
+          && zonedDateTime.isBefore(event.endsAt())) {
         return ShowStatus.BUSY;
       }
     }
@@ -478,7 +478,7 @@ public class ModelV1 implements Model {
    * Method used to write to a file.
    *
    * @param filePath the file path to write to
-   * @param content the content to be written
+   * @param content  the content to be written
    */
   protected void writeToFile(String filePath, String content) {
     try (BufferedWriter writer = newWriter(filePath)) {

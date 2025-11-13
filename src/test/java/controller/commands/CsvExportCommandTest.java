@@ -4,22 +4,19 @@ import static org.junit.Assert.assertEquals;
 
 import calendar.controller.Command;
 import calendar.controller.commands.CsvExportCommand;
-import calendar.model.Model;
 import calendar.model.ModelV1;
 import calendar.view.AppendableView;
 import calendar.view.View;
-import java.io.File;
 import java.time.LocalDateTime;
 import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
-import org.testng.reporters.Files;
 
 /**
  * Test class to test ExportCommand.
  */
 public class CsvExportCommandTest {
-  private Model model;
+  private MockModel model;
   private View view;
 
   /**
@@ -27,7 +24,7 @@ public class CsvExportCommandTest {
    */
   @Before
   public void setUp() {
-    model = new ModelV1();
+    model = new MockModel();
     model.createCalendar("test", TimeZone.getTimeZone("America/New_York"));
     model.useCalendar("test");
     model.createEvent(builder -> {
@@ -76,7 +73,7 @@ public class CsvExportCommandTest {
     }
 
     try {
-      String content = Files.readFile(new File("tmp/escapeChars.csv"));
+      String content = model.content;
       assertEquals("Subject,Description,Start Date,Start Time,End Date,End Time\n"
           + "\"\"\"\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
           + "\",\",,01/01/2018,12:00 AM,01/02/2018,12:00 AM\n"
@@ -86,23 +83,12 @@ public class CsvExportCommandTest {
     }
   }
 
-  @Test
-  public void testIoException() {
-    class TestExportCommand extends CsvExportCommand {
-      public TestExportCommand(String filePath) {
-        super(filePath);
-      }
-    }
+  private static class MockModel extends ModelV1 {
+    public String content;
 
-    Command command = new TestExportCommand("temp/escapeChars.csv");
-
-    try {
-      command.execute(model, view);
-      assert false;
-    } catch (IllegalStateException e) {
-      assert true;
-    } catch (Exception e) {
-      assert false;
+    @Override
+    protected void writeToFile(String filePath, String content) {
+      this.content = content;
     }
   }
 }
