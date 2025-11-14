@@ -75,7 +75,7 @@ tasks.register('cleanTestTmp') {
 
 test {
     useJUnit()
-    finalizedBy tasks.jacocoTestReport, tasks.cleanTestTmp
+    finalizedBy tasks.cleanTestTmp
     ignoreFailures = true
     dependsOn tasks.prepareTestTmp
 }
