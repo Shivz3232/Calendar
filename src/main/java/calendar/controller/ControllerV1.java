@@ -3,7 +3,6 @@ package calendar.controller;
 import calendar.controller.parser.CopyEventCommandParser;
 import calendar.controller.parser.CreateCommandParser;
 import calendar.controller.parser.EditCommandParser;
-import calendar.controller.parser.EditEventCommandParser;
 import calendar.controller.parser.ExportCommandParser;
 import calendar.controller.parser.PrintCommandParser;
 import calendar.controller.parser.ShowStatusCommandParser;
@@ -18,17 +17,20 @@ import java.util.Scanner;
 /**
  * This class represents the controller of the calendar application.
  */
-public class ControllerV1 implements Controller {
-  private final Readable reader;
+public class ControllerV1 implements TextController {
+  private final Model model;
+  private final View view;
   private final Map<String, Parser> parsers;
 
   /**
    * Initialize the controller using a specific input source.
    *
-   * @param reader A readable object from where commands should be read.
+   * @param model The model controller will use for the Model layer.
+   * @param view  The view controller will use for the View layer.
    */
-  public ControllerV1(Readable reader) {
-    this.reader = Objects.requireNonNull(reader);
+  public ControllerV1(Model model, View view) {
+    this.model = Objects.requireNonNull(model);
+    this.view = Objects.requireNonNull(view);
 
     this.parsers = new HashMap<>();
     parsers.put("create", new CreateCommandParser());
@@ -43,13 +45,10 @@ public class ControllerV1 implements Controller {
   /**
    * A method to start the controller.
    *
-   * @param model The model controller will use for the Model layer.
-   * @param view  The view controller will use for the View layer.
+   * @param readable Source for the input.
    */
-  public void go(Model model, View view) {
-    Objects.requireNonNull(model);
-
-    Scanner scanner = new Scanner(this.reader);
+  public void go(Readable readable) {
+    Scanner scanner = new Scanner(readable);
     while (true) {
       String input = scanner.next();
 

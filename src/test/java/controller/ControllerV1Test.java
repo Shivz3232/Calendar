@@ -308,6 +308,6 @@ public class ControllerV1Test {
             + "exit" + System.lineSeparator()
     );
 
-    new ControllerV1(input).go(model, view);
+    new ControllerV1(model, view).go(input);
   }
 }
