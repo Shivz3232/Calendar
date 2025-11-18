@@ -4,7 +4,7 @@ import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.ShowStatus;
 import calendar.model.exceptions.ClashWithAnExistingEvent;
 import calendar.model.util.SeriesDatesGenerator;
-import calendar.view.View;
+import calendar.view.textual.View;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;

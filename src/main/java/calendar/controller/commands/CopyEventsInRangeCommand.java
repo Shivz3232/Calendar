@@ -2,12 +2,10 @@ package calendar.controller.commands;
 
 import calendar.controller.Command;
 import calendar.model.Model;
-import calendar.view.View;
+import calendar.view.textual.View;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZonedDateTime;
 import java.util.Objects;
-import java.util.TimeZone;
 
 /**
  * This class represents the command to copy events in range.

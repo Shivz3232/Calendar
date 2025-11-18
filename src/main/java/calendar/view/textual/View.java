@@ -1,4 +1,4 @@
-package calendar.view;
+package calendar.view.textual;
 
 /**
  * This interface represents the required methods to supported by the view layer of the calendar

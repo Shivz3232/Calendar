@@ -2,11 +2,9 @@ package calendar.controller.commands;
 
 import calendar.controller.Command;
 import calendar.model.Model;
-import calendar.view.View;
+import calendar.view.textual.View;
 import java.time.LocalDateTime;
-import java.time.ZonedDateTime;
 import java.util.Objects;
-import java.util.TimeZone;
 
 /**
  * Command to show the user's status (busy or available) at a given time.

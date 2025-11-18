@@ -2,18 +2,6 @@ package controller;
 
 import static org.junit.Assert.assertEquals;
 
-import calendar.controller.ControllerV1;
-import calendar.model.Model;
-import calendar.model.ModelV1;
-import calendar.view.AppendableView;
-import calendar.view.View;
-import java.io.File;
-import java.io.StringReader;
-import java.util.TimeZone;
-import org.junit.Before;
-import org.junit.Test;
-import org.testng.reporters.Files;
-
 /**
  * A Junit test class to test if the exported file contains the right content.
  */

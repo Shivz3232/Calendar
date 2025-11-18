@@ -1,7 +1,7 @@
 package calendar.controller;
 
 import calendar.model.Model;
-import calendar.view.View;
+import calendar.view.textual.View;
 
 /**
  * This interface templates the set of methods used by the controller to execute the command.

@@ -1,4 +1,4 @@
-package calendar.view;
+package calendar.view.textual;
 
 import java.io.IOException;
 

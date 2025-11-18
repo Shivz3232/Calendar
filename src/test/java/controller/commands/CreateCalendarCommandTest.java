@@ -4,8 +4,8 @@ import calendar.controller.Command;
 import calendar.controller.commands.CreateCalendarCommand;
 import calendar.model.Model;
 import calendar.model.ModelV1;
-import calendar.view.AppendableView;
-import calendar.view.View;
+import calendar.view.textual.AppendableView;
+import calendar.view.textual.View;
 import org.junit.Before;
 import org.junit.Test;
 

@@ -1,13 +1,10 @@
 package calendar.controller.commands;
 
 import calendar.controller.Command;
-import calendar.model.Event;
 import calendar.model.Model;
-import calendar.view.View;
+import calendar.view.textual.View;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Objects;
-import java.util.TimeZone;
 import java.util.function.Consumer;
 
 /**

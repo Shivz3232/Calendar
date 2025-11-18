@@ -1,5 +1,7 @@
-package calendar.controller;
+package calendar.controller.textual;
 
+import calendar.controller.Command;
+import calendar.controller.Parser;
 import calendar.controller.parser.CopyEventCommandParser;
 import calendar.controller.parser.CreateCommandParser;
 import calendar.controller.parser.EditCommandParser;
@@ -8,7 +10,7 @@ import calendar.controller.parser.PrintCommandParser;
 import calendar.controller.parser.ShowStatusCommandParser;
 import calendar.controller.parser.UseCommandParser;
 import calendar.model.Model;
-import calendar.view.View;
+import calendar.view.textual.View;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -17,7 +19,7 @@ import java.util.Scanner;
 /**
  * This class represents the controller of the calendar application.
  */
-public class ControllerV1 implements TextController {
+public class ControllerV1 implements Controller {
   private final Model model;
   private final View view;
   private final Map<String, Parser> parsers;

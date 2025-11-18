@@ -1,9 +1,8 @@
 package view;
 
-import calendar.view.AppendableView;
-import calendar.view.View;
+import calendar.view.textual.AppendableView;
+import calendar.view.textual.View;
 import java.io.IOException;
-import org.junit.Before;
 import org.junit.Test;
 
 /**

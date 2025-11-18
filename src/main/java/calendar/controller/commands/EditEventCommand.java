@@ -3,7 +3,7 @@ package calendar.controller.commands;
 import calendar.controller.Command;
 import calendar.model.Event;
 import calendar.model.Model;
-import calendar.view.View;
+import calendar.view.textual.View;
 
 /**
  * Command to edit calendar events.

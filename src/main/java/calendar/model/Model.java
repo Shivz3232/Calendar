@@ -2,11 +2,10 @@ package calendar.model;
 
 import calendar.controller.commands.EditProperty;
 import calendar.controller.commands.ShowStatus;
-import calendar.view.View;
+import calendar.view.textual.View;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZonedDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.TimeZone;

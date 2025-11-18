@@ -2,11 +2,11 @@ package controller;
 
 import static org.junit.Assert.assertEquals;
 
-import calendar.controller.ControllerV1;
+import calendar.controller.textual.ControllerV1;
 import calendar.model.Model;
 import calendar.model.ModelV1;
-import calendar.view.AppendableView;
-import calendar.view.View;
+import calendar.view.textual.AppendableView;
+import calendar.view.textual.View;
 import java.io.StringReader;
 import org.junit.Before;
 import org.junit.Test;
