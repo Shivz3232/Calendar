@@ -3,6 +3,7 @@ package calendar.controller.gui;
 import calendar.model.Model;
 import calendar.view.gui.View;
 import java.util.Objects;
+import java.util.TimeZone;
 
 public class ControllerV1 implements Controller {
   private final Model model;
@@ -15,6 +16,9 @@ public class ControllerV1 implements Controller {
 
   @Override
   public void go() {
+    model.createCalendar("default", TimeZone.getDefault());
+    model.useCalendar("default");
+
     view.display();
   }
 }
