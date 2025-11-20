@@ -2,6 +2,7 @@ package calendar.view.gui.v1;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.util.Objects;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -9,13 +10,17 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 public class Header extends JPanel {
-  public Header() {
+  private final ViewConfiguration configuration;
+
+  public Header(ViewConfiguration configuration) {
     super();
+    this.configuration = Objects.requireNonNull(configuration);
+
     setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
 
     setBackground(Color.WHITE);
 
-    JLabel activeMonthLabel = new JLabel("October 2025");
+    JLabel activeMonthLabel = new JLabel(this.configuration.getMonth().toString() + " " + configuration.getYear());
     activeMonthLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
 
     JButton previousMonthButton = new IconButton("assets/previousMonth.png", 16, "previousMonth");
