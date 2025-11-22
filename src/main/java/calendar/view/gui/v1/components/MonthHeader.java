@@ -1,0 +1,101 @@
+package calendar.view.gui.v1.components;
+
+import calendar.controller.gui.ControllerEventBus;
+import calendar.controller.gui.events.MonthChangedEvent;
+import calendar.view.gui.v1.ViewEventBus;
+import calendar.view.gui.v1.events.ChangeMonthEvent;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.time.YearMonth;
+import java.time.format.TextStyle;
+import java.util.Locale;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+
+public class MonthHeader extends JPanel implements ActionListener {
+  private final String PREVIOUS_MONTH_ACTION_COMMAND = "previous_month";
+  private final String NEXT_MONTH_ACTION_COMMAND = "next_month";
+
+  private YearMonth activeYearMonth;
+
+  private final JLabel activeYearMonthLabel;
+  private final JButton previousMonthButton;
+  private final JButton nextMonthButton;
+
+  private final ViewEventBus viewEventBus;
+  private final ControllerEventBus controllerEventBus;
+
+  public MonthHeader(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus, YearMonth yearMonth) {
+    super();
+
+    this.viewEventBus = viewEventBus;
+    this.controllerEventBus = controllerEventBus;
+    this.activeYearMonth = yearMonth;
+
+    setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
+    setBackground(Color.WHITE);
+
+    this.activeYearMonthLabel =
+        new JLabel(formatMonthName(activeYearMonth));
+    this.activeYearMonthLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
+
+    this.previousMonthButton =
+        new IconButton("assets/previousMonth.png", 16, PREVIOUS_MONTH_ACTION_COMMAND);
+    this.previousMonthButton.addActionListener(this);
+
+    this.nextMonthButton = new IconButton("assets/nextMonth.png", 16, NEXT_MONTH_ACTION_COMMAND);
+    this.nextMonthButton.addActionListener(this);
+
+    add(this.previousMonthButton);
+    add(Box.createHorizontalStrut(10));
+
+    add(Box.createHorizontalGlue());
+    add(this.activeYearMonthLabel);
+    add(Box.createHorizontalGlue());
+
+    add(Box.createHorizontalStrut(10));
+    add(this.nextMonthButton);
+
+    registerControllerEventHandlers();
+  }
+
+  private void registerControllerEventHandlers() {
+    controllerEventBus.subscribe(MonthChangedEvent.class, this::handleMonthChangedEvent);
+  }
+
+  @Override
+  public void actionPerformed(ActionEvent e) {
+    switch (e.getActionCommand()) {
+      case PREVIOUS_MONTH_ACTION_COMMAND:
+        viewEventBus.publish(new ChangeMonthEvent(activeYearMonth.minusMonths(1)));
+        return;
+      case NEXT_MONTH_ACTION_COMMAND:
+        viewEventBus.publish(new ChangeMonthEvent(activeYearMonth.plusMonths(1)));
+        return;
+    }
+
+    throw new UnsupportedOperationException("Not supported yet.");
+  }
+
+  private void handleMonthChangedEvent(MonthChangedEvent event) {
+    this.activeYearMonth = event.yearMonth;
+    updateLabel();
+  }
+
+  private void updateLabel() {
+    activeYearMonthLabel.setText(formatMonthName(activeYearMonth));
+
+    revalidate();
+    repaint();
+  }
+
+  private static String formatMonthName(YearMonth ym) {
+    return ym.getMonth().getDisplayName(TextStyle.FULL, Locale.getDefault())
+        + " " + ym.getYear();
+  }
+}

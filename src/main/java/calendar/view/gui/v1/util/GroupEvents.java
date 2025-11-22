@@ -1,4 +1,4 @@
-package calendar.controller.gui.util;
+package calendar.view.gui.v1.util;
 
 import calendar.model.Event;
 import java.time.YearMonth;

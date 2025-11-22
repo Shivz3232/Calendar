@@ -1,9 +1,11 @@
+import calendar.controller.gui.ControllerEventBus;
 import calendar.controller.textual.Controller;
 import calendar.controller.textual.ControllerV1;
 import calendar.model.Model;
 import calendar.model.ModelV1;
 import calendar.util.PickReadable;
 import calendar.view.gui.v1.View;
+import calendar.view.gui.v1.ViewEventBus;
 import calendar.view.textual.AppendableView;
 
 /**
@@ -22,9 +24,16 @@ public class CalendarRunner {
 
   private static void gui() {
     Model model = new ModelV1();
-    calendar.view.gui.View view = new View();
-    calendar.controller.gui.Controller controller = new calendar.controller.gui.ControllerV1(model, view);
+
+    ViewEventBus viewEventBus = new ViewEventBus();
+    ControllerEventBus controllerEventBus = new ControllerEventBus();
+
+    calendar.controller.gui.Controller controller = new calendar.controller.gui.ControllerV1(controllerEventBus, viewEventBus, model);
+
+    calendar.view.gui.View view = new View(viewEventBus, controllerEventBus);
+
     controller.go();
+    view.display();
   }
 
   private static void textual(String[] args) {
