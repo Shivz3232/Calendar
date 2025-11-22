@@ -3,10 +3,10 @@ package controller.parser;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
-import calendar.controller.Command;
-import calendar.controller.Parser;
-import calendar.controller.commands.CsvExportCommand;
-import calendar.controller.parser.ExportCommandParser;
+import calendar.controller.textual.Command;
+import calendar.controller.textual.Parser;
+import calendar.controller.textual.commands.CsvExportCommand;
+import calendar.controller.textual.parser.ExportCommandParser;
 import java.io.StringReader;
 import java.util.Scanner;
 import org.junit.Before;

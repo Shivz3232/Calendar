@@ -1,7 +1,7 @@
 package calendar.model;
 
-import calendar.controller.commands.EditProperty;
-import calendar.controller.commands.ShowStatus;
+import calendar.controller.textual.commands.EditProperty;
+import calendar.controller.textual.commands.ShowStatus;
 import calendar.model.exceptions.ClashWithAnExistingEvent;
 import calendar.model.util.SeriesDatesGenerator;
 import calendar.view.textual.View;
@@ -318,6 +318,25 @@ public class ModelV1 implements Model {
   @Override
   public void createCalendar(String calendarName, TimeZone timeZone) {
     calendars.createCalendar(calendarName, timeZone);
+  }
+
+  @Override
+  public List<String> getCalendars() {
+    return calendars.getCalendars();
+  }
+
+  @Override
+  public List<Event> eventsInRange(LocalDateTime start, LocalDateTime end) {
+    ZoneId currentZoneId = calendars.activeCalendar().getTimeZone().toZoneId();
+
+    return filterEvents(
+        event -> (event.endsAt().equals(start.atZone(currentZoneId))
+            || event.endsAt().isAfter(
+            start.atZone(currentZoneId)
+        ))
+            && (event.startsAt().equals(end.atZone(currentZoneId))
+            || event.startsAt().isBefore(
+            end.atZone(currentZoneId))));
   }
 
   @Override

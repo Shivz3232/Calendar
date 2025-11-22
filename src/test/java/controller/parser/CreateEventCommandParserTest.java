@@ -2,8 +2,8 @@ package controller.parser;
 
 import static org.junit.Assert.assertNull;
 
-import calendar.controller.Parser;
-import calendar.controller.parser.CreateEventCommandParser;
+import calendar.controller.textual.Parser;
+import calendar.controller.textual.parser.CreateEventCommandParser;
 import java.io.StringReader;
 import java.util.Scanner;
 import org.junit.Before;

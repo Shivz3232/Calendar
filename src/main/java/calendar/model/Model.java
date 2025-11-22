@@ -1,7 +1,7 @@
 package calendar.model;
 
-import calendar.controller.commands.EditProperty;
-import calendar.controller.commands.ShowStatus;
+import calendar.controller.textual.commands.EditProperty;
+import calendar.controller.textual.commands.ShowStatus;
 import calendar.view.textual.View;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -106,6 +106,9 @@ public interface Model {
    * @param filePath the filepath to be exported to
    */
   void exportToIcal(String filePath);
+
+  List<String> getCalendars();
+  List<Event> eventsInRange(LocalDateTime start, LocalDateTime end);
 
   /**
    * Method used to use a calendar.

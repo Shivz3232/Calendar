@@ -2,8 +2,8 @@ package controller.commands;
 
 import static org.junit.Assert.assertEquals;
 
-import calendar.controller.Command;
-import calendar.controller.commands.ShowStatusCommand;
+import calendar.controller.textual.Command;
+import calendar.controller.textual.commands.ShowStatusCommand;
 import calendar.model.Model;
 import calendar.model.ModelV1;
 import calendar.view.textual.AppendableView;

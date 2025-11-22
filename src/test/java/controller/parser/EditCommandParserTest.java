@@ -3,9 +3,9 @@ package controller.parser;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
-import calendar.controller.Command;
-import calendar.controller.Parser;
-import calendar.controller.parser.EditCommandParser;
+import calendar.controller.textual.Command;
+import calendar.controller.textual.Parser;
+import calendar.controller.textual.parser.EditCommandParser;
 import java.io.StringReader;
 import java.util.Scanner;
 import org.junit.Before;

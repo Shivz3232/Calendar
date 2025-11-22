@@ -4,12 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
 
-import calendar.controller.Command;
-import calendar.controller.Parser;
-import calendar.controller.commands.EditEventCommand;
-import calendar.controller.commands.EditProperty;
-import calendar.controller.commands.EditScope;
-import calendar.controller.parser.EditEventCommandParser;
+import calendar.controller.textual.Command;
+import calendar.controller.textual.Parser;
+import calendar.controller.textual.commands.EditEventCommand;
+import calendar.controller.textual.commands.EditProperty;
+import calendar.controller.textual.commands.EditScope;
+import calendar.controller.textual.parser.EditEventCommandParser;
 import calendar.model.Event;
 import calendar.model.EventV1;
 import calendar.model.Location;

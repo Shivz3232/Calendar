@@ -2,13 +2,10 @@ package model;
 
 import static org.junit.Assert.assertEquals;
 
-import calendar.controller.commands.CsvExportCommand;
 import calendar.model.Event;
 import calendar.model.Location;
 import calendar.model.ModelV1;
 import calendar.model.Status;
-import java.io.BufferedWriter;
-import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

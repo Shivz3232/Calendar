@@ -1,17 +1,22 @@
 package calendar.view.gui.v1;
 
-import java.time.LocalDate;
+import calendar.model.Event;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
 
 public class ViewConfiguration {
-  private ViewFormat viewFormat;
   private final LocalDateTime now;
+  private ViewFormat viewFormat;
+  private List<String> calendars;
+  private Map<Integer, List<Event>> events;
+  private YearMonth activeMonth;
 
-  public ViewConfiguration(ViewFormat viewFormat) {
-    this.viewFormat = viewFormat;
+  public ViewConfiguration() {
     this.now = LocalDateTime.now();
+    this.activeMonth = YearMonth.of(now.getYear(), now.getMonth());
   }
 
   public ViewFormat getViewFormat() {
@@ -22,23 +27,35 @@ public class ViewConfiguration {
     this.viewFormat = viewFormat;
   }
 
-  public LocalDate getToday() {
-    return now.toLocalDate();
-  }
-
-  public int getYear() {
+  public int getCurrentYear() {
     return now.getYear();
   }
 
-  public Month getMonth() {
+  public Month getCurrentMonth() {
     return now.getMonth();
   }
 
-  public YearMonth getYearMonth() {
+  public YearMonth getCurrentYearMonth() {
     return YearMonth.of(now.getYear(), now.getMonth());
   }
 
-  public int getDayOfMonth() {
-    return now.getDayOfMonth();
+  public YearMonth getActiveYearMonth() {
+    return this.activeMonth;
+  }
+
+  public void setActiveYearMonth(YearMonth activeYearMonth) {
+    this.activeMonth = activeYearMonth;
+  }
+
+  public void setCalendars(List<String> calendars) {
+    this.calendars = calendars;
+  }
+
+  public void setEvents(Map<Integer, List<Event>> events) {
+    this.events = events;
+  }
+
+  public Map<Integer, List<Event>> getEvents() {
+    return this.events;
   }
 }

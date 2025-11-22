@@ -1,5 +1,6 @@
 package calendar.model;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -83,6 +84,10 @@ public class Calendars implements Repository {
     }
 
     return this.calendars.get(name);
+  }
+
+  public List<String> getCalendars() {
+    return new ArrayList<>(calendars.keySet());
   }
 
   /**

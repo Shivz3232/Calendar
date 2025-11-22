@@ -1,7 +1,7 @@
 package controller.commands;
 
-import calendar.controller.Command;
-import calendar.controller.commands.CreateCalendarCommand;
+import calendar.controller.textual.Command;
+import calendar.controller.textual.commands.CreateCalendarCommand;
 import calendar.model.Model;
 import calendar.model.ModelV1;
 import calendar.view.textual.AppendableView;

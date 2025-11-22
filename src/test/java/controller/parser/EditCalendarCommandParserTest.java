@@ -3,8 +3,8 @@ package controller.parser;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 
-import calendar.controller.Parser;
-import calendar.controller.parser.EditCalendarCommandParser;
+import calendar.controller.textual.Parser;
+import calendar.controller.textual.parser.EditCalendarCommandParser;
 import java.io.StringReader;
 import java.util.Scanner;
 import org.junit.Before;

@@ -5,9 +5,9 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 
-import calendar.controller.Command;
-import calendar.controller.Parser;
-import calendar.controller.parser.EditEventCommandParser;
+import calendar.controller.textual.Command;
+import calendar.controller.textual.Parser;
+import calendar.controller.textual.parser.EditEventCommandParser;
 import calendar.model.Event;
 import calendar.model.Model;
 import calendar.model.ModelV1;

@@ -1,14 +1,12 @@
 package calendar.controller.textual;
 
-import calendar.controller.Command;
-import calendar.controller.Parser;
-import calendar.controller.parser.CopyEventCommandParser;
-import calendar.controller.parser.CreateCommandParser;
-import calendar.controller.parser.EditCommandParser;
-import calendar.controller.parser.ExportCommandParser;
-import calendar.controller.parser.PrintCommandParser;
-import calendar.controller.parser.ShowStatusCommandParser;
-import calendar.controller.parser.UseCommandParser;
+import calendar.controller.textual.parser.CopyEventCommandParser;
+import calendar.controller.textual.parser.CreateCommandParser;
+import calendar.controller.textual.parser.EditCommandParser;
+import calendar.controller.textual.parser.ExportCommandParser;
+import calendar.controller.textual.parser.PrintCommandParser;
+import calendar.controller.textual.parser.ShowStatusCommandParser;
+import calendar.controller.textual.parser.UseCommandParser;
 import calendar.model.Model;
 import calendar.view.textual.View;
 import java.util.HashMap;

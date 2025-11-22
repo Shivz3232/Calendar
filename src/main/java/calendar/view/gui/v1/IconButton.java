@@ -1,12 +1,13 @@
 package calendar.view.gui.v1;
 
+import calendar.controller.gui.Action;
 import java.awt.Dimension;
 import java.awt.Image;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 
 public class IconButton extends JButton {
-  public IconButton(String iconPath, int size, String actionCommand) {
+  public IconButton(String iconPath, int size, Action actionCommand) {
     super();
 
     Image raw = new ImageIcon(iconPath).getImage();
@@ -21,6 +22,6 @@ public class IconButton extends JButton {
     setBorderPainted(false);
     setContentAreaFilled(false);
 
-    setActionCommand(actionCommand);
+    setActionCommand(actionCommand.toString());
   }
 }
