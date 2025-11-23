@@ -1,4 +1,4 @@
-package controller.commands;
+package controller.textual.commands;
 
 import static org.junit.Assert.assertEquals;
 

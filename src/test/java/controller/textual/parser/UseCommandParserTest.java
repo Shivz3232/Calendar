@@ -1,26 +1,26 @@
-package controller.parser;
+package controller.textual.parser;
 
 import static org.junit.Assert.assertNull;
 
 import calendar.controller.textual.Parser;
-import calendar.controller.textual.parser.CreateCalendarCommandParser;
+import calendar.controller.textual.parser.UseCommandParser;
 import java.io.StringReader;
 import java.util.Scanner;
 import org.junit.Before;
 import org.junit.Test;
 
 /**
- * A Junit test class to test the CreateCalendarCommandParser.
+ * A Junit test class to test the UseCommandParser.
  */
-public class CreateCalendarCommandParserTest {
+public class UseCommandParserTest {
   private Parser parser;
 
   /**
-   * Sets up the parser variable with an instance of CreateCalendarCommandParser.
+   * Sets up the parser variable with an instance of CreateEventCommandParser.
    */
   @Before
   public void setUp() {
-    this.parser = new CreateCalendarCommandParser();
+    this.parser = new UseCommandParser();
   }
 
   @Test

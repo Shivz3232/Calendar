@@ -1,21 +1,20 @@
-package controller.commands;
+package controller.textual.commands;
 
 import static org.junit.Assert.assertEquals;
 
 import calendar.controller.textual.Command;
-import calendar.controller.textual.commands.CopyEventsInRangeCommand;
+import calendar.controller.textual.commands.CopyEventCommand;
 import calendar.model.ModelV1;
 import calendar.view.textual.AppendableView;
 import calendar.view.textual.View;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
 
 /**
- * A Junit test class to test the CopyEventsInRangeCommand.
+ * A Junit test class to test the CopyEventCommand class.
  */
-public class CopyEventsInRangeCommandTest {
+public class CopyEventCommandTest {
   private MockModel model;
   private View view;
   private Command command;
@@ -32,35 +31,29 @@ public class CopyEventsInRangeCommandTest {
   @Test
   public void testIfArgumentsAreCorrect() {
     LocalDateTime startsAt = LocalDateTime.of(2020, 1, 1, 0, 0);
-    LocalDateTime endsAt = LocalDateTime.of(2020, 1, 1, 1, 0);
-    LocalDate targetTimestamp = LocalDate.of(2020, 1, 1);
+    LocalDateTime targetTimestamp = LocalDateTime.of(2020, 1, 1, 0, 0);
 
-    command = new CopyEventsInRangeCommand(
-        startsAt,
-        endsAt,
-        "calendar",
-        targetTimestamp
-    );
+    command = new CopyEventCommand("subject", startsAt, "calendar", targetTimestamp);
 
     command.execute(model, view);
 
+    assertEquals("subject", model.subject);
     assertEquals(startsAt, model.startsAt);
-    assertEquals(endsAt, model.endsAt);
     assertEquals("calendar", model.targetCalendarName);
     assertEquals(targetTimestamp, model.targetStartsAt);
   }
 
   private static class MockModel extends ModelV1 {
+    public String subject;
     public LocalDateTime startsAt;
-    public LocalDateTime endsAt;
     public String targetCalendarName;
-    public LocalDate targetStartsAt;
+    public LocalDateTime targetStartsAt;
 
     @Override
-    public void copyEvents(LocalDateTime startsAt, LocalDateTime endsAt, String targetCalendarName,
-                           LocalDate targetStartsAt) {
+    public void copyEvent(String subject, LocalDateTime startsAt, String targetCalendarName,
+                          LocalDateTime targetStartsAt) {
+      this.subject = subject;
       this.startsAt = startsAt;
-      this.endsAt = endsAt;
       this.targetCalendarName = targetCalendarName;
       this.targetStartsAt = targetStartsAt;
     }

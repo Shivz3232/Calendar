@@ -1,4 +1,4 @@
-package controller;
+package controller.textual;
 
 import static org.junit.Assert.assertEquals;
 

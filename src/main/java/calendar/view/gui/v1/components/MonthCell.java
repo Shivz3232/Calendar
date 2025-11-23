@@ -6,8 +6,6 @@ import calendar.view.gui.v1.ViewEventBus;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -20,8 +18,6 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 
 public class MonthCell extends JPanel {
-
-  // --- Colors ---
   private static final Color ACTIVE_BG = Color.WHITE;
   private static final Color ACTIVE_FG = Color.BLACK;
 
@@ -96,7 +92,6 @@ public class MonthCell extends JPanel {
     eventsPanel.repaint();
   }
 
-  // --- Appearance handling ---
   private void updateColors() {
     Color bg = active ? ACTIVE_BG : INACTIVE_BG;
     Color fg = active ? ACTIVE_FG : INACTIVE_FG;

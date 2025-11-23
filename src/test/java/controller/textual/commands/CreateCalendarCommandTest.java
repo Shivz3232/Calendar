@@ -1,4 +1,4 @@
-package controller.commands;
+package controller.textual.commands;
 
 import calendar.controller.textual.Command;
 import calendar.controller.textual.commands.CreateCalendarCommand;

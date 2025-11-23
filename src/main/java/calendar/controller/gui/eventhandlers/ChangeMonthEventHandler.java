@@ -18,7 +18,7 @@ public class ChangeMonthEventHandler {
     this.model = model;
   }
 
-  public void handleChangeMonthEvent(ChangeMonthEvent event) {
+  public void handle(ChangeMonthEvent event) {
     YearMonth yearMonth = event.yearMonth;
 
     List<Event> events = model.eventsInRange(

@@ -1,4 +1,4 @@
-package controller.parser;
+package controller.textual.parser;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;

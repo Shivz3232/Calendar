@@ -94,9 +94,8 @@ public class ControllerV1 implements Controller {
   }
 
   private void registerViewEventHandlers() {
-    // Month navigation from header
     viewEventBus.subscribe(ChangeMonthEvent.class,
-        new ChangeMonthEventHandler(controllerEventBus, model)::handleChangeMonthEvent);
+        new ChangeMonthEventHandler(controllerEventBus, model)::handle);
 
     // Create calendar from footer
     viewEventBus.subscribe(CreateCalendarRequestEvent.class, this::handleCreateCalendarRequest);

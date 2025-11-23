@@ -1,4 +1,4 @@
-package view;
+package view.textual;
 
 import calendar.view.textual.AppendableView;
 import calendar.view.textual.View;
