@@ -26,7 +26,7 @@ public class ChangeMonthEventHandler {
         yearMonth.atEndOfMonth().plusDays(1).atStartOfDay()
     );
 
-    controllerEventBus.publish(new UpdateEventsEvent(events));
     controllerEventBus.publish(new MonthChangedEvent(yearMonth));
+    controllerEventBus.publish(new UpdateEventsEvent(events));
   }
 }
