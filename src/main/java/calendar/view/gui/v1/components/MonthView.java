@@ -44,7 +44,7 @@ public class MonthView extends JPanel {
     YearMonth yearMonth = YearMonth.now();
 
     this.header = new MonthHeader(viewEventBus, controllerEventBus, yearMonth);
-    this.body = new MonthBody(viewEventBus, controllerEventBus, yearMonth);
+    this.body = new MonthBody(viewEventBus, controllerEventBus);
 
     viewEventBus.publish(new ChangeMonthEvent(yearMonth));
 

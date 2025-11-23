@@ -12,7 +12,7 @@ import java.util.Objects;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
-public class Body extends JPanel implements ActionListener {
+public class Body extends JPanel {
   private final Map<ViewFormat, JPanel> panels;
 
   private final ViewEventBus viewEventBus;
@@ -29,10 +29,5 @@ public class Body extends JPanel implements ActionListener {
     panels.put(ViewFormat.MONTH, new MonthView(viewEventBus, controllerEventBus));
 
     add(panels.get(ViewFormat.MONTH));
-  }
-
-  @Override
-  public void actionPerformed(ActionEvent e) {
-
   }
 }

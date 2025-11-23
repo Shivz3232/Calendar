@@ -1,59 +1,121 @@
 package calendar.view.gui.v1.components;
 
+import calendar.controller.gui.ControllerEventBus;
 import calendar.model.Event;
+import calendar.view.gui.v1.ViewEventBus;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
 
 public class MonthCell extends JPanel {
-  private final boolean active;
-  private final List<Event> events;
-  private final LocalDate date;
 
-  public MonthCell(boolean active, List<Event> events, LocalDate date) {
-    this.active = active;
-    this.events = events;
-    this.date = date;
+  // --- Colors ---
+  private static final Color ACTIVE_BG = Color.WHITE;
+  private static final Color ACTIVE_FG = Color.BLACK;
 
-    setLayout(new BorderLayout());
-    setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
-    setBackground(active ? Color.WHITE : new Color(240, 240, 240));
+  private static final Color INACTIVE_BG = new Color(245, 245, 245);
+  private static final Color INACTIVE_FG = new Color(150, 150, 150);
 
-    if (!active) return;
+  private static final Color ACTIVE_BORDER = new Color(200, 200, 200);
+  private static final Color INACTIVE_BORDER = new Color(225, 225, 225);
 
-    // --- Day label ---
-    JLabel dayLabel = new JLabel(String.valueOf(date.getDayOfMonth()));
+  private final ViewEventBus viewEventBus;
+  private final ControllerEventBus controllerEventBus;
+
+  private final JLabel dayLabel;
+  private final JPanel eventsPanel;
+
+  private boolean active;
+
+  private List<Event> events = List.of();
+  private LocalDate date;
+
+  public MonthCell(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus) {
+    super(new BorderLayout());
+
+    this.viewEventBus = viewEventBus;
+    this.controllerEventBus = controllerEventBus;
+
+    dayLabel = new JLabel("", SwingConstants.LEFT);
     dayLabel.setFont(dayLabel.getFont().deriveFont(Font.BOLD));
-    dayLabel.setBorder(BorderFactory.createEmptyBorder(2, 4, 2, 4));
+    dayLabel.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
+    dayLabel.setOpaque(true);
 
-    add(dayLabel, BorderLayout.NORTH);
-
-    // --- Events panel inside a scroll pane ---
-    JPanel eventsPanel = new JPanel();
+    eventsPanel = new JPanel();
     eventsPanel.setLayout(new BoxLayout(eventsPanel, BoxLayout.Y_AXIS));
-    eventsPanel.setOpaque(false);
-
-    for (Event event : events) {
-      JLabel eventLabel = new JLabel("• " + event.subject());
-      eventLabel.setFont(eventLabel.getFont().deriveFont(11f));
-      eventLabel.setBorder(BorderFactory.createEmptyBorder(0, 6, 2, 6));
-      eventsPanel.add(eventLabel);
-    }
+    eventsPanel.setOpaque(true);
 
     JScrollPane scrollPane = new JScrollPane(eventsPanel);
     scrollPane.setBorder(null);
-    scrollPane.getVerticalScrollBar().setUnitIncrement(12);
     scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+    scrollPane.getVerticalScrollBar().setUnitIncrement(12);
 
+    add(dayLabel, BorderLayout.NORTH);
     add(scrollPane, BorderLayout.CENTER);
+    setBorder(BorderFactory.createLineBorder(INACTIVE_BORDER, 1));
+
+    updateColors();
+  }
+
+  public void setActive(boolean active) {
+    this.active = active;
+    updateColors();
+  }
+
+  public void setDate(LocalDate date) {
+    this.date = Objects.requireNonNull(date);
+  }
+
+  public void setEvents(List<Event> events) {
+    this.events = Objects.requireNonNull(events);
+  }
+
+  public void update() {
+    if (date != null) {
+      dayLabel.setText(String.valueOf(date.getDayOfMonth()));
+    }
+
+    eventsPanel.removeAll();
+    for (Event event : events) {
+      eventsPanel.add(buildEventLabel(event));
+    }
+
+    eventsPanel.revalidate();
+    eventsPanel.repaint();
+  }
+
+  // --- Appearance handling ---
+  private void updateColors() {
+    Color bg = active ? ACTIVE_BG : INACTIVE_BG;
+    Color fg = active ? ACTIVE_FG : INACTIVE_FG;
+    Color borderColor = active ? ACTIVE_BORDER : INACTIVE_BORDER;
+
+    setBackground(bg);
+    setBorder(BorderFactory.createLineBorder(borderColor));
+
+    dayLabel.setBackground(bg);
+    dayLabel.setForeground(fg);
+
+    eventsPanel.setBackground(bg);
+  }
+
+  private JLabel buildEventLabel(Event event) {
+    JLabel label = new JLabel("• " + event.subject());
+    label.setFont(label.getFont().deriveFont(11f));
+    label.setBorder(BorderFactory.createEmptyBorder(0, 8, 2, 6));
+    label.setOpaque(false);
+    return label;
   }
 }
-

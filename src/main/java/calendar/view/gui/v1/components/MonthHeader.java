@@ -89,9 +89,7 @@ public class MonthHeader extends JPanel implements ActionListener {
 
   private void updateLabel() {
     activeYearMonthLabel.setText(formatMonthName(activeYearMonth));
-
-    revalidate();
-    repaint();
+    activeYearMonthLabel.repaint();
   }
 
   private static String formatMonthName(YearMonth ym) {

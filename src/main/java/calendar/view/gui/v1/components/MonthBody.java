@@ -5,8 +5,6 @@ import calendar.controller.gui.events.MonthChangedEvent;
 import calendar.controller.gui.events.UpdateEventsEvent;
 import calendar.model.Event;
 import calendar.view.gui.v1.ViewEventBus;
-import calendar.view.gui.v1.events.ChangeMonthEvent;
-import calendar.view.gui.v1.util.GroupEvents;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
@@ -16,6 +14,8 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -25,32 +25,24 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 public class MonthBody extends JPanel {
-  private JPanel header;
-  private JPanel body;
-
+  private final int NUM_ROWS = 6;
+  private final int NUM_COLS = 7;
+  private final ViewEventBus viewEventBus;
+  private final ControllerEventBus controllerEventBus;
   private final MonthCell[][] dayCells;
-
   private YearMonth activeYearMonth;
   private Map<Integer, List<Event>> events;
 
-  private final ViewEventBus viewEventBus;
-  private final ControllerEventBus controllerEventBus;
+  public MonthBody(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus) {
+    super(new BorderLayout());
 
-  public MonthBody(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus, YearMonth yearMonth) {
-    super();
     this.viewEventBus = viewEventBus;
     this.controllerEventBus = controllerEventBus;
-    this.dayCells = new MonthCell[6][7];
-    this.activeYearMonth = yearMonth;
-    this.events = GroupEvents.group(this.activeYearMonth, List.of());
 
-    setLayout(new BorderLayout());
+    this.dayCells = buildDayCells();
 
-    this.header = buildWeekDaysPanel();
-    this.body = buildDaysPanel();
-
-    add(this.header, BorderLayout.NORTH);
-    add(this.body, BorderLayout.CENTER);
+    add(buildWeekDaysPanel(), BorderLayout.NORTH);
+    add(buildDaysPanel(), BorderLayout.CENTER);
 
     registerControllerEventHandlers();
   }
@@ -78,53 +70,90 @@ public class MonthBody extends JPanel {
   private JPanel buildDaysPanel() {
     JPanel panel = new JPanel(new GridLayout(6, 7));
 
-    LocalDate first = this.activeYearMonth.atDay(1);
-    int firstDayOfWeek = first.getDayOfWeek().getValue();  // 1–7 (Mon–Sun)
-    int daysInMonth = this.activeYearMonth.lengthOfMonth();
-
     for (int row = 0, cellIndex = 0; row < 6; row++) {
       for (int col = 0; col < 7; col++, cellIndex++) {
-
-        int dayNumber = cellIndex - (firstDayOfWeek - 1) + 1;
-
-        boolean active = dayNumber >= 1 && dayNumber <= daysInMonth;
-        LocalDate date = active ? this.activeYearMonth.atDay(dayNumber) : null;
-        List<Event> dayEvents = active ?
-            this.events.getOrDefault(dayNumber, List.of()) :
-            List.of();
-
-        MonthCell cell = new MonthCell(active, dayEvents, date);
-        dayCells[row][col] = cell;
-
-        panel.add(cell);
+        panel.add(dayCells[row][col]);
       }
     }
 
     return panel;
   }
 
-  private void refreshView() {
-    remove(this.body);
+  private void updateCells() {
+    if (this.activeYearMonth == null || this.events == null) {
+      return;
+    }
 
-    this.body = buildDaysPanel();
-    add(this.body, BorderLayout.CENTER);
+    LocalDate first = this.activeYearMonth.atDay(1);
+    int firstDayOfWeek = first.getDayOfWeek().getValue();  // 1–7 (Mon–Sun)
 
-    revalidate();
-    repaint();
+    for (int row = 0, cellIndex = 0; row < NUM_ROWS; row++) {
+      for (int col = 0; col < NUM_COLS; col++, cellIndex++) {
+        int dayNumber = cellIndex - (firstDayOfWeek - 1) + 1;
+
+        boolean active = dayNumber >= 1 && dayNumber <= this.activeYearMonth.lengthOfMonth();
+        LocalDate date = getCellDate(dayNumber);
+        List<Event> dayEvents = active ?
+            this.events.getOrDefault(dayNumber, List.of()) :
+            List.of();
+
+        MonthCell cell = dayCells[row][col];
+
+        cell.setActive(active);
+        cell.setDate(date);
+        cell.setEvents(dayEvents);
+
+        cell.update();
+      }
+    }
   }
 
   private void registerControllerEventHandlers() {
-    controllerEventBus.subscribe(UpdateEventsEvent.class, this::handleUpdateEventsEvent);
     controllerEventBus.subscribe(MonthChangedEvent.class, this::handleMonthChangedEvent);
+    controllerEventBus.subscribe(UpdateEventsEvent.class, this::handleUpdateEventsEvent);
+  }
+
+  private MonthCell[][] buildDayCells() {
+    MonthCell[][] cells = new MonthCell[6][7];
+
+    for (int row = 0; row < NUM_ROWS; row++) {
+      for (int col = 0; col < NUM_COLS; col++) {
+        cells[row][col] = new MonthCell(viewEventBus, controllerEventBus);
+      }
+    }
+
+    return cells;
   }
 
   private void handleMonthChangedEvent(MonthChangedEvent event) {
     this.activeYearMonth = event.yearMonth;
-    refreshView();
   }
 
   private void handleUpdateEventsEvent(UpdateEventsEvent event) {
-    this.events = GroupEvents.group(activeYearMonth, event.events);
-    refreshView();
+    this.events = groupEvents(this.activeYearMonth, event.events);
+    updateCells();
+  }
+
+  private LocalDate getCellDate(int dayNumber) {
+    if (dayNumber < 1) {
+      return this.activeYearMonth.atDay(1).minusDays(Math.abs(dayNumber) + 1);
+    } else if (dayNumber > this.activeYearMonth.lengthOfMonth()) {
+      return this.activeYearMonth.atEndOfMonth().plusDays(Math.abs(dayNumber) + 1);
+    } else {
+      return this.activeYearMonth.atDay(dayNumber);
+    }
+  }
+
+  private Map<Integer, List<Event>> groupEvents(YearMonth yearMonth, List<Event> events) {
+    Map<Integer, List<Event>> groupedEvents = new HashMap<>();
+    for (int i = 1; i <= yearMonth.atEndOfMonth().getDayOfMonth(); i++) {
+      groupedEvents.put(i, new ArrayList<>());
+    }
+
+    for (Event event : events) {
+      groupedEvents.get(event.startsAt().getDayOfMonth()).add(event);
+    }
+
+    return groupedEvents;
   }
 }
