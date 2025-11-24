@@ -32,6 +32,9 @@ public class ChangeMonthEventHandlerTest {
 
     model.createCalendar("test", TimeZone.getDefault());
     model.useCalendar("test");
+
+    eventBus.subscribe(MonthChangedEvent.class, this::monthChangedEventHandler);
+    eventBus.subscribe(UpdateEventsInMonth.class, this::updateEventsEventHandler);
   }
 
   @Test
@@ -44,9 +47,6 @@ public class ChangeMonthEventHandlerTest {
       c.startsAt(LocalDateTime.parse("2025-10-01T10:00").atZone(TimeZone.getDefault().toZoneId()));
       c.endsAt(LocalDateTime.parse("2025-10-01T12:00").atZone(TimeZone.getDefault().toZoneId()));
     }, daysOfWeek, 20);
-
-    eventBus.subscribe(MonthChangedEvent.class, this::monthChangedEventHandler);
-    eventBus.subscribe(UpdateEventsInMonth.class, this::updateEventsEventHandler);
 
     ChangeMonthEvent event = new ChangeMonthEvent(YearMonth.of(2025, 11));
     eventHandler.handle(event);
