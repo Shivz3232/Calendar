@@ -165,6 +165,16 @@ public class EventV1 implements Event {
       this.weekdays = event.weekdays();
     }
 
+    public Builder(EventV1Dto dto) {
+      this.subject = dto.subject();
+      this.description = dto.description();
+      this.startsAt = dto.startsAt();
+      this.endsAt = dto.endsAt();
+      this.location = dto.location();
+      this.status = dto.status();
+      this.weekdays = dto.weekdays();
+    }
+
     @Override
     public Builder seriesId(UUID seriesId) {
       this.seriesId = seriesId;

@@ -141,10 +141,39 @@ public class ModelV1 implements Model {
   }
 
   @Override
+  public void editEvent(Event targetEvent, Event updatedEvent) {
+    if (!calendars.exists(targetEvent)) {
+      throw new IllegalArgumentException("Event not found");
+    }
+
+    calendars.delete(targetEvent);
+
+    try {
+      UUID newSeriesId =
+          (targetEvent.startsAt().isEqual(updatedEvent.startsAt())) ? targetEvent.seriesId()
+              : UUID.randomUUID();
+
+      Event modifiedEvent = new EventV1.Builder(updatedEvent)
+          .seriesId(newSeriesId)
+          .build();
+
+      if (calendars.exists(modifiedEvent)) {
+        throw new IllegalArgumentException(
+            "Event with same subject, start, and end already exists");
+      }
+
+      calendars.insert(modifiedEvent);
+    } catch (IllegalArgumentException e) {
+      calendars.insert(targetEvent);
+      throw e;
+    }
+  }
+
+  @Override
   public void editEvent(EditProperty property, Event targetEvent, String newValue) {
     EventBuilder builder = new EventV1.Builder(targetEvent);
     adjustBuilderTimezone(builder);
-    targetEvent =  builder.build();
+    targetEvent = builder.build();
 
     Event foundEvent = findEvent(targetEvent.subject(), targetEvent.startsAt(),
         targetEvent.endsAt());
@@ -169,10 +198,46 @@ public class ModelV1 implements Model {
   }
 
   @Override
+  public void editEventsForward(Event targetEvent, Event updatedEvent) {
+    if (!calendars.exists(targetEvent)) {
+      throw new IllegalArgumentException("Event not found");
+    }
+
+    if (!updatedEvent.startsAt().toLocalDate().isEqual(targetEvent.endsAt().toLocalDate())) {
+      throw new IllegalArgumentException("Event in a series cannot span across multiple days");
+    }
+
+    List<Event> eventsFromTarget =
+        filterEvents(event -> event.seriesId().equals(targetEvent.seriesId()) &&
+            (event.startsAt().isEqual(targetEvent.startsAt()) ||
+                event.startsAt().isAfter(targetEvent.startsAt())));
+
+    List<Event> modifiedEvents = new ArrayList<>();
+    eventsFromTarget.forEach(calendars::delete);
+    try {
+      for (Event event : eventsFromTarget) {
+        Event modified = applyChanges(event, updatedEvent);
+
+        if (calendars.exists(modified)) {
+          throw new IllegalArgumentException(
+              "Edit would create event with same subject, start, and end as existing event");
+        }
+
+        modifiedEvents.add(modified);
+      }
+    } catch (IllegalArgumentException e) {
+      calendars.insertAll(eventsFromTarget);
+      throw e;
+    }
+
+    calendars.insertAll(modifiedEvents);
+  }
+
+  @Override
   public void editEventsForward(EditProperty property, Event targetEvent, String newValue) {
     EventBuilder builder = new EventV1.Builder(targetEvent);
     adjustBuilderTimezone(builder);
-    targetEvent =  builder.build();
+    targetEvent = builder.build();
 
     Event foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
 
@@ -183,13 +248,10 @@ public class ModelV1 implements Model {
     UUID seriesId = foundEvent.seriesId();
     List<Event> seriesEvents = calendars.filter(event -> event.seriesId().equals(seriesId));
 
-    List<Event> eventsBefore = new ArrayList<>();
     List<Event> eventsFromTarget = new ArrayList<>();
 
     for (Event event : seriesEvents) {
-      if (event.startsAt().isBefore(targetEvent.startsAt())) {
-        eventsBefore.add(event);
-      } else {
+      if (!event.startsAt().isBefore(targetEvent.startsAt())) {
         eventsFromTarget.add(event);
       }
     }
@@ -216,10 +278,44 @@ public class ModelV1 implements Model {
   }
 
   @Override
+  public void editEventSeries(Event targetEvent, Event updatedEvent) {
+    if (!calendars.exists(targetEvent)) {
+      throw new IllegalArgumentException("Event not found");
+    }
+
+    if (!updatedEvent.startsAt().toLocalDate().isEqual(targetEvent.endsAt().toLocalDate())) {
+      throw new IllegalArgumentException("Event in a series cannot span across multiple days");
+    }
+
+    List<Event> eventsFromTarget =
+        filterEvents(event -> event.seriesId().equals(targetEvent.seriesId()));
+
+    List<Event> modifiedEvents = new ArrayList<>();
+    eventsFromTarget.forEach(calendars::delete);
+    try {
+      for (Event event : eventsFromTarget) {
+        Event modified = applyChanges(event, updatedEvent);
+
+        if (calendars.exists(modified)) {
+          throw new IllegalArgumentException(
+              "Event with same subject, start, and end as existing event");
+        }
+
+        modifiedEvents.add(modified);
+      }
+    } catch (IllegalArgumentException e) {
+      calendars.insertAll(eventsFromTarget);
+      throw e;
+    }
+
+    calendars.insertAll(modifiedEvents);
+  }
+
+  @Override
   public void editEventSeries(EditProperty property, Event targetEvent, String newValue) {
     EventBuilder builder = new EventV1.Builder(targetEvent);
     adjustBuilderTimezone(builder);
-    targetEvent =  builder.build();
+    targetEvent = builder.build();
 
     Event foundEvent = findEventByStartTime(targetEvent.subject(), targetEvent.startsAt());
 
@@ -522,6 +618,20 @@ public class ModelV1 implements Model {
     }
 
     return builder.build();
+  }
+
+  private Event applyChanges(Event baseEvent, Event sourceEvent) {
+    return new EventV1.Builder(baseEvent)
+        .subject(sourceEvent.subject())
+        .description(sourceEvent.description())
+        .startsAt(
+            baseEvent.startsAt()
+                .withHour(sourceEvent.startsAt().getHour())
+                .withMinute(sourceEvent.startsAt().getMinute())
+        ).endsAt(baseEvent.endsAt()
+            .withHour(sourceEvent.endsAt().getHour())
+            .withMinute(sourceEvent.endsAt().getMinute())
+        ).build();
   }
 
   private String escape(String value) {

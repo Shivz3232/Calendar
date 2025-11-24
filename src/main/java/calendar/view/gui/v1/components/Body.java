@@ -1,11 +1,8 @@
 package calendar.view.gui.v1.components;
 
 import calendar.controller.gui.ControllerEventBus;
-import calendar.view.gui.v1.ViewConfiguration;
 import calendar.view.gui.v1.ViewEventBus;
 import calendar.view.gui.v1.ViewFormat;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;

@@ -58,6 +58,8 @@ public interface Model {
    */
   Iterable<Event> allEvents();
 
+  void editEvent(Event targetEvent, Event updatedEvent);
+
   /**
    * Edit a single event instance.
    *
@@ -67,6 +69,8 @@ public interface Model {
    */
   void editEvent(EditProperty property, Event targetEvent, String newValue);
 
+  void editEventsForward(Event targetEvent, Event updatedEvent);
+
   /**
    * Edit this event and all future events in the series.
    *
@@ -75,6 +79,8 @@ public interface Model {
    * @param newValue    The new value for the property
    */
   void editEventsForward(EditProperty property, Event targetEvent, String newValue);
+
+  void editEventSeries(Event targetEvent, Event updatedEvent);
 
   /**
    * Edit all events in the series.

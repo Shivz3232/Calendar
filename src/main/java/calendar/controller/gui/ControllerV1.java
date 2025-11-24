@@ -1,6 +1,7 @@
 package calendar.controller.gui;
 
 import calendar.controller.gui.eventhandlers.ChangeMonthEventHandler;
+import calendar.controller.gui.eventhandlers.EditEventHandler;
 import calendar.controller.gui.events.MonthChangedEvent;
 import calendar.controller.gui.events.UpdateEventsEvent;
 import calendar.model.Event;
@@ -10,11 +11,14 @@ import calendar.view.gui.v1.events.ActiveCalendarChangedEvent;
 import calendar.view.gui.v1.events.ChangeMonthEvent;
 import calendar.view.gui.v1.events.CreateCalendarRequestEvent;
 import calendar.view.gui.v1.events.CreateEventRequestEvent;
+import calendar.view.gui.v1.events.EditEventEvent;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
 import java.util.TimeZone;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class ControllerV1 implements Controller {
   private final Model model;
@@ -45,7 +49,9 @@ public class ControllerV1 implements Controller {
 
   private void createDummyEvents() {
     model.createEvent(b -> {
-      b.subject("Test1");
+      b.subject(IntStream.range(1, 110)
+          .mapToObj(i ->"x")
+          .collect(Collectors.joining()));
       b.startsAt(LocalDateTime.parse("2025-11-15T10:00")
           .atZone(TimeZone.getDefault().toZoneId()));
       b.endsAt(LocalDateTime.parse("2025-11-15T12:00")
@@ -105,6 +111,9 @@ public class ControllerV1 implements Controller {
 
     // Change active calendar from dropdown
     viewEventBus.subscribe(ActiveCalendarChangedEvent.class, this::handleActiveCalendarChanged);
+
+    viewEventBus.subscribe(EditEventEvent.class,
+        new EditEventHandler(controllerEventBus, model)::handle);
   }
 
   private void handleCreateCalendarRequest(CreateCalendarRequestEvent event) {
