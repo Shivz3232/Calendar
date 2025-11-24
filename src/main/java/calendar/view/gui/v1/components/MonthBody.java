@@ -138,7 +138,7 @@ public class MonthBody extends JPanel {
     if (dayNumber < 1) {
       return this.activeYearMonth.atDay(1).minusDays(Math.abs(dayNumber) + 1);
     } else if (dayNumber > this.activeYearMonth.lengthOfMonth()) {
-      return this.activeYearMonth.atEndOfMonth().plusDays(Math.abs(dayNumber) + 1);
+      return this.activeYearMonth.atDay(1).plusDays(Math.abs(dayNumber) - 1);
     } else {
       return this.activeYearMonth.atDay(dayNumber);
     }
