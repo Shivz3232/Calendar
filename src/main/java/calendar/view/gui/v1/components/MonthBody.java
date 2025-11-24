@@ -2,7 +2,7 @@ package calendar.view.gui.v1.components;
 
 import calendar.controller.gui.ControllerEventBus;
 import calendar.controller.gui.events.MonthChangedEvent;
-import calendar.controller.gui.events.UpdateEventsEvent;
+import calendar.controller.gui.events.UpdateEventsInMonth;
 import calendar.model.Event;
 import calendar.view.gui.v1.ViewEventBus;
 import java.awt.BorderLayout;
@@ -106,11 +106,14 @@ public class MonthBody extends JPanel {
         cell.update();
       }
     }
+
+    revalidate();
+    repaint();
   }
 
   private void registerControllerEventHandlers() {
     controllerEventBus.subscribe(MonthChangedEvent.class, this::handleMonthChangedEvent);
-    controllerEventBus.subscribe(UpdateEventsEvent.class, this::handleUpdateEventsEvent);
+    controllerEventBus.subscribe(UpdateEventsInMonth.class, this::handleUpdateEventsEvent);
   }
 
   private MonthCell[][] buildDayCells() {
@@ -129,7 +132,7 @@ public class MonthBody extends JPanel {
     this.activeYearMonth = event.yearMonth;
   }
 
-  private void handleUpdateEventsEvent(UpdateEventsEvent event) {
+  private void handleUpdateEventsEvent(UpdateEventsInMonth event) {
     this.events = groupEvents(this.activeYearMonth, event.events);
     updateCells();
   }

@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import calendar.controller.gui.ControllerEventBus;
 import calendar.controller.gui.eventhandlers.ChangeMonthEventHandler;
 import calendar.controller.gui.events.MonthChangedEvent;
-import calendar.controller.gui.events.UpdateEventsEvent;
+import calendar.controller.gui.events.UpdateEventsInMonth;
 import calendar.model.Model;
 import calendar.model.ModelV1;
 import calendar.view.gui.v1.events.ChangeMonthEvent;
@@ -19,7 +19,7 @@ import org.junit.Test;
 
 public class ChangeMonthEventHandlerTest {
   private MonthChangedEvent monthChangedEvent;
-  private UpdateEventsEvent updateEventsEvent;
+  private UpdateEventsInMonth updateEventsInMonthEvent;
   private Model model;
   private ChangeMonthEventHandler eventHandler;
   private ControllerEventBus eventBus;
@@ -46,20 +46,20 @@ public class ChangeMonthEventHandlerTest {
     }, daysOfWeek, 20);
 
     eventBus.subscribe(MonthChangedEvent.class, this::monthChangedEventHandler);
-    eventBus.subscribe(UpdateEventsEvent.class, this::updateEventsEventHandler);
+    eventBus.subscribe(UpdateEventsInMonth.class, this::updateEventsEventHandler);
 
     ChangeMonthEvent event = new ChangeMonthEvent(YearMonth.of(2025, 11));
     eventHandler.handle(event);
 
     assertEquals(YearMonth.of(2025, 11), monthChangedEvent.yearMonth);
-    assertEquals(4, updateEventsEvent.events.size());
+    assertEquals(4, updateEventsInMonthEvent.events.size());
   }
 
   private void monthChangedEventHandler(MonthChangedEvent monthChangedEvent) {
     this.monthChangedEvent = monthChangedEvent;
   }
 
-  private void updateEventsEventHandler(UpdateEventsEvent updateEventsEvent) {
-    this.updateEventsEvent = updateEventsEvent;
+  private void updateEventsEventHandler(UpdateEventsInMonth updateEventsInMonthEvent) {
+    this.updateEventsInMonthEvent = updateEventsInMonthEvent;
   }
 }
