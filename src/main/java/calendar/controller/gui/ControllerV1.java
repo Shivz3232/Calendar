@@ -1,6 +1,7 @@
 package calendar.controller.gui;
 
 import calendar.controller.gui.eventhandlers.ChangeMonthEventHandler;
+import calendar.controller.gui.eventhandlers.CreateCalendarRequestEventHandler;
 import calendar.controller.gui.eventhandlers.EditEventHandler;
 import calendar.controller.gui.events.MonthChangedEvent;
 import calendar.controller.gui.events.UpdateEventsInMonth;
@@ -104,7 +105,8 @@ public class ControllerV1 {
         new ChangeMonthEventHandler(controllerEventBus, model)::handle);
 
     // Create calendar from footer
-    viewEventBus.subscribe(CreateCalendarRequestEvent.class, this::handleCreateCalendarRequest);
+    viewEventBus.subscribe(CreateCalendarRequestEvent.class,
+        new CreateCalendarRequestEventHandler(controllerEventBus, model)::handleCreateCalendarRequest);
 
     // Create event from footer
     viewEventBus.subscribe(CreateEventRequestEvent.class, this::handleCreateEventRequest);
@@ -116,13 +118,6 @@ public class ControllerV1 {
         new EditEventHandler(controllerEventBus, model)::handle);
   }
 
-  private void handleCreateCalendarRequest(CreateCalendarRequestEvent event) {
-    model.createCalendar(event.name, TimeZone.getTimeZone(event.zoneId));
-    model.useCalendar(event.name);
-
-    refreshForMonth(YearMonth.now());
-  }
-
   private void handleActiveCalendarChanged(ActiveCalendarChangedEvent event) {
     model.useCalendar(event.calendarName);
 
@@ -132,6 +127,9 @@ public class ControllerV1 {
   private void handleCreateEventRequest(CreateEventRequestEvent event) {
     model.createEvent(b -> {
       b.subject(event.subject);
+      if (event.description != null) {
+        b.description(event.description);
+      }
       b.startsAt(event.startsAt);
       b.endsAt(event.endsAt);
       // You can extend this builder with recurrence options later.
@@ -140,6 +138,7 @@ public class ControllerV1 {
     YearMonth monthOfEvent = YearMonth.from(event.startsAt);
     refreshForMonth(monthOfEvent);
   }
+
 
   private void refreshForMonth(YearMonth month) {
     List<Event> events = model.eventsInRange(month.atDay(1).atStartOfDay(),
