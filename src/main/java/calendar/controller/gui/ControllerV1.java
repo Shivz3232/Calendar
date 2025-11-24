@@ -1,7 +1,9 @@
 package calendar.controller.gui;
 
+import calendar.controller.gui.eventhandlers.ActiveCalendarChangedEventHandler;
 import calendar.controller.gui.eventhandlers.ChangeMonthEventHandler;
 import calendar.controller.gui.eventhandlers.CreateCalendarRequestEventHandler;
+import calendar.controller.gui.eventhandlers.CreateEventRequestEventHandler;
 import calendar.controller.gui.eventhandlers.EditEventHandler;
 import calendar.controller.gui.events.MonthChangedEvent;
 import calendar.controller.gui.events.UpdateEventsInMonth;
@@ -109,42 +111,11 @@ public class ControllerV1 {
         new CreateCalendarRequestEventHandler(controllerEventBus, model)::handleCreateCalendarRequest);
 
     // Create event from footer
-    viewEventBus.subscribe(CreateEventRequestEvent.class, this::handleCreateEventRequest);
+    viewEventBus.subscribe(CreateEventRequestEvent.class,
+        new CreateEventRequestEventHandler(controllerEventBus, model)::handleCreateEventRequest);
 
     // Change active calendar from dropdown
-    viewEventBus.subscribe(ActiveCalendarChangedEvent.class, this::handleActiveCalendarChanged);
-
-    viewEventBus.subscribe(EditEventEvent.class,
-        new EditEventHandler(controllerEventBus, model)::handle);
-  }
-
-  private void handleActiveCalendarChanged(ActiveCalendarChangedEvent event) {
-    model.useCalendar(event.calendarName);
-
-    refreshForMonth(YearMonth.now());
-  }
-
-  private void handleCreateEventRequest(CreateEventRequestEvent event) {
-    model.createEvent(b -> {
-      b.subject(event.subject);
-      if (event.description != null) {
-        b.description(event.description);
-      }
-      b.startsAt(event.startsAt);
-      b.endsAt(event.endsAt);
-      // You can extend this builder with recurrence options later.
-    });
-
-    YearMonth monthOfEvent = YearMonth.from(event.startsAt);
-    refreshForMonth(monthOfEvent);
-  }
-
-
-  private void refreshForMonth(YearMonth month) {
-    List<Event> events = model.eventsInRange(month.atDay(1).atStartOfDay(),
-        month.atEndOfMonth().plusDays(1).atStartOfDay());
-
-    controllerEventBus.publish(new UpdateEventsInMonth(events));
-    controllerEventBus.publish(new MonthChangedEvent(month));
+    viewEventBus.subscribe(ActiveCalendarChangedEvent.class,
+        new ActiveCalendarChangedEventHandler(controllerEventBus, model)::handleActiveCalendarChanged);
   }
 }
