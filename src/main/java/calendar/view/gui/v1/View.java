@@ -7,12 +7,21 @@ import java.awt.Dimension;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+/**
+ * This class represents the GUI view.
+ */
 public class View extends JFrame implements calendar.view.gui.View {
   private final JPanel body;
 
   private final ViewEventBus viewEventBus;
   private final ControllerEventBus controllerEventBus;
 
+  /**
+   * Initializes the View with the required parameters.
+   *
+   * @param viewEventBus The event bus to receive messages from the view.
+   * @param controllerEventBus The event bus to push messages to the view.
+   */
   public View(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus) {
     super("Calendar");
     this.viewEventBus = viewEventBus;

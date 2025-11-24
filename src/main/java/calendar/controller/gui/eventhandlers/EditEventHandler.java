@@ -11,15 +11,29 @@ import calendar.view.gui.v1.events.EditEventEvent;
 import java.time.YearMonth;
 import java.util.List;
 
+/**
+ * This handler is responsible for handling events of editing a calendar event.
+ */
 public class EditEventHandler {
   private final ControllerEventBus controllerEventBus;
   private final Model model;
 
+  /**
+   * This simple constructor just sets the required fields.
+   *
+   * @param controllerEventBus The event bus to push messages back to the view.
+   * @param model A Model to handle pass the domain logic handling.
+   */
   public EditEventHandler(ControllerEventBus controllerEventBus, Model model) {
     this.controllerEventBus = controllerEventBus;
     this.model = model;
   }
 
+  /**
+   * Based on the edit scope uses the corresponding model method to update event(s).
+   *
+   * @param event An EditEventEvent instance holding the required details.
+   */
   public void handle(EditEventEvent event) {
     try {
       switch (event.editType) {
@@ -32,6 +46,8 @@ public class EditEventHandler {
         case SERIES:
           model.editEventSeries(event.originalEvent, event.updatedEvent);
           break;
+        default:
+          throw new IllegalStateException("Unknown event type: " + event.editType);
       }
     } catch (Exception e) {
       controllerEventBus.publish(new EditEventFailed(e.getMessage()));

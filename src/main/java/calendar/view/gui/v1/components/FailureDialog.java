@@ -1,9 +1,27 @@
 package calendar.view.gui.v1.components;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Window;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 
+/**
+ * A simple component that can be used to notify user of the reason for failure for any action.
+ */
 public class FailureDialog extends JDialog {
+  /**
+   * Initializes the component with the required fields.
+   *
+   * @param parent  The parent component required for JDialog.
+   * @param message The message that will be displayed.
+   */
   public FailureDialog(Window parent, String message) {
     super(parent, "Error", ModalityType.APPLICATION_MODAL);
 
@@ -13,6 +31,18 @@ public class FailureDialog extends JDialog {
     add(buildContent(message), BorderLayout.CENTER);
     pack();
     setLocationRelativeTo(parent);
+  }
+
+  /**
+   * This method can be used to quickly display an error message without having to initialize
+   * the class.
+   *
+   * @param parent  The parent component required for JDialog.
+   * @param message The message that will be displayed by the dialog.
+   */
+  public static void show(Window parent, String message) {
+    FailureDialog dialog = new FailureDialog(parent, message);
+    dialog.setVisible(true);
   }
 
   private JPanel buildContent(String message) {
@@ -34,11 +64,6 @@ public class FailureDialog extends JDialog {
     panel.add(okButton);
 
     return panel;
-  }
-
-  public static void show(Window parent, String message) {
-    FailureDialog dialog = new FailureDialog(parent, message);
-    dialog.setVisible(true);
   }
 }
 

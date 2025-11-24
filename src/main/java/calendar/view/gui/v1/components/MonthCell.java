@@ -21,6 +21,10 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+/**
+ * This class represents a Swing component for a cell in the month view grid.
+ * It is responsible for hosting the events that fall on the day assigned to the cell.
+ */
 public class MonthCell extends JPanel {
   private static final Color ACTIVE_BG = Color.WHITE;
   private static final Color ACTIVE_FG = Color.BLACK;
@@ -42,6 +46,12 @@ public class MonthCell extends JPanel {
   private List<Event> events = List.of();
   private LocalDate date;
 
+  /**
+   * Initializes the component with the required parameters.
+   *
+   * @param viewEventBus The event bus to receive messages from the view.
+   * @param controllerEventBus The event bus to push messages to the view.
+   */
   public MonthCell(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus) {
     super(new BorderLayout());
 
@@ -69,19 +79,37 @@ public class MonthCell extends JPanel {
     updateColors();
   }
 
+  /**
+   * Allows for toggling the cell between active and inactive states.
+   *
+   * @param active A boolean state.
+   */
   public void setActive(boolean active) {
     this.active = active;
     updateColors();
   }
 
+  /**
+   * The date represented by the cell can be updated using this method.
+   *
+   * @param date The LocalDate represented by the cell.
+   */
   public void setDate(LocalDate date) {
     this.date = Objects.requireNonNull(date);
   }
 
+  /**
+   * Update the set of events hosted by this cell.
+   *
+   * @param events A list of events.
+   */
   public void setEvents(List<Event> events) {
     this.events = Objects.requireNonNull(events);
   }
 
+  /**
+   * A method to refresh the cell by revalidating and repainting.
+   */
   public void update() {
     if (date != null) {
       dayLabel.setText(String.valueOf(date.getDayOfMonth()));
@@ -98,13 +126,13 @@ public class MonthCell extends JPanel {
 
   private void updateColors() {
     Color bg = active ? ACTIVE_BG : INACTIVE_BG;
-    Color fg = active ? ACTIVE_FG : INACTIVE_FG;
-    Color borderColor = active ? ACTIVE_BORDER : INACTIVE_BORDER;
-
     setBackground(bg);
+    dayLabel.setBackground(bg);
+
+    Color borderColor = active ? ACTIVE_BORDER : INACTIVE_BORDER;
     setBorder(BorderFactory.createLineBorder(borderColor));
 
-    dayLabel.setBackground(bg);
+    Color fg = active ? ACTIVE_FG : INACTIVE_FG;
     dayLabel.setForeground(fg);
 
     eventsPanel.setBackground(bg);

@@ -28,11 +28,10 @@ public class CalendarRunner {
     ViewEventBus viewEventBus = new ViewEventBus();
     ControllerEventBus controllerEventBus = new ControllerEventBus();
 
-    calendar.controller.gui.Controller controller = new calendar.controller.gui.ControllerV1(controllerEventBus, viewEventBus, model);
+    calendar.controller.gui.ControllerV1 controller = new calendar.controller.gui.ControllerV1(controllerEventBus, viewEventBus, model);
 
     calendar.view.gui.View view = new View(viewEventBus, controllerEventBus);
 
-    controller.go();
     view.display();
   }
 

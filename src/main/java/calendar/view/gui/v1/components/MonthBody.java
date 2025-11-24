@@ -24,15 +24,28 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+/**
+ * This class represents the body holding the day cells in a month view.
+ * It follows a grid size of 6 X 7. Starting the weekdays from Monday.
+ * The days outside the active month are automatically greyed out and cannot be acted upon.
+ * Whenever the month is changed, this component only updates the contained,
+ * cells improving on performance.
+ */
 public class MonthBody extends JPanel {
-  private final int NUM_ROWS = 6;
-  private final int NUM_COLS = 7;
+  private final int numRows = 6;
+  private final int numCols = 7;
   private final ViewEventBus viewEventBus;
   private final ControllerEventBus controllerEventBus;
   private final MonthCell[][] dayCells;
   private YearMonth activeYearMonth;
   private Map<Integer, List<Event>> events;
 
+  /**
+   * Initializes the component with the required parameters.
+   *
+   * @param viewEventBus       The event bus to receive messages from the view.
+   * @param controllerEventBus The event bus to push messages to the view.
+   */
   public MonthBody(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus) {
     super(new BorderLayout());
 
@@ -87,15 +100,14 @@ public class MonthBody extends JPanel {
     LocalDate first = this.activeYearMonth.atDay(1);
     int firstDayOfWeek = first.getDayOfWeek().getValue();  // 1–7 (Mon–Sun)
 
-    for (int row = 0, cellIndex = 0; row < NUM_ROWS; row++) {
-      for (int col = 0; col < NUM_COLS; col++, cellIndex++) {
+    for (int row = 0, cellIndex = 0; row < numRows; row++) {
+      for (int col = 0; col < numCols; col++, cellIndex++) {
         int dayNumber = cellIndex - (firstDayOfWeek - 1) + 1;
 
         boolean active = dayNumber >= 1 && dayNumber <= this.activeYearMonth.lengthOfMonth();
         LocalDate date = getCellDate(dayNumber);
-        List<Event> dayEvents = active ?
-            this.events.getOrDefault(dayNumber, List.of()) :
-            List.of();
+        List<Event> dayEvents = active
+            ? this.events.getOrDefault(dayNumber, List.of()) : List.of();
 
         MonthCell cell = dayCells[row][col];
 
@@ -119,8 +131,8 @@ public class MonthBody extends JPanel {
   private MonthCell[][] buildDayCells() {
     MonthCell[][] cells = new MonthCell[6][7];
 
-    for (int row = 0; row < NUM_ROWS; row++) {
-      for (int col = 0; col < NUM_COLS; col++) {
+    for (int row = 0; row < numRows; row++) {
+      for (int col = 0; col < numCols; col++) {
         cells[row][col] = new MonthCell(viewEventBus, controllerEventBus);
       }
     }

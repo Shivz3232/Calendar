@@ -5,6 +5,9 @@ import java.time.ZonedDateTime;
 import java.util.HashSet;
 import java.util.UUID;
 
+/**
+ * This class represents a dumb Data Transfer Object (DTO) for a calendar event.
+ */
 public class EventV1Dto implements Event {
   private final String subject;
   private final String description;
@@ -71,6 +74,9 @@ public class EventV1Dto implements Event {
     throw new UnsupportedOperationException("Can't check similarity with a DTO");
   }
 
+  /**
+   * This class helps build a customized version of the event DTO.
+   */
   public static class Builder implements EventBuilder {
     private String subject;
     private String description;

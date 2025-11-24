@@ -165,6 +165,11 @@ public class EventV1 implements Event {
       this.weekdays = event.weekdays();
     }
 
+    /**
+     * This constructor helps in starting from a EventDto object.
+     *
+     * @param dto The DTO object from which the info should be copied.
+     */
     public Builder(EventV1Dto dto) {
       this.subject = dto.subject();
       this.description = dto.description();

@@ -208,9 +208,9 @@ public class ModelV1 implements Model {
     }
 
     List<Event> eventsFromTarget =
-        filterEvents(event -> event.seriesId().equals(targetEvent.seriesId()) &&
-            (event.startsAt().isEqual(targetEvent.startsAt()) ||
-                event.startsAt().isAfter(targetEvent.startsAt())));
+        filterEvents(event -> event.seriesId().equals(targetEvent.seriesId())
+            && (event.startsAt().isEqual(targetEvent.startsAt())
+            || event.startsAt().isAfter(targetEvent.startsAt())));
 
     List<Event> modifiedEvents = new ArrayList<>();
     eventsFromTarget.forEach(calendars::delete);

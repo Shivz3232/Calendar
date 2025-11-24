@@ -17,20 +17,29 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+/**
+ * This class represents the header component in the month view.
+ * It shows the active month and year and allows for moving the next and previous months.
+ */
 public class MonthHeader extends JPanel implements ActionListener {
-  private final String PREVIOUS_MONTH_ACTION_COMMAND = "previous_month";
-  private final String NEXT_MONTH_ACTION_COMMAND = "next_month";
-
-  private YearMonth activeYearMonth;
-
+  private final String previousMonthActionCommand = "previous_month";
+  private final String nextMonthActionCommand = "next_month";
   private final JLabel activeYearMonthLabel;
   private final JButton previousMonthButton;
   private final JButton nextMonthButton;
-
   private final ViewEventBus viewEventBus;
   private final ControllerEventBus controllerEventBus;
+  private YearMonth activeYearMonth;
 
-  public MonthHeader(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus, YearMonth yearMonth) {
+  /**
+   * Initializes the component with the required parameters.
+   *
+   * @param viewEventBus       The event bus to receive messages from the view.
+   * @param controllerEventBus The event bus to push messages to the view.
+   * @param yearMonth          A month to start with.
+   */
+  public MonthHeader(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus,
+                     YearMonth yearMonth) {
     super();
 
     this.viewEventBus = viewEventBus;
@@ -45,10 +54,10 @@ public class MonthHeader extends JPanel implements ActionListener {
     this.activeYearMonthLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
 
     this.previousMonthButton =
-        new IconButton("assets/previousMonth.png", 16, PREVIOUS_MONTH_ACTION_COMMAND);
+        new IconButton("assets/previousMonth.png", 16, previousMonthActionCommand);
     this.previousMonthButton.addActionListener(this);
 
-    this.nextMonthButton = new IconButton("assets/nextMonth.png", 16, NEXT_MONTH_ACTION_COMMAND);
+    this.nextMonthButton = new IconButton("assets/nextMonth.png", 16, nextMonthActionCommand);
     this.nextMonthButton.addActionListener(this);
 
     add(this.previousMonthButton);
@@ -64,6 +73,11 @@ public class MonthHeader extends JPanel implements ActionListener {
     registerControllerEventHandlers();
   }
 
+  private static String formatMonthName(YearMonth ym) {
+    return ym.getMonth().getDisplayName(TextStyle.FULL, Locale.getDefault())
+        + " " + ym.getYear();
+  }
+
   private void registerControllerEventHandlers() {
     controllerEventBus.subscribe(MonthChangedEvent.class, this::handleMonthChangedEvent);
   }
@@ -71,15 +85,14 @@ public class MonthHeader extends JPanel implements ActionListener {
   @Override
   public void actionPerformed(ActionEvent e) {
     switch (e.getActionCommand()) {
-      case PREVIOUS_MONTH_ACTION_COMMAND:
+      case previousMonthActionCommand:
         viewEventBus.publish(new ChangeMonthEvent(activeYearMonth.minusMonths(1)));
         return;
-      case NEXT_MONTH_ACTION_COMMAND:
+      case nextMonthActionCommand:
         viewEventBus.publish(new ChangeMonthEvent(activeYearMonth.plusMonths(1)));
         return;
+      default:
     }
-
-    throw new UnsupportedOperationException("Not supported yet.");
   }
 
   private void handleMonthChangedEvent(MonthChangedEvent event) {
@@ -90,10 +103,5 @@ public class MonthHeader extends JPanel implements ActionListener {
   private void updateLabel() {
     activeYearMonthLabel.setText(formatMonthName(activeYearMonth));
     activeYearMonthLabel.repaint();
-  }
-
-  private static String formatMonthName(YearMonth ym) {
-    return ym.getMonth().getDisplayName(TextStyle.FULL, Locale.getDefault())
-        + " " + ym.getYear();
   }
 }

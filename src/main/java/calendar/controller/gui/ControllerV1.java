@@ -6,6 +6,7 @@ import calendar.controller.gui.events.MonthChangedEvent;
 import calendar.controller.gui.events.UpdateEventsInMonth;
 import calendar.model.Event;
 import calendar.model.Model;
+import calendar.util.EventBus;
 import calendar.view.gui.v1.ViewEventBus;
 import calendar.view.gui.v1.events.ActiveCalendarChangedEvent;
 import calendar.view.gui.v1.events.ChangeMonthEvent;
@@ -20,11 +21,29 @@ import java.util.TimeZone;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public class ControllerV1 implements Controller {
+/**
+ * This version of the controller handles a GUI view.
+ *
+ * <p>This controller uses the Publish-Subscribe pattern to exchange messages with the View.
+ *
+ * <p>Messages from the view are received from the viewEventBus and pushed through the
+ * controllerEventBus.
+ */
+public class ControllerV1 {
   private final Model model;
   private final ControllerEventBus controllerEventBus;
-  private final ViewEventBus viewEventBus;
+  private final EventBus viewEventBus;
 
+  /**
+   * This constructor along with setting the required fields, creates a default calendar
+   * in the model with the system timezone.
+   *
+   * <p>It also registers itself onto the view event bus for the concerned events.
+   *
+   * @param controllerEventBus An event bus for the controller to push messages to the view.
+   * @param viewEventBus An event bus for the views to communicate with the controller.
+   * @param model A model that will be used for the domain logic.
+   */
   public ControllerV1(ControllerEventBus controllerEventBus, ViewEventBus viewEventBus,
                       Model model) {
     this.controllerEventBus = Objects.requireNonNull(controllerEventBus);
@@ -33,11 +52,6 @@ public class ControllerV1 implements Controller {
     initializeModel();
 
     registerViewEventHandlers();
-  }
-
-  @Override
-  public void go() {
-    // GUI controller doesn't need to do anything on go; view is already displayed.
   }
 
   private void initializeModel() {
@@ -49,53 +63,39 @@ public class ControllerV1 implements Controller {
 
   private void createDummyEvents() {
     model.createEvent(b -> {
-      b.subject(IntStream.range(1, 110)
-          .mapToObj(i ->"x")
-          .collect(Collectors.joining()));
-      b.startsAt(LocalDateTime.parse("2025-11-15T10:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
-      b.endsAt(LocalDateTime.parse("2025-11-15T12:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
+      b.subject(IntStream.range(1, 110).mapToObj(i -> "x").collect(Collectors.joining()));
+      b.startsAt(LocalDateTime.parse("2025-11-15T10:00").atZone(TimeZone.getDefault().toZoneId()));
+      b.endsAt(LocalDateTime.parse("2025-11-15T12:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(b -> {
       b.subject("Test3");
-      b.startsAt(LocalDateTime.parse("2025-11-15T12:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
-      b.endsAt(LocalDateTime.parse("2025-11-15T13:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
+      b.startsAt(LocalDateTime.parse("2025-11-15T12:00").atZone(TimeZone.getDefault().toZoneId()));
+      b.endsAt(LocalDateTime.parse("2025-11-15T13:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(b -> {
       b.subject("Test4");
-      b.startsAt(LocalDateTime.parse("2025-11-15T13:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
-      b.endsAt(LocalDateTime.parse("2025-11-15T14:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
+      b.startsAt(LocalDateTime.parse("2025-11-15T13:00").atZone(TimeZone.getDefault().toZoneId()));
+      b.endsAt(LocalDateTime.parse("2025-11-15T14:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(b -> {
       b.subject("Test5");
-      b.startsAt(LocalDateTime.parse("2025-11-15T14:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
-      b.endsAt(LocalDateTime.parse("2025-11-15T15:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
+      b.startsAt(LocalDateTime.parse("2025-11-15T14:00").atZone(TimeZone.getDefault().toZoneId()));
+      b.endsAt(LocalDateTime.parse("2025-11-15T15:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(b -> {
       b.subject("Test6");
-      b.startsAt(LocalDateTime.parse("2025-11-15T15:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
-      b.endsAt(LocalDateTime.parse("2025-11-15T16:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
+      b.startsAt(LocalDateTime.parse("2025-11-15T15:00").atZone(TimeZone.getDefault().toZoneId()));
+      b.endsAt(LocalDateTime.parse("2025-11-15T16:00").atZone(TimeZone.getDefault().toZoneId()));
     });
 
     model.createEvent(b -> {
       b.subject("Test7");
-      b.startsAt(LocalDateTime.parse("2025-11-20T16:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
-      b.endsAt(LocalDateTime.parse("2025-11-20T17:00")
-          .atZone(TimeZone.getDefault().toZoneId()));
+      b.startsAt(LocalDateTime.parse("2025-11-20T16:00").atZone(TimeZone.getDefault().toZoneId()));
+      b.endsAt(LocalDateTime.parse("2025-11-20T17:00").atZone(TimeZone.getDefault().toZoneId()));
     });
   }
 
@@ -142,10 +142,8 @@ public class ControllerV1 implements Controller {
   }
 
   private void refreshForMonth(YearMonth month) {
-    List<Event> events = model.eventsInRange(
-        month.atDay(1).atStartOfDay(),
-        month.atEndOfMonth().plusDays(1).atStartOfDay()
-    );
+    List<Event> events = model.eventsInRange(month.atDay(1).atStartOfDay(),
+        month.atEndOfMonth().plusDays(1).atStartOfDay());
 
     controllerEventBus.publish(new UpdateEventsInMonth(events));
     controllerEventBus.publish(new MonthChangedEvent(month));

@@ -2,9 +2,7 @@ package calendar.view.gui.v1.components;
 
 import calendar.controller.gui.ControllerEventBus;
 import calendar.model.Event;
-import calendar.model.EventV1Dto;
 import calendar.view.gui.v1.ViewEventBus;
-import calendar.view.gui.v1.events.EditEventEvent;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -31,16 +29,31 @@ import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
 import javax.swing.JTextArea;
 
+/**
+ * This class represents the component responsible for displaying all the details of a
+ * calendar event.
+ *
+ * <p>It uses the event buses for communicating to and from the controller.
+ */
 public class EventDetailsDialog extends JDialog {
-  private final int MAX_DIALOG_WIDTH = 350;
-  private final int MAX_DIALOG_HEIGHT = 400;
-  private final int MAX_TITLE_CHARS = 50;
+  private final int maxDialogWidth = 350;
+  private final int maxDialogHeight = 400;
+  private final int maxTitleChars = 50;
 
   private final Event event;
   private final ViewEventBus viewEventBus;
   private final ControllerEventBus controllerEventBus;
 
-  public EventDetailsDialog(Window parent, Event event, ViewEventBus viewEventBus, ControllerEventBus controllerEventBus) {
+  /**
+   * Initializes the component with the required fields.
+   *
+   * @param parent The parent component required for JDialog.
+   * @param event The event whose details need to displayed.
+   * @param viewEventBus The event bus to receive messages from the view.
+   * @param controllerEventBus The event bus to push messages to the view.
+   */
+  public EventDetailsDialog(Window parent, Event event, ViewEventBus viewEventBus,
+                            ControllerEventBus controllerEventBus) {
     super(parent, "Event Details", ModalityType.APPLICATION_MODAL);
     this.event = event;
     this.viewEventBus = viewEventBus;
@@ -53,9 +66,9 @@ public class EventDetailsDialog extends JDialog {
     add(buildButtonPanel(), BorderLayout.SOUTH);
 
     pack();
-    setSize(MAX_DIALOG_WIDTH, MAX_DIALOG_HEIGHT);
-    setMinimumSize(new Dimension(MAX_DIALOG_WIDTH, MAX_DIALOG_HEIGHT));
-    setMaximumSize(new Dimension(MAX_DIALOG_WIDTH, MAX_DIALOG_HEIGHT));
+    setSize(maxDialogWidth, maxDialogHeight);
+    setMinimumSize(new Dimension(maxDialogWidth, maxDialogHeight));
+    setMaximumSize(new Dimension(maxDialogWidth, maxDialogHeight));
     setLocationRelativeTo(parent);
   }
 
@@ -105,7 +118,7 @@ public class EventDetailsDialog extends JDialog {
 
   private JComponent buildTitleLabel() {
     String title = event.subject();
-    String displayed = truncateWithEllipsis(title, MAX_TITLE_CHARS);
+    String displayed = truncateWithEllipsis(title, maxTitleChars);
 
     JTextArea titleArea = new JTextArea(displayed);
     titleArea.setFont(titleArea.getFont().deriveFont(Font.BOLD, 18f));
@@ -117,7 +130,7 @@ public class EventDetailsDialog extends JDialog {
     titleArea.setAlignmentX(Component.LEFT_ALIGNMENT);
 
     // Limit visual height so only ~2 lines show
-    titleArea.setMaximumSize(new Dimension(MAX_DIALOG_WIDTH,
+    titleArea.setMaximumSize(new Dimension(maxDialogWidth,
         titleArea.getFontMetrics(titleArea.getFont()).getHeight() * 2 + 10));
 
     return titleArea;

@@ -22,6 +22,10 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+/**
+ * This class represents the main component hosting the month view.
+ * It contains a header and a body.
+ */
 public class MonthView extends JPanel {
   private final JPanel header;
   private final JPanel body;
@@ -34,6 +38,12 @@ public class MonthView extends JPanel {
   private final JButton createCalendarButton;
   private final JComboBox<String> calendarDropdown;
 
+  /**
+   * Initializes the month view with the required parameters.
+   *
+   * @param viewEventBus The event bus to receive messages from the view.
+   * @param controllerEventBus The event bus to push messages to the view.
+   */
   public MonthView(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus) {
     super();
     this.viewEventBus = viewEventBus;
@@ -51,10 +61,8 @@ public class MonthView extends JPanel {
     add(this.header, BorderLayout.NORTH);
     add(this.body, BorderLayout.CENTER);
 
-    // -------- FOOTER BAR --------
     footer = new JPanel(new BorderLayout());
 
-    // Left side: Create buttons
     JPanel leftButtonsPanel = new JPanel();
     leftButtonsPanel.setLayout(new BoxLayout(leftButtonsPanel, BoxLayout.X_AXIS));
 
@@ -65,7 +73,6 @@ public class MonthView extends JPanel {
     leftButtonsPanel.add(Box.createHorizontalStrut(8));  // small gap
     leftButtonsPanel.add(createCalendarButton);
 
-    // Right side: calendar dropdown
     JPanel rightPanel = new JPanel();
     rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.X_AXIS));
 
@@ -79,7 +86,6 @@ public class MonthView extends JPanel {
 
     add(footer, BorderLayout.SOUTH);
 
-    // Wire up interactions
     createEventButton.addActionListener(e -> openCreateEventDialog());
     createCalendarButton.addActionListener(e -> openCreateCalendarDialog());
     calendarDropdown.addActionListener(e -> handleCalendarSelectionChanged());

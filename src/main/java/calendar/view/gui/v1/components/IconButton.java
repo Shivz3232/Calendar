@@ -1,12 +1,22 @@
 package calendar.view.gui.v1.components;
 
-import calendar.controller.gui.Action;
 import java.awt.Dimension;
 import java.awt.Image;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 
+/**
+ * This class wraps the JButton class by allowing for the usage of an image as an icon for the
+ * button.
+ */
 public class IconButton extends JButton {
+  /**
+   * Initializes the button with the required parameters.
+   *
+   * @param iconPath Filepath to the icon image.
+   * @param size Size of the button.
+   * @param actionCommand The command fired when the button is clicked.
+   */
   public IconButton(String iconPath, int size, String actionCommand) {
     super();
 

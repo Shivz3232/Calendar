@@ -58,6 +58,12 @@ public interface Model {
    */
   Iterable<Event> allEvents();
 
+  /**
+   * Edit a single event instance.
+   *
+   * @param targetEvent The original instance.
+   * @param updatedEvent An event to source the new details from.
+   */
   void editEvent(Event targetEvent, Event updatedEvent);
 
   /**
@@ -69,6 +75,13 @@ public interface Model {
    */
   void editEvent(EditProperty property, Event targetEvent, String newValue);
 
+  /**
+   * This method allows for carrying out editing of all events forward from a base event
+   * using the details from an updated event.
+   *
+   * @param targetEvent The original event.
+   * @param updatedEvent The event containing all the new details.
+   */
   void editEventsForward(Event targetEvent, Event updatedEvent);
 
   /**
@@ -80,6 +93,13 @@ public interface Model {
    */
   void editEventsForward(EditProperty property, Event targetEvent, String newValue);
 
+  /**
+   * This method allows for carrying out editing an event series given a base and an updated event
+   * containing the new details.
+   *
+   * @param targetEvent  The original event.
+   * @param updatedEvent The event containing all the details.
+   */
   void editEventSeries(Event targetEvent, Event updatedEvent);
 
   /**
@@ -113,7 +133,22 @@ public interface Model {
    */
   void exportToIcal(String filePath);
 
+  /**
+   * This method help retrieve the list of calendars currently managed by the model.
+   *
+   * @return A list of calendar names.
+   */
   List<String> getCalendars();
+
+  /**
+   * A method to retrieve all the events within a range.
+   *
+   * <p>This method doesn't require the inputs to have zone info.
+   *
+   * @param start The startsAt argument.
+   * @param end The endsAt argument.
+   * @return A list of events falling strictly within this range.
+   */
   List<Event> eventsInRange(LocalDateTime start, LocalDateTime end);
 
   /**

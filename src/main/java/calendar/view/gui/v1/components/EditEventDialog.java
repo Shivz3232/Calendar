@@ -38,9 +38,13 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SpinnerDateModel;
 
+/**
+ * This class represents the component used to display all the controls related to editing a
+ * calendar event.
+ */
 public class EditEventDialog extends JDialog {
-  private final int MAX_DIALOG_WIDTH = 350;
-  private final int MAX_DIALOG_HEIGHT = 550;
+  private final int maxDialogWidth = 350;
+  private final int maxDialogHeight = 550;
 
   private final Event originalEvent;
   private boolean confirmed = false;
@@ -60,6 +64,14 @@ public class EditEventDialog extends JDialog {
   private final ViewEventBus viewEventBus;
   private final ControllerEventBus controllerEventBus;
 
+  /**
+   * Initializes the component with the required fields.
+   *
+   * @param parent The parent component required for JDialog.
+   * @param event The event desired to be edited.
+   * @param viewEventBus The event bus to receive messages from the view.
+   * @param controllerEventBus The event bus to push messages to the view.
+   */
   public EditEventDialog(Window parent, Event event, ViewEventBus viewEventBus,
                          ControllerEventBus controllerEventBus) {
     super(parent, "Edit Event", ModalityType.APPLICATION_MODAL);
@@ -75,9 +87,9 @@ public class EditEventDialog extends JDialog {
 
     pack();
 
-    setSize(MAX_DIALOG_WIDTH, MAX_DIALOG_HEIGHT);
-    setMinimumSize(new Dimension(MAX_DIALOG_WIDTH, MAX_DIALOG_HEIGHT));
-    setMaximumSize(new Dimension(MAX_DIALOG_WIDTH, MAX_DIALOG_HEIGHT));
+    setSize(maxDialogWidth, maxDialogHeight);
+    setMinimumSize(new Dimension(maxDialogWidth, maxDialogHeight));
+    setMaximumSize(new Dimension(maxDialogWidth, maxDialogHeight));
 
     setLocationRelativeTo(parent);
 
@@ -329,18 +341,28 @@ public class EditEventDialog extends JDialog {
   }
 
   private EditEventEvent.EditType getEditScope() {
-    if (thisEventBtn.isSelected()) return EditEventEvent.EditType.SINGLE;
-    if (thisAndFutureBtn.isSelected()) return EditEventEvent.EditType.FORWARD;
-    return EditEventEvent.EditType.SERIES;
+    if (thisEventBtn.isSelected()) {
+      return EditEventEvent.EditType.SINGLE;
+    } else if (thisAndFutureBtn.isSelected()) {
+      return EditEventEvent.EditType.FORWARD;
+    } else {
+      return EditEventEvent.EditType.SERIES;
+    }
   }
 
-  public Location getEditLocation() {
-    if (onlineLocationBtn.isSelected()) return Location.ONLINE;
+  private Location getEditLocation() {
+    if (onlineLocationBtn.isSelected()) {
+      return Location.ONLINE;
+    }
+
     return Location.PHYSICAL;
   }
 
-  public Status getEditStatus() {
-    if (privateStatusBtn.isSelected()) return Status.PRIVATE;
+  private Status getEditStatus() {
+    if (privateStatusBtn.isSelected()) {
+      return Status.PRIVATE;
+    }
+
     return Status.PUBLIC;
   }
 

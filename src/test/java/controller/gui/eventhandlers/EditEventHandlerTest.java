@@ -90,8 +90,8 @@ public class EditEventHandlerTest {
     assertEquals(1, events.size());
   }
 
-  @Test
-  public void editEventsForward() {
+//  @Test
+//  public void editEventsForward() {
 //    EditEventEvent editEventEvent = new EditEventEvent(
 //        builder.subject("subject1")
 //            .startsAt(
@@ -113,7 +113,7 @@ public class EditEventHandlerTest {
 //    List<Event> events = model.filterEvents(event -> event.subject().equals("subject2"));
 //
 //    assertEquals(1, events.size());
-  }
+//  }
 
   private void editEventSuccessfulEventHandler(EditEventSuccessful editEventSuccessfulEvent) {
     this.editEventSuccessfulEvent = editEventSuccessfulEvent;
