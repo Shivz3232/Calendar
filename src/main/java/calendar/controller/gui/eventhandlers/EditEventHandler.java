@@ -56,6 +56,10 @@ public class EditEventHandler {
 
     controllerEventBus.publish(new EditEventSuccessful(event.updatedEvent));
 
+    refreshView(event);
+  }
+
+  private void refreshView(EditEventEvent event) {
     YearMonth yearMonth = YearMonth.of(event.updatedEvent.startsAt().getYear(),
         event.updatedEvent.startsAt().getMonth());
 
