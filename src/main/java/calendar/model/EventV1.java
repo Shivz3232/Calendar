@@ -12,6 +12,9 @@ import java.util.UUID;
  * This class represents an event stored by the first version of the calendar.
  */
 public class EventV1 implements Event {
+  private final int maxSubjectLength = 100;
+  private final int maxDescriptionLength = 400;
+
   private final UUID seriesId;
   private final String subject;
   private final String description;
@@ -45,9 +48,7 @@ public class EventV1 implements Event {
     this.hashCode = computeHashCode();
     this.weekdays = Objects.requireNonNull(weekdays);
 
-    if (endsAt.isBefore(startsAt)) {
-      throw new IllegalArgumentException("end date must be before start date");
-    }
+    validate();
   }
 
   @Override
@@ -120,6 +121,20 @@ public class EventV1 implements Event {
 
   private int computeHashCode() {
     return Objects.hash(this.startsAt.toLocalDate().atStartOfDay(this.startsAt.getZone()));
+  }
+
+  private void validate() {
+    if (this.subject.length() > maxSubjectLength) {
+      throw new IllegalArgumentException("Subject can't be longer than " + maxSubjectLength + " characters");
+    }
+
+    if  (this.description.length() > maxDescriptionLength) {
+      throw new IllegalArgumentException("Description can't be longer than " + maxDescriptionLength + " characters");
+    }
+
+    if (endsAt.isBefore(startsAt)) {
+      throw new IllegalArgumentException("end date must be before start date");
+    }
   }
 
   /**
