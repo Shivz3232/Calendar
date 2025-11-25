@@ -61,7 +61,7 @@ public class ControllerV1 {
     model.createCalendar("default", TimeZone.getDefault());
     model.useCalendar("default");
 
-    createDummyEvents();
+//    createDummyEvents();
   }
 
   private void createDummyEvents() {
