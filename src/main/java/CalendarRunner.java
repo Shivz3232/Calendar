@@ -15,11 +15,14 @@ public class CalendarRunner {
   /**
    * Entry point of the program.
    *
-   * @param args command line argument
+   * @param args command line argument.
    */
   public static void main(String[] args) {
-//    textual(args);
-    gui();
+    if (args.length == 0) {
+      gui();
+    } else {
+      textual(args);
+    }
   }
 
   private static void gui() {
