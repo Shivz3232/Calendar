@@ -1,106 +1,142 @@
 package calendar.view.gui.v1.components;
 
+import calendar.controller.gui.ControllerEventBus;
+import calendar.controller.gui.events.CreateEventRequestEventFailed;
+import calendar.controller.gui.events.CreateEventRequestEventSuccessful;
+import calendar.util.EventListener;
 import calendar.view.gui.v1.ViewEventBus;
 import calendar.view.gui.v1.events.CreateEventRequestEvent;
 
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
+import javax.swing.*;
+import java.awt.*;
+import java.time.*;
+import java.util.*;
+import java.util.List;
 
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.ButtonGroup;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JRadioButton;
-import javax.swing.JSpinner;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
-import javax.swing.JTextField;
-import javax.swing.SpinnerDateModel;
+/**
+ * Modal dialog for creating (single or recurring) events.
+ */
+public class CreateEventDialog extends JDialog {
 
-public class CreateEventDialog {
+  private final ControllerEventBus controllerEventBus;
+  private final ViewEventBus viewEventBus;
 
-  private CreateEventDialog() {
-    // utility class
+  private final EventListener<CreateEventRequestEventSuccessful> successListener;
+  private final EventListener<CreateEventRequestEventFailed> failureListener;
+
+  private JTextField subjectField;
+  private JTextArea descriptionArea;
+  private JScrollPane descriptionScroll;
+
+  private JSpinner startDateSpinner;
+  private JSpinner endDateSpinner;
+
+  private JComboBox<Integer> startHourBox;
+  private JComboBox<Integer> startMinuteBox;
+  private JComboBox<Integer> endHourBox;
+  private JComboBox<Integer> endMinuteBox;
+
+  private JCheckBox allDayCheckBox;
+  private JCheckBox repeatingCheckBox;
+
+  private Map<JCheckBox, DayOfWeek> weekdayMap;
+
+  private JRadioButton forCountRadio;
+  private JTextField countField;
+  private JRadioButton untilDateRadio;
+  private JSpinner untilDateSpinner;
+
+  public CreateEventDialog(Window parent,
+                           ControllerEventBus controllerEventBus,
+                           ViewEventBus viewEventBus) {
+    super(parent, "Create Event", ModalityType.APPLICATION_MODAL);
+    this.controllerEventBus = controllerEventBus;
+    this.viewEventBus = viewEventBus;
+
+    this.successListener = this::handleSuccess;
+    this.failureListener = this::handleFailure;
+
+    controllerEventBus.subscribe(CreateEventRequestEventSuccessful.class, successListener);
+    controllerEventBus.subscribe(CreateEventRequestEventFailed.class, failureListener);
+
+    setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+    setResizable(false);
+
+    buildUI();
+
+    pack();
+    setLocationRelativeTo(parent);
   }
 
-  public static void showCreateEventDialog(Component parent, ViewEventBus viewEventBus) {
-    JTextField subjectField = new JTextField(20);
+  @Override
+  public void dispose() {
+    controllerEventBus.unsubscribe(CreateEventRequestEventSuccessful.class, successListener);
+    controllerEventBus.unsubscribe(CreateEventRequestEventFailed.class, failureListener);
+    super.dispose();
+  }
 
-    // Bigger multi-line description
-    JTextArea descriptionArea = new JTextArea(5, 25);
-    descriptionArea.setLineWrap(true);
-    descriptionArea.setWrapStyleWord(true);
-    JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
-    descriptionScroll.setPreferredSize(new Dimension(380, 110));
+  private void handleSuccess(CreateEventRequestEventSuccessful e) {
+    dispose();
+  }
 
-    // Prevent subject and description from stretching vertically
+  private void handleFailure(CreateEventRequestEventFailed e) {
+    FailureDialog.show(this, e.message);
+  }
+
+
+  private void buildUI() {
+    ZoneId zoneId = ZoneId.systemDefault();
+    ZonedDateTime now = ZonedDateTime.now(zoneId);
+
+    subjectField = new JTextField(25);
     Dimension subjectPref = subjectField.getPreferredSize();
     subjectField.setMaximumSize(new Dimension(Integer.MAX_VALUE, subjectPref.height));
 
-    Dimension descPref = descriptionScroll.getPreferredSize();
-    descriptionScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, descPref.height));
+    descriptionArea = new JTextArea(5, 25);
+    descriptionArea.setLineWrap(true);
+    descriptionArea.setWrapStyleWord(true);
 
-    ZoneId zoneId = ZoneId.systemDefault();
-    ZonedDateTime nowZdt = ZonedDateTime.now(zoneId);
+    descriptionScroll = new JScrollPane(descriptionArea);
+    descriptionScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-    // Start date picker
-    Date initialDate = Date.from(nowZdt.toInstant());
-    SpinnerDateModel startDateModel =
-        new SpinnerDateModel(initialDate, null, null, Calendar.DAY_OF_MONTH);
-    JSpinner startDateSpinner = new JSpinner(startDateModel);
+    Dimension subjectSize = subjectField.getPreferredSize();
+    descriptionScroll.setPreferredSize(new Dimension(subjectSize.width, 150));
+    descriptionScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+
+    Date initial = Date.from(now.toInstant());
+
+    startDateSpinner = new JSpinner(
+        new SpinnerDateModel(initial, null, null, Calendar.DAY_OF_MONTH));
     startDateSpinner.setEditor(new JSpinner.DateEditor(startDateSpinner, "yyyy-MM-dd"));
 
-    // End date picker
-    SpinnerDateModel endDateModel =
-        new SpinnerDateModel(initialDate, null, null, Calendar.DAY_OF_MONTH);
-    JSpinner endDateSpinner = new JSpinner(endDateModel);
+    endDateSpinner = new JSpinner(
+        new SpinnerDateModel(initial, null, null, Calendar.DAY_OF_MONTH));
     endDateSpinner.setEditor(new JSpinner.DateEditor(endDateSpinner, "yyyy-MM-dd"));
 
-    // Hours 0–23
     Integer[] hours = new Integer[24];
     for (int i = 0; i < 24; i++) {
       hours[i] = i;
     }
 
-    // Minutes 0–59
     Integer[] minutes = new Integer[60];
     for (int i = 0; i < 60; i++) {
       minutes[i] = i;
     }
 
-    JComboBox<Integer> startHourBox = new JComboBox<>(hours);
-    JComboBox<Integer> startMinuteBox = new JComboBox<>(minutes);
-    JComboBox<Integer> endHourBox = new JComboBox<>(hours);
-    JComboBox<Integer> endMinuteBox = new JComboBox<>(minutes);
+    startHourBox = new JComboBox<>(hours);
+    startMinuteBox = new JComboBox<>(minutes);
+    endHourBox = new JComboBox<>(hours);
+    endMinuteBox = new JComboBox<>(minutes);
 
-    // Pad minutes with leading zero when displayed
-    configureMinuteCombo(startMinuteBox);
-    configureMinuteCombo(endMinuteBox);
+    padTwoDigits(startHourBox);
+    padTwoDigits(endHourBox);
+    padTwoDigits(startMinuteBox);
+    padTwoDigits(endMinuteBox);
 
-    startHourBox.setSelectedItem(nowZdt.getHour());
-    startMinuteBox.setSelectedItem(nowZdt.getMinute());
-    endHourBox.setSelectedItem((nowZdt.getHour() + 1) % 24);
-    endMinuteBox.setSelectedItem(nowZdt.getMinute());
+    startHourBox.setSelectedItem(now.getHour());
+    startMinuteBox.setSelectedItem(now.getMinute());
+    endHourBox.setSelectedItem((now.getHour() + 1) % 24);
+    endMinuteBox.setSelectedItem(now.getMinute());
 
     JPanel startTimePanel = new JPanel();
     startTimePanel.add(startHourBox);
@@ -112,78 +148,98 @@ public class CreateEventDialog {
     endTimePanel.add(new JLabel(":"));
     endTimePanel.add(endMinuteBox);
 
-    // All-day checkbox
-    JCheckBox allDayCheckBox = new JCheckBox("All-day event");
+    allDayCheckBox = new JCheckBox("All-day event");
+    allDayCheckBox.addActionListener(e -> updateAllDayState());
+    updateAllDayState();
 
-    Runnable updateAllDayState = () -> {
-      boolean allDay = allDayCheckBox.isSelected();
-      startHourBox.setEnabled(!allDay);
-      startMinuteBox.setEnabled(!allDay);
-      endHourBox.setEnabled(!allDay);
-      endMinuteBox.setEnabled(!allDay);
-      endDateSpinner.setEnabled(!allDay);
-    };
-    allDayCheckBox.addActionListener(e -> updateAllDayState.run());
-    updateAllDayState.run();
 
-    // Repeating event checkbox
-    JCheckBox repeatingCheckBox = new JCheckBox("Repeating event");
+    repeatingCheckBox = new JCheckBox("Repeating event");
+    JPanel recurrencePanel = buildRecurrencePanel();
+    recurrencePanel.setVisible(false);
 
-    // Recurrence panel (initially hidden)
-    JPanel recurrencePanel = new JPanel();
-    recurrencePanel.setLayout(new BoxLayout(recurrencePanel, BoxLayout.Y_AXIS));
+    repeatingCheckBox.addActionListener(e -> {
+      recurrencePanel.setVisible(repeatingCheckBox.isSelected());
+      recurrencePanel.revalidate();
+      recurrencePanel.repaint();
+      pack();
+    });
 
-    // --- "Repeats on" section ---
+    JPanel main = new JPanel();
+    main.setLayout(new BoxLayout(main, BoxLayout.Y_AXIS));
+    main.setPreferredSize(new Dimension(520, 560));
+
+    addField(main, "Subject:", subjectField);
+    addField(main, "Description (optional):", descriptionScroll);
+
+    addLeft(main, allDayCheckBox);
+    addField(main, "Start date:", startDateSpinner);
+    addField(main, "End date:", endDateSpinner);
+    addField(main, "Start time (HH:MM):", startTimePanel);
+    addField(main, "End time (HH:MM):", endTimePanel);
+
+    addLeft(main, repeatingCheckBox);
+    addLeft(main, recurrencePanel);
+
+    JPanel padded = new JPanel(new BorderLayout());
+    padded.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    padded.add(main, BorderLayout.CENTER);
+    padded.add(buildButtons(), BorderLayout.SOUTH);
+
+    getContentPane().setLayout(new BorderLayout());
+    getContentPane().add(padded, BorderLayout.CENTER);
+  }
+
+  private JPanel buildRecurrencePanel() {
+    JPanel rec = new JPanel();
+    rec.setLayout(new BoxLayout(rec, BoxLayout.Y_AXIS));
+
     JLabel repeatsOnLabel = new JLabel("Repeats on:");
     repeatsOnLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-    JPanel weekdaysPanel = new JPanel(); // FlowLayout centers its contents
+    JPanel daysPanel = new JPanel();
 
-    Map<JCheckBox, DayOfWeek> dayMap = new HashMap<>();
-    JCheckBox mBox = new JCheckBox("M");
-    JCheckBox tBox = new JCheckBox("T");
-    JCheckBox wBox = new JCheckBox("W");
-    JCheckBox rBox = new JCheckBox("R");
-    JCheckBox fBox = new JCheckBox("F");
-    JCheckBox sBox = new JCheckBox("S");
-    JCheckBox uBox = new JCheckBox("U");
+    weekdayMap = new HashMap<>();
 
-    dayMap.put(mBox, DayOfWeek.MONDAY);
-    dayMap.put(tBox, DayOfWeek.TUESDAY);
-    dayMap.put(wBox, DayOfWeek.WEDNESDAY);
-    dayMap.put(rBox, DayOfWeek.THURSDAY);
-    dayMap.put(fBox, DayOfWeek.FRIDAY);
-    dayMap.put(sBox, DayOfWeek.SATURDAY);
-    dayMap.put(uBox, DayOfWeek.SUNDAY);
+    JCheckBox mon = new JCheckBox("Mon");
+    JCheckBox tue = new JCheckBox("Tue");
+    JCheckBox wed = new JCheckBox("Wed");
+    JCheckBox thu = new JCheckBox("Thu");
+    JCheckBox fri = new JCheckBox("Fri");
+    JCheckBox sat = new JCheckBox("Sat");
+    JCheckBox sun = new JCheckBox("Sun");
 
-    weekdaysPanel.add(mBox);
-    weekdaysPanel.add(tBox);
-    weekdaysPanel.add(wBox);
-    weekdaysPanel.add(rBox);
-    weekdaysPanel.add(fBox);
-    weekdaysPanel.add(sBox);
-    weekdaysPanel.add(uBox);
+    weekdayMap.put(mon, DayOfWeek.MONDAY);
+    weekdayMap.put(tue, DayOfWeek.TUESDAY);
+    weekdayMap.put(wed, DayOfWeek.WEDNESDAY);
+    weekdayMap.put(thu, DayOfWeek.THURSDAY);
+    weekdayMap.put(fri, DayOfWeek.FRIDAY);
+    weekdayMap.put(sat, DayOfWeek.SATURDAY);
+    weekdayMap.put(sun, DayOfWeek.SUNDAY);
 
-    // --- "Repeats" header ---
+    daysPanel.add(mon);
+    daysPanel.add(tue);
+    daysPanel.add(wed);
+    daysPanel.add(thu);
+    daysPanel.add(fri);
+    daysPanel.add(sat);
+    daysPanel.add(sun);
+
     JLabel repeatsLabel = new JLabel("Repeats:");
     repeatsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-    // For N times
-    JRadioButton forCountRadio = new JRadioButton("For");
-    JTextField countField = new JTextField(4);
+    forCountRadio = new JRadioButton("For");
+    countField = new JTextField(4);
     JLabel timesLabel = new JLabel("times");
 
-    // Until date
-    JRadioButton untilDateRadio = new JRadioButton("Until");
-    SpinnerDateModel untilDateModel =
-        new SpinnerDateModel(initialDate, null, null, Calendar.DAY_OF_MONTH);
-    JSpinner untilDateSpinner = new JSpinner(untilDateModel);
+    untilDateRadio = new JRadioButton("Until");
+    untilDateSpinner = new JSpinner(
+        new SpinnerDateModel(new Date(), null, null, Calendar.DAY_OF_MONTH));
     untilDateSpinner.setEditor(new JSpinner.DateEditor(untilDateSpinner, "yyyy-MM-dd"));
 
-    // Group radio buttons: only one at a time
-    ButtonGroup repeatGroup = new ButtonGroup();
-    repeatGroup.add(forCountRadio);
-    repeatGroup.add(untilDateRadio);
+    ButtonGroup group = new ButtonGroup();
+    group.add(forCountRadio);
+    group.add(untilDateRadio);
+
     forCountRadio.setSelected(true);
     countField.setEnabled(true);
     untilDateSpinner.setEnabled(false);
@@ -198,94 +254,101 @@ public class CreateEventDialog {
       untilDateSpinner.setEnabled(true);
     });
 
-    // Panel to align "For" and "Until" vertically using GridBagLayout
-    JPanel repeatsOptionsPanel = new JPanel(new GridBagLayout());
+    JPanel optionsPanel = new JPanel(new GridBagLayout());
     GridBagConstraints gc = new GridBagConstraints();
+
     gc.gridx = 0;
     gc.gridy = 0;
     gc.anchor = GridBagConstraints.WEST;
-    gc.insets = new java.awt.Insets(2, 0, 2, 4);
-    repeatsOptionsPanel.add(forCountRadio, gc);
+    gc.insets = new Insets(2, 0, 2, 4);
+    optionsPanel.add(forCountRadio, gc);
 
     gc.gridx = 1;
-    repeatsOptionsPanel.add(countField, gc);
+    optionsPanel.add(countField, gc);
 
     gc.gridx = 2;
-    repeatsOptionsPanel.add(timesLabel, gc);
+    optionsPanel.add(timesLabel, gc);
 
     gc.gridx = 0;
     gc.gridy = 1;
-    repeatsOptionsPanel.add(untilDateRadio, gc);
+    gc.insets = new Insets(2, 0, 2, 4);
+    optionsPanel.add(untilDateRadio, gc);
 
     gc.gridx = 1;
-    repeatsOptionsPanel.add(untilDateSpinner, gc);
+    optionsPanel.add(untilDateSpinner, gc);
 
-    // Assemble recurrencePanel
-    recurrencePanel.add(repeatsOnLabel);
-    recurrencePanel.add(weekdaysPanel);
-    recurrencePanel.add(Box.createVerticalStrut(6));
-    recurrencePanel.add(repeatsLabel);
-    recurrencePanel.add(repeatsOptionsPanel);
+    rec.add(repeatsOnLabel);
+    rec.add(daysPanel);
+    rec.add(Box.createVerticalStrut(6));
+    rec.add(repeatsLabel);
+    rec.add(optionsPanel);
 
-    recurrencePanel.setVisible(false);
+    return rec;
+  }
 
-    repeatingCheckBox.addActionListener(e -> {
-      recurrencePanel.setVisible(repeatingCheckBox.isSelected());
-      recurrencePanel.revalidate();
-      recurrencePanel.repaint();
-    });
-
-    // Main panel with BoxLayout
-    JPanel panel = new JPanel();
-    panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-    // High enough that showing recurrence won't shrink subject/description
-    panel.setPreferredSize(new Dimension(480, 520));
-
-    java.util.function.Consumer<Component> alignLeft = c -> {
-      if (c instanceof JComponent) {
-        ((JComponent) c).setAlignmentX(Component.LEFT_ALIGNMENT);
-      }
-    };
-
-    addLabeled(panel, alignLeft, "Subject:", subjectField);
-    addLabeled(panel, alignLeft, "Description (optional):", descriptionScroll);
-
-    alignLeft.accept(allDayCheckBox);
-    panel.add(allDayCheckBox);
-    panel.add(Box.createVerticalStrut(4));
-
-    addLabeled(panel, alignLeft, "Start date:", startDateSpinner);
-    addLabeled(panel, alignLeft, "End date:", endDateSpinner);
-    addLabeled(panel, alignLeft, "Start time (HH:MM):", startTimePanel);
-    addLabeled(panel, alignLeft, "End time (HH:MM):", endTimePanel);
-
-    alignLeft.accept(repeatingCheckBox);
-    panel.add(repeatingCheckBox);
-    panel.add(Box.createVerticalStrut(4));
-
-    alignLeft.accept(recurrencePanel);
-    panel.add(recurrencePanel);
-
-    int result = JOptionPane.showConfirmDialog(
-        parent,
-        panel,
-        "Create Event",
-        JOptionPane.OK_CANCEL_OPTION,
-        JOptionPane.PLAIN_MESSAGE
-    );
-
-    if (result != JOptionPane.OK_OPTION) {
-      return;
+  private void addField(JPanel panel, String label, Component field) {
+    JLabel l = new JLabel(label);
+    ((JComponent) l).setAlignmentX(Component.LEFT_ALIGNMENT);
+    if (field instanceof JComponent) {
+      ((JComponent) field).setAlignmentX(Component.LEFT_ALIGNMENT);
     }
+
+    panel.add(l);
+    panel.add(field);
+    panel.add(Box.createVerticalStrut(4));
+  }
+
+  private void addLeft(JPanel panel, JComponent c) {
+    c.setAlignmentX(Component.LEFT_ALIGNMENT);
+    panel.add(c);
+    panel.add(Box.createVerticalStrut(4));
+  }
+
+  private JPanel buildButtons() {
+    JPanel p = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    JButton cancel = new JButton("Cancel");
+    JButton create = new JButton("Create");
+
+    cancel.addActionListener(e -> dispose());
+    create.addActionListener(e -> doCreate());
+
+    p.add(cancel);
+    p.add(create);
+    return p;
+  }
+
+  /**
+   * Renderer that displays integer values as two-digit strings (e.g., 03, 12).
+   */
+  private void padTwoDigits(JComboBox<Integer> combo) {
+    combo.setRenderer(new DefaultListCellRenderer() {
+      @Override
+      public Component getListCellRendererComponent(JList<?> list, Object value,
+                                                    int index, boolean isSelected, boolean cellHasFocus) {
+        JLabel lbl = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+        if (value instanceof Integer) {
+          lbl.setText(String.format("%02d", (Integer) value));
+        }
+        return lbl;
+      }
+    });
+  }
+
+  private void updateAllDayState() {
+    boolean allDay = allDayCheckBox.isSelected();
+    startHourBox.setEnabled(!allDay);
+    startMinuteBox.setEnabled(!allDay);
+    endHourBox.setEnabled(!allDay);
+    endMinuteBox.setEnabled(!allDay);
+    endDateSpinner.setEnabled(!allDay);
+  }
+
+  private void doCreate() {
+    ZoneId zoneId = ZoneId.systemDefault();
 
     String subject = subjectField.getText().trim();
     if (subject.isEmpty()) {
-      JOptionPane.showMessageDialog(
-          parent,
-          "Subject cannot be empty.",
-          "Invalid input",
-          JOptionPane.ERROR_MESSAGE
-      );
+      FailureDialog.show(this, "Subject cannot be empty.");
       return;
     }
 
@@ -294,36 +357,29 @@ public class CreateEventDialog {
       description = null;
     }
 
-    // Build base start/end date-times
-    Date startDate = (Date) startDateSpinner.getValue();
-    LocalDate startLocalDate = startDate.toInstant().atZone(zoneId).toLocalDate();
+    Date sd = (Date) startDateSpinner.getValue();
+    Date ed = (Date) endDateSpinner.getValue();
+
+    LocalDate startDate = sd.toInstant().atZone(zoneId).toLocalDate();
+    LocalDate endDate = ed.toInstant().atZone(zoneId).toLocalDate();
 
     LocalDateTime startLdt;
     LocalDateTime endLdt;
 
     if (allDayCheckBox.isSelected()) {
-      // All day: fixed 08:00–17:00 on start date
-      startLdt = LocalDateTime.of(startLocalDate, LocalTime.of(8, 0));
-      endLdt = LocalDateTime.of(startLocalDate, LocalTime.of(17, 0));
+      startLdt = LocalDateTime.of(startDate, LocalTime.of(8, 0));
+      endLdt = LocalDateTime.of(startDate, LocalTime.of(17, 0));
     } else {
-      Date endDate = (Date) endDateSpinner.getValue();
-      LocalDate endLocalDate = endDate.toInstant().atZone(zoneId).toLocalDate();
-
       int sh = (Integer) startHourBox.getSelectedItem();
       int sm = (Integer) startMinuteBox.getSelectedItem();
       int eh = (Integer) endHourBox.getSelectedItem();
       int em = (Integer) endMinuteBox.getSelectedItem();
 
-      startLdt = LocalDateTime.of(startLocalDate, LocalTime.of(sh, sm));
-      endLdt = LocalDateTime.of(endLocalDate, LocalTime.of(eh, em));
+      startLdt = LocalDateTime.of(startDate, LocalTime.of(sh, sm));
+      endLdt = LocalDateTime.of(endDate, LocalTime.of(eh, em));
 
       if (!endLdt.isAfter(startLdt)) {
-        JOptionPane.showMessageDialog(
-            parent,
-            "End date/time must be after start date/time.",
-            "Invalid input",
-            JOptionPane.ERROR_MESSAGE
-        );
+        FailureDialog.show(this, "End date/time must be after start date/time.");
         return;
       }
     }
@@ -331,115 +387,54 @@ public class CreateEventDialog {
     ZonedDateTime startsAt = startLdt.atZone(zoneId);
     ZonedDateTime endsAt = endLdt.atZone(zoneId);
 
-    // Recurrence info
     boolean recurring = repeatingCheckBox.isSelected();
     HashSet<DayOfWeek> weekdays = new HashSet<>();
     Integer repetition = null;
     LocalDate repeatUntil = null;
 
     if (recurring) {
-      // Collect selected weekdays
-      for (Map.Entry<JCheckBox, DayOfWeek> entry : dayMap.entrySet()) {
-        if (entry.getKey().isSelected()) {
-          weekdays.add(entry.getValue());
+      for (Map.Entry<JCheckBox, DayOfWeek> e : weekdayMap.entrySet()) {
+        if (e.getKey().isSelected()) {
+          weekdays.add(e.getValue());
         }
       }
-
       if (weekdays.isEmpty()) {
-        JOptionPane.showMessageDialog(
-            parent,
-            "Select at least one weekday under 'Repeats on'.",
-            "Invalid input",
-            JOptionPane.ERROR_MESSAGE
-        );
+        FailureDialog.show(this, "Select at least one weekday.");
         return;
       }
 
       if (forCountRadio.isSelected()) {
-        String text = countField.getText().trim();
+        String txt = countField.getText().trim();
         int count;
         try {
-          count = Integer.parseInt(text);
+          count = Integer.parseInt(txt);
         } catch (NumberFormatException ex) {
-          JOptionPane.showMessageDialog(
-              parent,
-              "Enter a valid whole number for repetition count.",
-              "Invalid input",
-              JOptionPane.ERROR_MESSAGE
-          );
+          FailureDialog.show(this, "Enter a valid whole number for repetition count.");
           return;
         }
         if (count <= 0) {
-          JOptionPane.showMessageDialog(
-              parent,
-              "Repetition count must be a positive number.",
-              "Invalid input",
-              JOptionPane.ERROR_MESSAGE
-          );
+          FailureDialog.show(this, "Repetition count must be positive.");
           return;
         }
         repetition = count;
       } else if (untilDateRadio.isSelected()) {
-        Date untilDate = (Date) untilDateSpinner.getValue();
-        repeatUntil = untilDate.toInstant().atZone(zoneId).toLocalDate();
+        Date u = (Date) untilDateSpinner.getValue();
+        repeatUntil = u.toInstant().atZone(zoneId).toLocalDate();
       } else {
-        JOptionPane.showMessageDialog(
-            parent,
-            "Choose a recurrence mode: 'For N times' or 'Until date'.",
-            "Invalid input",
-            JOptionPane.ERROR_MESSAGE
-        );
+        FailureDialog.show(this, "Choose a recurrence mode: For N times or Until date.");
         return;
       }
     }
 
-    // Publish event to controller
-    viewEventBus.publish(
-        new CreateEventRequestEvent(
-            subject,
-            description,
-            startsAt,
-            endsAt,
-            recurring,
-            weekdays,
-            repetition,
-            repeatUntil
-        )
-    );
-  }
-
-  private static void addLabeled(
-      JPanel panel,
-      java.util.function.Consumer<Component> alignLeft,
-      String labelText,
-      Component field) {
-
-    JLabel label = new JLabel(labelText);
-    alignLeft.accept(label);
-    alignLeft.accept(field);
-
-    panel.add(label);
-    panel.add(field);
-    panel.add(Box.createVerticalStrut(4));
-  }
-
-  /**
-   * Configure a minute combo to render values as 2-digit strings (e.g. 01, 09, 30).
-   */
-  private static void configureMinuteCombo(JComboBox<Integer> combo) {
-    combo.setRenderer(new DefaultListCellRenderer() {
-      @Override
-      public Component getListCellRendererComponent(
-          JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-
-        Component c = super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-        if (c instanceof JLabel && value instanceof Integer) {
-          JLabel lbl = (JLabel) c;
-          int v = (Integer) value;
-          lbl.setText(String.format("%02d", v));
-        }
-        return c;
-      }
-    });
+    viewEventBus.publish(new CreateEventRequestEvent(
+        subject,
+        description,
+        startsAt,
+        endsAt,
+        recurring,
+        weekdays,
+        repetition,
+        repeatUntil
+    ));
   }
 }

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * This class represents the backbone for working with Publish-Subscribe pattern.
+ * Simple event bus with subscribe / unsubscribe / publish.
  */
 public class EventBus {
   private final Map<Class<?>, List<EventListener<?>>> listeners = new HashMap<>();
@@ -25,11 +25,30 @@ public class EventBus {
   }
 
   /**
-   * Publishers can use this method to push events on the bus.
+   * Remove a previously registered listener for the given event type.
+   * If the listener was not registered, this is a no-op.
    *
-   * @param event The event to be pushed.
-   * @param <T> Class of the event being pushed.
+   * This is important so dialogs can unsubscribe when disposed,
+   * avoiding multiple handlers being invoked for the same event.
    */
+  public synchronized <T> void unsubscribe(Class<T> eventType, EventListener<T> listener) {
+    List<EventListener<?>> eventListeners = listeners.get(eventType);
+    if (eventListeners == null) {
+      return;
+    }
+    eventListeners.remove(listener);
+    if (eventListeners.isEmpty()) {
+      listeners.remove(eventType);
+    }
+  }
+
+  /**
+   * Publish an event to all listeners registered for its exact class.
+   *
+   * @param event the event instance
+   * @param <T>   event type
+   */
+  @SuppressWarnings("unchecked")
   public <T> void publish(T event) {
     Class<?> eventType = event.getClass();
     List<EventListener<?>> eventListeners = listeners.get(eventType);

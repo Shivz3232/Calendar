@@ -2,7 +2,7 @@ package calendar.controller.gui.eventhandlers;
 
 import calendar.controller.gui.ControllerEventBus;
 import calendar.controller.gui.events.MonthChangedEvent;
-import calendar.controller.gui.events.UpdateEventsEvent;
+import calendar.controller.gui.events.UpdateEventsInMonth;
 import calendar.model.Event;
 import calendar.model.Model;
 import calendar.view.gui.v1.events.ActiveCalendarChangedEvent;
@@ -30,7 +30,7 @@ public class ActiveCalendarChangedEventHandler {
         month.atEndOfMonth().plusDays(1).atStartOfDay()
     );
 
-    controllerEventBus.publish(new UpdateEventsEvent(events));
+    controllerEventBus.publish(new UpdateEventsInMonth(events));
     controllerEventBus.publish(new MonthChangedEvent(month));
   }
 }
