@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Simple event bus with subscribe / unsubscribe / publish.
+ * This class represents the backbone for working with Publish-Subscribe pattern.
  */
 public class EventBus {
   private final Map<Class<?>, List<EventListener<?>>> listeners = new HashMap<>();
@@ -43,10 +43,10 @@ public class EventBus {
   }
 
   /**
-   * Publish an event to all listeners registered for its exact class.
+   * Publishers can use this method to push events on the bus.
    *
-   * @param event the event instance
-   * @param <T>   event type
+   * @param event The event to be pushed.
+   * @param <T> Class of the event being pushed.
    */
   @SuppressWarnings("unchecked")
   public <T> void publish(T event) {
@@ -61,4 +61,3 @@ public class EventBus {
     }
   }
 }
-

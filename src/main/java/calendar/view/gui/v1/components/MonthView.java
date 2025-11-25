@@ -2,10 +2,25 @@ package calendar.view.gui.v1.components;
 
 import calendar.controller.gui.ControllerEventBus;
 import calendar.view.gui.v1.ViewEventBus;
+import calendar.view.gui.v1.events.ActiveCalendarChangedEvent;
 import calendar.view.gui.v1.events.ChangeMonthEvent;
+import calendar.view.gui.v1.events.CreateCalendarRequestEvent;
+import calendar.view.gui.v1.events.CreateEventRequestEvent;
 import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeParseException;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 
 /**
  * This class represents the main component hosting the month view.
