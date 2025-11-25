@@ -10,6 +10,7 @@ import java.awt.Window;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 import javax.swing.BorderFactory;
@@ -49,7 +50,7 @@ public class MonthCell extends JPanel {
   /**
    * Initializes the component with the required parameters.
    *
-   * @param viewEventBus The event bus to receive messages from the view.
+   * @param viewEventBus       The event bus to receive messages from the view.
    * @param controllerEventBus The event bus to push messages to the view.
    */
   public MonthCell(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus) {
@@ -139,7 +140,11 @@ public class MonthCell extends JPanel {
   }
 
   private JLabel buildEventLabel(Event event) {
-    JLabel label = new JLabel("• " + event.subject());
+    JLabel label = new JLabel("• " + event.subject()
+        + " "
+        + event.startsAt().format(DateTimeFormatter.ofPattern("h:m a"))
+        + " - "
+        + event.endsAt().format(DateTimeFormatter.ofPattern("h:m a")));
     label.setFont(label.getFont().deriveFont(11f));
     label.setBorder(BorderFactory.createEmptyBorder(0, 8, 2, 6));
     label.setOpaque(false);
