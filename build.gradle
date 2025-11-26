@@ -44,6 +44,15 @@ jacocoTestReport {
         xml.required = false
         csv.required = true
     }
+    classDirectories.setFrom(
+            files(classDirectories.files.collect { dir ->
+                fileTree(dir) {
+                    exclude(
+                            '**/gui/**',
+                    )
+                }
+            })
+    )
 }
 
 tasks.register('prepareTestTmp') {
@@ -75,7 +84,7 @@ tasks.register('cleanTestTmp') {
 
 test {
     useJUnit()
-    finalizedBy tasks.cleanTestTmp
+    finalizedBy jacocoTestReport, tasks.cleanTestTmp
     ignoreFailures = true
     dependsOn tasks.prepareTestTmp
 }
@@ -106,6 +115,7 @@ pitest {
     threads = 4
     outputFormats = ['XML', 'HTML']
     timestampedReports = false
+    excludedClasses = ['calendar.controller.gui.**', 'calendar.view.gui.**']
 //    mutationThreshold = 90
     // Exclude certain mutators if needed
     // excludedMethods = ['hashCode', 'equals']
