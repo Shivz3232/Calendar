@@ -1,3 +1,8 @@
+## Which features work and which don't
+
+- All expected features from Assignment 6 spec are working.
+- We were only able to implement Month view in this submission.
+
 ## Replaced repository class variable with calendars
 
 Earlier the model class was directly speaking with the repository. Going multi timezone with this setup

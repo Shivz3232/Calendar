@@ -29,7 +29,6 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
@@ -47,8 +46,9 @@ public class EditEventDialog extends JDialog {
   private final int maxDialogHeight = 550;
 
   private final Event originalEvent;
+  private final ViewEventBus viewEventBus;
+  private final ControllerEventBus controllerEventBus;
   private boolean confirmed = false;
-
   private JTextField subjectField;
   private JTextArea descriptionArea;
   private JSpinner startSpinner;
@@ -61,15 +61,12 @@ public class EditEventDialog extends JDialog {
   private JRadioButton publicStatusBtn;
   private JRadioButton privateStatusBtn;
 
-  private final ViewEventBus viewEventBus;
-  private final ControllerEventBus controllerEventBus;
-
   /**
    * Initializes the component with the required fields.
    *
-   * @param parent The parent component required for JDialog.
-   * @param event The event desired to be edited.
-   * @param viewEventBus The event bus to receive messages from the view.
+   * @param parent             The parent component required for JDialog.
+   * @param event              The event desired to be edited.
+   * @param viewEventBus       The event bus to receive messages from the view.
    * @param controllerEventBus The event bus to push messages to the view.
    */
   public EditEventDialog(Window parent, Event event, ViewEventBus viewEventBus,
@@ -304,16 +301,12 @@ public class EditEventDialog extends JDialog {
     ZonedDateTime start = getUpdatedStart();
     ZonedDateTime end = getUpdatedEnd();
 
-    if (!end.isAfter(start)) {
-      JOptionPane.showMessageDialog(this, "End time must be after start time.",
-          "Invalid Time Range", JOptionPane.ERROR_MESSAGE);
-      return false;
-    }
-    return true;
+    return end.isAfter(start);
   }
 
   private void handleSave(ActionEvent e) {
     if (!validateTimes()) {
+      FailureDialog.show(this, "End time must be after start time.");
       return;
     }
 
@@ -325,7 +318,7 @@ public class EditEventDialog extends JDialog {
             .startsAt(getUpdatedStart())
             .endsAt(getUpdatedEnd())
             .build(),
-          getEditScope()
+            getEditScope()
         )
     );
 

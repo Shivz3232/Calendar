@@ -128,7 +128,7 @@ public class EventV1 implements Event {
       throw new IllegalArgumentException("Subject can't be longer than " + maxSubjectLength + " characters");
     }
 
-    if  (this.description.length() > maxDescriptionLength) {
+    if  (this.description != null && this.description.length() > maxDescriptionLength) {
       throw new IllegalArgumentException("Description can't be longer than " + maxDescriptionLength + " characters");
     }
 

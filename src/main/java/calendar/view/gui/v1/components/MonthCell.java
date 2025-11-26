@@ -11,6 +11,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import javax.swing.BorderFactory;
@@ -44,7 +45,7 @@ public class MonthCell extends JPanel {
 
   private boolean active;
 
-  private List<Event> events = List.of();
+  private List<Event> events = new ArrayList<>();
   private LocalDate date;
 
   /**
@@ -117,6 +118,7 @@ public class MonthCell extends JPanel {
     }
 
     eventsPanel.removeAll();
+    events.sort(this::compareEvents);
     for (Event event : events) {
       eventsPanel.add(buildEventLabel(event));
     }
@@ -142,9 +144,9 @@ public class MonthCell extends JPanel {
   private JLabel buildEventLabel(Event event) {
     JLabel label = new JLabel("• " + event.subject()
         + " "
-        + event.startsAt().format(DateTimeFormatter.ofPattern("h:m a"))
+        + event.startsAt().format(DateTimeFormatter.ofPattern("h:mm a"))
         + " - "
-        + event.endsAt().format(DateTimeFormatter.ofPattern("h:m a")));
+        + event.endsAt().format(DateTimeFormatter.ofPattern("h:mm a")));
     label.setFont(label.getFont().deriveFont(11f));
     label.setBorder(BorderFactory.createEmptyBorder(0, 8, 2, 6));
     label.setOpaque(false);
@@ -157,5 +159,21 @@ public class MonthCell extends JPanel {
     });
 
     return label;
+  }
+
+  private int compareEvents(Event o1, Event o2) {
+    if (o1.startsAt().isBefore(o2.startsAt())) {
+      return -1;
+    } else if (o1.startsAt().equals(o2.startsAt())) {
+      if (o1.endsAt().isBefore(o2.endsAt())) {
+        return -1;
+      } else if (o1.endsAt().equals(o2.endsAt())) {
+        return o1.subject().compareTo(o2.subject());
+      } else {
+        return 1;
+      }
+    } else {
+      return 1;
+    }
   }
 }

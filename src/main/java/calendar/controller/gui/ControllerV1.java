@@ -5,9 +5,6 @@ import calendar.controller.gui.eventhandlers.ChangeMonthEventHandler;
 import calendar.controller.gui.eventhandlers.CreateCalendarRequestEventHandler;
 import calendar.controller.gui.eventhandlers.CreateEventRequestEventHandler;
 import calendar.controller.gui.eventhandlers.EditEventHandler;
-import calendar.controller.gui.events.MonthChangedEvent;
-import calendar.controller.gui.events.UpdateEventsInMonth;
-import calendar.model.Event;
 import calendar.model.Model;
 import calendar.util.EventBus;
 import calendar.view.gui.v1.ViewEventBus;
@@ -17,8 +14,6 @@ import calendar.view.gui.v1.events.CreateCalendarRequestEvent;
 import calendar.view.gui.v1.events.CreateEventRequestEvent;
 import calendar.view.gui.v1.events.EditEventEvent;
 import java.time.LocalDateTime;
-import java.time.YearMonth;
-import java.util.List;
 import java.util.Objects;
 import java.util.TimeZone;
 import java.util.stream.Collectors;
@@ -105,6 +100,9 @@ public class ControllerV1 {
   private void registerViewEventHandlers() {
     viewEventBus.subscribe(ChangeMonthEvent.class,
         new ChangeMonthEventHandler(controllerEventBus, model)::handle);
+
+    viewEventBus.subscribe(EditEventEvent.class,
+        new EditEventHandler(controllerEventBus, model)::handle);
 
     viewEventBus.subscribe(CreateCalendarRequestEvent.class,
         new CreateCalendarRequestEventHandler

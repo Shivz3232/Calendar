@@ -107,7 +107,7 @@ public class MonthBody extends JPanel {
         boolean active = dayNumber >= 1 && dayNumber <= this.activeYearMonth.lengthOfMonth();
         LocalDate date = getCellDate(dayNumber);
         List<Event> dayEvents = active
-            ? this.events.getOrDefault(dayNumber, List.of()) : List.of();
+            ? this.events.getOrDefault(dayNumber, new ArrayList<>()) : new ArrayList<>();
 
         MonthCell cell = dayCells[row][col];
 
