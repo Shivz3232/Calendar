@@ -6,10 +6,9 @@ import calendar.controller.gui.events.CreateCalendarRequestEventSuccessful;
 import calendar.util.EventListener;
 import calendar.view.gui.v1.ViewEventBus;
 import calendar.view.gui.v1.events.CreateCalendarRequestEvent;
-
-import javax.swing.*;
-import java.awt.*;
 import java.time.ZoneId;
+import java.awt.*;
+import javax.swing.*;
 
 /**
  * Modal dialog for creating a new calendar.
@@ -29,6 +28,14 @@ public class CreateCalendarDialog extends JDialog {
   private final EventListener<CreateCalendarRequestEventSuccessful> successListener;
   private final EventListener<CreateCalendarRequestEventFailed> failureListener;
 
+  /**
+   * Constructor for CreateCalendarDialog.
+   *
+   * @param parent             parent
+   * @param controllerEventBus controllerEventBus
+   * @param viewEventBus       viewEventBus
+   * @param calendarDropdown   calendarDropdown
+   */
   public CreateCalendarDialog(Window parent,
                               ControllerEventBus controllerEventBus,
                               ViewEventBus viewEventBus,
@@ -88,7 +95,9 @@ public class CreateCalendarDialog extends JDialog {
     zoneCombo.setSelectedItem(ZoneId.systemDefault().toString());
 
     Dimension zonePref = zoneCombo.getPreferredSize();
-    zoneCombo.setMaximumSize(new Dimension(250, zonePref.getHeight() < 0 ? zonePref.height : zonePref.height));
+    zoneCombo.setMaximumSize(
+        new Dimension(250,
+            zonePref.getHeight() < 0 ? zonePref.height : zonePref.height));
 
     JPanel main = new JPanel();
     main.setLayout(new BoxLayout(main, BoxLayout.Y_AXIS));

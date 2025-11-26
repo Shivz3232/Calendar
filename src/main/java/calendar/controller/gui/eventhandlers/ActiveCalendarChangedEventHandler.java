@@ -9,15 +9,29 @@ import calendar.view.gui.v1.events.ActiveCalendarChangedEvent;
 import java.time.YearMonth;
 import java.util.List;
 
+/**
+ * Handler for ActiveCalendarChangedEvent.
+ */
 public class ActiveCalendarChangedEventHandler {
   private final ControllerEventBus controllerEventBus;
   private final Model model;
 
+  /**
+   * Constructor for ActiveCalendarChangedEventHandler.
+   *
+   * @param controllerEventBus the controllerEventBus
+   * @param model the model
+   */
   public ActiveCalendarChangedEventHandler(ControllerEventBus controllerEventBus, Model model) {
     this.controllerEventBus = controllerEventBus;
     this.model = model;
   }
 
+  /**
+   * Method to change ActiveCalendar.
+   *
+   * @param event ActiveCalendarChangedEvent
+   */
   public void handleActiveCalendarChanged(ActiveCalendarChangedEvent event) {
     model.useCalendar(event.calendarName);
 

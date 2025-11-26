@@ -27,7 +27,6 @@ public class EventBus {
   /**
    * Remove a previously registered listener for the given event type.
    * If the listener was not registered, this is a no-op.
-   *
    * This is important so dialogs can unsubscribe when disposed,
    * avoiding multiple handlers being invoked for the same event.
    */

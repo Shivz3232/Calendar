@@ -15,6 +15,9 @@ import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class for ActiveCalendarChangedEventHandler.
+ */
 public class ActiveCalendarChangedEventHandlerTest {
   private MonthChangedEvent monthChangedEvent;
   private UpdateEventsInMonth updateEventsInMonthEvent;
@@ -22,6 +25,9 @@ public class ActiveCalendarChangedEventHandlerTest {
   private ActiveCalendarChangedEventHandler eventHandler;
   private ControllerEventBus eventBus;
 
+  /**
+   * Set up these fields before every test.
+   */
   @Before
   public void setUp() {
     this.model = new ModelV1();

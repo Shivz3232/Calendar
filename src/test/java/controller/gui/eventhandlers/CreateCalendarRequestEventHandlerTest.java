@@ -19,6 +19,9 @@ import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * Test class for CreateCalendarRequestEventHandler.
+ */
 public class CreateCalendarRequestEventHandlerTest {
   private MonthChangedEvent monthChangedEvent;
   private UpdateEventsInMonth updateEventsInMonthEvent;
@@ -28,6 +31,9 @@ public class CreateCalendarRequestEventHandlerTest {
   private CreateCalendarRequestEventHandler eventHandler;
   private ControllerEventBus eventBus;
 
+  /**
+   * Set up these fields before every test.
+   */
   @Before
   public void setUp() {
     this.model = new ModelV1();

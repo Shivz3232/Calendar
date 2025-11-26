@@ -1,8 +1,14 @@
 package calendar.controller.gui.events;
 
+/**
+ * Class for CreateCalendarRequestEventSuccessful.
+ */
 public class CreateCalendarRequestEventSuccessful {
 
-  public CreateCalendarRequestEventSuccessful(){
+  /**
+   * Constructor for CreateCalendarRequestEventSuccessful.
+   */
+  public CreateCalendarRequestEventSuccessful() {
 
   }
 }

@@ -2,7 +2,6 @@ package calendar.view.gui.v1.components;
 
 import calendar.controller.gui.ControllerEventBus;
 import calendar.view.gui.v1.ViewEventBus;
-
 import javax.swing.*;
 import java.awt.*;
 
@@ -18,6 +17,12 @@ public class Footer extends JPanel {
   private final JButton createCalendarButton;
   private final JComboBox<String> calendarDropdown;
 
+  /**
+   * Constructor for Footer.
+   *
+   * @param viewEventBus       ViewEventBus
+   * @param controllerEventBus ControllerEventBus
+   */
   public Footer(ViewEventBus viewEventBus, ControllerEventBus controllerEventBus) {
     super(new BorderLayout());
     this.viewEventBus = viewEventBus;
@@ -48,7 +53,8 @@ public class Footer extends JPanel {
 
     createEventButton.addActionListener(e -> openEventDialog());
     createCalendarButton.addActionListener(e -> openCalendarDialog());
-    calendarDropdown.addActionListener(new CalendarSelectionHandler(viewEventBus, calendarDropdown));
+    calendarDropdown.addActionListener(new CalendarSelectionHandler(viewEventBus,
+                                                                    calendarDropdown));
   }
 
   private void openEventDialog() {

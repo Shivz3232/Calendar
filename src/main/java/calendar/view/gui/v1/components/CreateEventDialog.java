@@ -11,7 +11,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.time.*;
 import java.util.*;
-import java.util.List;
 
 /**
  * Modal dialog for creating (single or recurring) events.
@@ -46,6 +45,13 @@ public class CreateEventDialog extends JDialog {
   private JRadioButton untilDateRadio;
   private JSpinner untilDateSpinner;
 
+  /**
+   * Constructor for CreateEventDialog.
+   *
+   * @param parent parent
+   * @param controllerEventBus controllerEventBus
+   * @param viewEventBus viewEventBus
+   */
   public CreateEventDialog(Window parent,
                            ControllerEventBus controllerEventBus,
                            ViewEventBus viewEventBus) {
@@ -62,7 +68,7 @@ public class CreateEventDialog extends JDialog {
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     setResizable(false);
 
-    buildUI();
+    buildui();
 
     pack();
     setLocationRelativeTo(parent);
@@ -84,9 +90,7 @@ public class CreateEventDialog extends JDialog {
   }
 
 
-  private void buildUI() {
-    ZoneId zoneId = ZoneId.systemDefault();
-    ZonedDateTime now = ZonedDateTime.now(zoneId);
+  private void buildui() {
 
     subjectField = new JTextField(25);
     Dimension subjectPref = subjectField.getPreferredSize();
@@ -102,6 +106,10 @@ public class CreateEventDialog extends JDialog {
     Dimension subjectSize = subjectField.getPreferredSize();
     descriptionScroll.setPreferredSize(new Dimension(subjectSize.width, 150));
     descriptionScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+
+    ZoneId zoneId = ZoneId.systemDefault();
+
+    ZonedDateTime now = ZonedDateTime.now(zoneId);
 
     Date initial = Date.from(now.toInstant());
 
@@ -196,8 +204,6 @@ public class CreateEventDialog extends JDialog {
     JLabel repeatsOnLabel = new JLabel("Repeats on:");
     repeatsOnLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-    JPanel daysPanel = new JPanel();
-
     weekdayMap = new HashMap<>();
 
     JCheckBox mon = new JCheckBox("Mon");
@@ -216,6 +222,8 @@ public class CreateEventDialog extends JDialog {
     weekdayMap.put(sat, DayOfWeek.SATURDAY);
     weekdayMap.put(sun, DayOfWeek.SUNDAY);
 
+    JPanel daysPanel = new JPanel();
+
     daysPanel.add(mon);
     daysPanel.add(tue);
     daysPanel.add(wed);
@@ -229,7 +237,6 @@ public class CreateEventDialog extends JDialog {
 
     forCountRadio = new JRadioButton("For");
     countField = new JTextField(4);
-    JLabel timesLabel = new JLabel("times");
 
     untilDateRadio = new JRadioButton("Until");
     untilDateSpinner = new JSpinner(
@@ -254,19 +261,22 @@ public class CreateEventDialog extends JDialog {
       untilDateSpinner.setEnabled(true);
     });
 
-    JPanel optionsPanel = new JPanel(new GridBagLayout());
+
     GridBagConstraints gc = new GridBagConstraints();
 
     gc.gridx = 0;
     gc.gridy = 0;
     gc.anchor = GridBagConstraints.WEST;
     gc.insets = new Insets(2, 0, 2, 4);
+
+    JPanel optionsPanel = new JPanel(new GridBagLayout());
     optionsPanel.add(forCountRadio, gc);
 
     gc.gridx = 1;
     optionsPanel.add(countField, gc);
 
     gc.gridx = 2;
+    JLabel timesLabel = new JLabel("times");
     optionsPanel.add(timesLabel, gc);
 
     gc.gridx = 0;
@@ -324,8 +334,10 @@ public class CreateEventDialog extends JDialog {
     combo.setRenderer(new DefaultListCellRenderer() {
       @Override
       public Component getListCellRendererComponent(JList<?> list, Object value,
-                                                    int index, boolean isSelected, boolean cellHasFocus) {
-        JLabel lbl = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                                                    int index, boolean isSelected,
+                                                    boolean cellHasFocus) {
+        JLabel lbl = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected,
+            cellHasFocus);
         if (value instanceof Integer) {
           lbl.setText(String.format("%02d", (Integer) value));
         }

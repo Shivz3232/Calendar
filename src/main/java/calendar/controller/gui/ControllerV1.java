@@ -44,8 +44,8 @@ public class ControllerV1 {
    * <p>It also registers itself onto the view event bus for the concerned events.
    *
    * @param controllerEventBus An event bus for the controller to push messages to the view.
-   * @param viewEventBus An event bus for the views to communicate with the controller.
-   * @param model A model that will be used for the domain logic.
+   * @param viewEventBus       An event bus for the views to communicate with the controller.
+   * @param model              A model that will be used for the domain logic.
    */
   public ControllerV1(ControllerEventBus controllerEventBus, ViewEventBus viewEventBus,
                       Model model) {
@@ -106,16 +106,15 @@ public class ControllerV1 {
     viewEventBus.subscribe(ChangeMonthEvent.class,
         new ChangeMonthEventHandler(controllerEventBus, model)::handle);
 
-    // Create calendar from footer
     viewEventBus.subscribe(CreateCalendarRequestEvent.class,
-        new CreateCalendarRequestEventHandler(controllerEventBus, model)::handleCreateCalendarRequest);
+        new CreateCalendarRequestEventHandler
+            (controllerEventBus, model)::handleCreateCalendarRequest);
 
-    // Create event from footer
     viewEventBus.subscribe(CreateEventRequestEvent.class,
         new CreateEventRequestEventHandler(controllerEventBus, model)::handleCreateEventRequest);
 
-    // Change active calendar from dropdown
     viewEventBus.subscribe(ActiveCalendarChangedEvent.class,
-        new ActiveCalendarChangedEventHandler(controllerEventBus, model)::handleActiveCalendarChanged);
+        new ActiveCalendarChangedEventHandler
+            (controllerEventBus, model)::handleActiveCalendarChanged);
   }
 }

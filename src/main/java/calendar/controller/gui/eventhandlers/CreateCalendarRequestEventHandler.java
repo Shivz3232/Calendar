@@ -8,7 +8,6 @@ import calendar.controller.gui.events.UpdateEventsInMonth;
 import calendar.model.Event;
 import calendar.model.Model;
 import calendar.view.gui.v1.events.CreateCalendarRequestEvent;
-
 import java.time.YearMonth;
 import java.util.List;
 import java.util.TimeZone;
@@ -21,11 +20,22 @@ public class CreateCalendarRequestEventHandler {
   private final ControllerEventBus controllerEventBus;
   private final Model model;
 
+  /**
+   * Constructor for CreateCalendarRequestEventHandler.
+   *
+   * @param controllerEventBus controllerEventBus
+   * @param model model
+   */
   public CreateCalendarRequestEventHandler(ControllerEventBus controllerEventBus, Model model) {
     this.controllerEventBus = controllerEventBus;
     this.model = model;
   }
 
+  /**
+   * Method to handle create calendar request.
+   *
+   * @param event CreateCalendarRequestEvent
+   */
   public void handleCreateCalendarRequest(CreateCalendarRequestEvent event) {
 
     try {

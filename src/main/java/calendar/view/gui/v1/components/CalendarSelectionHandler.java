@@ -2,17 +2,24 @@ package calendar.view.gui.v1.components;
 
 import calendar.view.gui.v1.ViewEventBus;
 import calendar.view.gui.v1.events.ActiveCalendarChangedEvent;
-
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
 import javax.swing.JComboBox;
 
+/**
+ * Class for CalendarSelectionHandler.
+ */
 public class CalendarSelectionHandler implements ActionListener {
 
   private final ViewEventBus viewEventBus;
   private final JComboBox<String> calendarDropdown;
 
+  /**
+   * Constructor for CalendarSelectionHandler.
+   *
+   * @param viewEventBus viewEventBus
+   * @param calendarDropdown calendarDropdown
+   */
   public CalendarSelectionHandler(ViewEventBus viewEventBus, JComboBox<String> calendarDropdown) {
     this.viewEventBus = viewEventBus;
     this.calendarDropdown = calendarDropdown;
