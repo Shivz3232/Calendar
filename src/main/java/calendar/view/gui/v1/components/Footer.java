@@ -2,8 +2,15 @@ package calendar.view.gui.v1.components;
 
 import calendar.controller.gui.ControllerEventBus;
 import calendar.view.gui.v1.ViewEventBus;
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Window;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /**
  * Footer bar: create-event, create-calendar buttons and active calendar dropdown.
@@ -54,7 +61,7 @@ public class Footer extends JPanel {
     createEventButton.addActionListener(e -> openEventDialog());
     createCalendarButton.addActionListener(e -> openCalendarDialog());
     calendarDropdown.addActionListener(new CalendarSelectionHandler(viewEventBus,
-                                                                    calendarDropdown));
+        calendarDropdown));
   }
 
   private void openEventDialog() {

@@ -1,8 +1,6 @@
 package calendar.model;
 
 import java.time.DayOfWeek;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.HashSet;
 import java.util.Objects;
@@ -28,13 +26,13 @@ public class EventV1 implements Event {
   /**
    * Initializes an event with the given parameters.
    *
-   * @param subject String event subject.
+   * @param subject     String event subject.
    * @param description String event description.
-   * @param startsAt ZonedDateTime of the event start timestamp.
-   * @param endsAt ZonedDateTime of the event end timestamp.
-   * @param location location of event.
-   * @param status status of event.
-   * @param seriesId ID of the series this event belongs to.
+   * @param startsAt    ZonedDateTime of the event start timestamp.
+   * @param endsAt      ZonedDateTime of the event end timestamp.
+   * @param location    location of event.
+   * @param status      status of event.
+   * @param seriesId    ID of the series this event belongs to.
    */
   private EventV1(String subject, String description, ZonedDateTime startsAt, ZonedDateTime endsAt,
                   Location location, Status status, UUID seriesId, HashSet<DayOfWeek> weekdays) {
@@ -125,11 +123,13 @@ public class EventV1 implements Event {
 
   private void validate() {
     if (this.subject.length() > maxSubjectLength) {
-      throw new IllegalArgumentException("Subject can't be longer than " + maxSubjectLength + " characters");
+      throw new IllegalArgumentException(
+          "Subject can't be longer than " + maxSubjectLength + " characters");
     }
 
-    if  (this.description != null && this.description.length() > maxDescriptionLength) {
-      throw new IllegalArgumentException("Description can't be longer than " + maxDescriptionLength + " characters");
+    if (this.description != null && this.description.length() > maxDescriptionLength) {
+      throw new IllegalArgumentException(
+          "Description can't be longer than " + maxDescriptionLength + " characters");
     }
 
     if (endsAt.isBefore(startsAt)) {

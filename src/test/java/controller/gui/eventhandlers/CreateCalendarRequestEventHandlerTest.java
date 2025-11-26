@@ -13,8 +13,8 @@ import calendar.controller.gui.events.UpdateEventsInMonth;
 import calendar.model.Model;
 import calendar.model.ModelV1;
 import calendar.view.gui.v1.events.CreateCalendarRequestEvent;
-import java.time.ZoneId;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
@@ -42,7 +42,8 @@ public class CreateCalendarRequestEventHandlerTest {
 
     eventBus.subscribe(MonthChangedEvent.class, this::monthChangedEventHandler);
     eventBus.subscribe(UpdateEventsInMonth.class, this::updateEventsEventHandler);
-    eventBus.subscribe(CreateCalendarRequestEventSuccessful.class, this::createCalendarSuccessHandler);
+    eventBus.subscribe(CreateCalendarRequestEventSuccessful.class,
+        this::createCalendarSuccessHandler);
     eventBus.subscribe(CreateCalendarRequestEventFailed.class, this::createCalendarFailedHandler);
   }
 

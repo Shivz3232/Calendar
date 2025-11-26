@@ -17,6 +17,9 @@ import java.util.TimeZone;
 import org.junit.Before;
 import org.junit.Test;
 
+/**
+ * This is a JUnit test class to test the ChangeMonthEventHandler.
+ */
 public class ChangeMonthEventHandlerTest {
   private MonthChangedEvent monthChangedEvent;
   private UpdateEventsInMonth updateEventsInMonthEvent;
@@ -24,6 +27,9 @@ public class ChangeMonthEventHandlerTest {
   private ChangeMonthEventHandler eventHandler;
   private ControllerEventBus eventBus;
 
+  /**
+   * Sets up the required parameters used for testing.
+   */
   @Before
   public void setUp() {
     this.model = new ModelV1();

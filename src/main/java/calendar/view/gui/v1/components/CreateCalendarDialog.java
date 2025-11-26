@@ -6,9 +6,22 @@ import calendar.controller.gui.events.CreateCalendarRequestEventSuccessful;
 import calendar.util.EventListener;
 import calendar.view.gui.v1.ViewEventBus;
 import calendar.view.gui.v1.events.CreateCalendarRequestEvent;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Window;
 import java.time.ZoneId;
-import java.awt.*;
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 
 /**
  * Modal dialog for creating a new calendar.
@@ -19,14 +32,11 @@ public class CreateCalendarDialog extends JDialog {
   private final ViewEventBus viewEventBus;
   private final ControllerEventBus controllerEventBus;
   private final JComboBox<String> calendarDropdown;
-
-  private JTextField nameField;
-  private JComboBox<String> zoneCombo;
-
-  private boolean confirmed = false;
-
   private final EventListener<CreateCalendarRequestEventSuccessful> successListener;
   private final EventListener<CreateCalendarRequestEventFailed> failureListener;
+  private JTextField nameField;
+  private JComboBox<String> zoneCombo;
+  private boolean confirmed = false;
 
   /**
    * Constructor for CreateCalendarDialog.
